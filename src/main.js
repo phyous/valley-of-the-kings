@@ -1,0 +1,510 @@
+import * as T from 'three'
+import { icon, icons } from './icons.js'
+import { stops, atlas, help, reading } from './guide.js'
+import { soundscape } from './sound.js'
+import { dust } from './particles.js'
+
+const $=s=>document.querySelector(s)
+const body=document.body, canvas=$('#world'), modal=$('#modal'), panel=$('#reading'), veil=$('#load')
+const {clamp,degToRad,radToDeg}=T.MathUtils
+const camera=new T.PerspectiveCamera(65,1,.035,2400)
+camera.rotation.order='YXZ'
+const renderer=initRenderer()
+const sound=soundscape()
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const touch=matchMedia('(pointer:coarse)').matches
+const held=new Set(), pointers=new Map()
+const stick=new T.Vector2(), velocity=new T.Vector2()
+const vec=new T.Vector3(), screen=new T.Vector3()
+const baseFov=()=>innerHeight>innerWidth*1.2?82:65
+const isOutside=()=>id==='valley'
+const locked=()=>loading || !modal.hidden || !panel.hidden
+const home='kv9'
+const loaders={
+  kv9:()=>import('./kv9.js'),kv62:()=>import('./kv62.js'),kv17:()=>import('./kv17.js'),
+  valley:()=>import('./valley.js')
+}
+let id='',room,loading=true,markers=[],selected=0,readIndex=0,returnView=null, previousFocus
+let yaw=0,pitch=0,zoom=1,floorY=0,travel=0,walking=0
+let pixelRatio=1,lastFrame=0,totalTime=0,slowCount=0,fastCount=0,changed=0,noticeTimeout
+let activeTouch, dragDistance=0, focusOverride=-1, interest=-1
+let hidden=false, lookChanged=true, viewKey='', cameraStationary=0
+
+function initRenderer(){
+  const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
+  if(!gl){
+    veil.innerHTML='<h2>WebGL 2 is unavailable</h2><p>Enable graphics acceleration and reopen the tour.</p>'
+    throw new Error('WebGL 2 is unavailable')
+  }
+  const r=new T.WebGLRenderer({canvas,context:gl,antialias:true})
+  r.autoClear=true
+  return r
+}
+function resetResolution(){
+  const budget=touch?1900000:4150000
+  const max=Math.min(devicePixelRatio,2.25,Math.sqrt(budget/(innerWidth*innerHeight)))
+  pixelRatio=clamp(max,.7,2.25)
+  changeResolution()
+}
+function changeResolution(){
+  renderer.setPixelRatio(pixelRatio)
+  renderer.setSize(innerWidth,innerHeight,false)
+  slowCount=fastCount=0
+  changed=performance.now()
+  lookChanged=true
+}
+function adaptiveResolution(dt){
+  if(performance.now()-changed<1800||dt>.16||dt<.005)return
+  if(dt>1/39){slowCount++;fastCount=0}
+  else if(dt<1/56){slowCount=Math.max(slowCount-2,0);fastCount++}
+  if(slowCount>26 && pixelRatio>.74){
+    pixelRatio=Math.max(.72,pixelRatio*.82);changeResolution()
+  }
+  if(fastCount>180){
+    const limit=Math.min(devicePixelRatio,2.25,Math.sqrt((touch?1900000:4150000)/(innerWidth*innerHeight)))
+    if(pixelRatio<limit-.05){pixelRatio=Math.min(limit,pixelRatio*1.12);changeResolution()}
+  }
+}
+function project(){
+  const w=innerWidth,h=innerHeight
+  camera.clearViewOffset()
+  camera.aspect=w/h
+  camera.fov=baseFov()/zoom
+  if(!panel.hidden){
+    const rect=$('#reading aside').getBoundingClientRect()
+    // Preserve the target in the unobscured part of the view.
+    if(rect.width>w*.72) camera.setViewOffset(w,h,0,(h-rect.top)*.5,w,h)
+    else camera.setViewOffset(w,h,(w-rect.left)*.49,0,w,h)
+  }
+  camera.updateProjectionMatrix()
+  lookChanged=true
+}
+function resize(){
+  resetResolution()
+  project()
+}
+window.addEventListener('resize',resize)
+new ResizeObserver(()=>{if(!panel.hidden)project()}).observe($('#reading aside'))
+function say(text){
+  const notice=$('#notice')
+  notice.textContent=text
+  notice.hidden=false
+  clearTimeout(noticeTimeout)
+  noticeTimeout=setTimeout(()=>{notice.hidden=true},2800)
+}
+function clearInput(){
+  held.clear();pointers.clear();activeTouch=undefined
+  velocity.set(0,0);joystick(0,0);walking=0
+}
+function dispose(old){
+  if(!old)return
+  const resources=new Set()
+  old.scene.traverse(obj=>{
+    if(obj.isInstancedMesh)resources.add(obj)
+    if(obj.geometry)resources.add(obj.geometry)
+    if(!obj.material)return
+    for(const mat of [obj.material].flat()){
+      resources.add(mat)
+      for(const val of Object.values(mat))if(val?.isTexture)resources.add(val)
+      for(const u of Object.values(mat.uniforms||{}))if(u.value?.isTexture)resources.add(u.value)
+    }
+  })
+  for(const r of resources)r.dispose()
+  old.dispose?.()
+}
+function setView(at,angle,tilt,mag=1){
+  camera.position.fromArray(at)
+  floorY=at[1];yaw=angle;pitch=tilt;zoom=mag
+  camera.rotation.set(pitch,yaw,0,'YXZ')
+  velocity.set(0,0)
+  project()
+}
+function face(from,at,mag){
+  const d=vec.fromArray(at).sub(new T.Vector3(...from)).normalize()
+  setView(from,Math.atan2(-d.x,-d.z),Math.asin(d.y),mag)
+}
+function resetView(){
+  setView(room.spawn,room.yaw,room.pitch)
+  focusOverride=id===home?1:-1;selected=0
+  updateScene()
+  if(!loading){
+    camera.updateMatrixWorld()
+    placeMarkers()
+  }
+}
+function updateScene(){
+  const stop=stops[id]
+  body.classList.toggle('exterior',isOutside())
+  $('#period').innerHTML=stop.code+'<b class="diamond"></b>'+stop.time
+  $('#place').textContent=stop.title
+  $('#area').textContent=room.area
+  $('#explain').innerHTML=icon(isOutside()?'walk':'eye')+(isOutside()?' Enter tomb':' Explain')+'<kbd>E</kbd>'
+  $('#hints').style.opacity=1
+}
+async function visit(key,fromHistory=false){
+  if(!Object.hasOwn(loaders,key))return
+  if(!panel.hidden)closeReading()
+  if(!modal.hidden)hideModal()
+  if(id===key&&room){resetView();return}
+  loading=true
+  veil.classList.remove('off')
+  clearInput()
+  try{
+    const mod=await loaders[key]()
+    const target=key==='valley'?await mod.createValley(renderer):await mod.createRoom()
+    dispose(room)
+    id=key;room=target
+    camera.far=isOutside()?2450:92
+    travel=0
+    room.dust=dust(room.scene,isOutside())
+    resetResolution()
+    resetView()
+    makeMarkers()
+    sound.change(isOutside())
+    document.title=stops[id].title+(isOutside()?' · Luxor, Egypt':' · Valley of the Kings')
+    if(!fromHistory && location.hash!=='#'+id)history.pushState(null,'','#'+id)
+    if(fromHistory && !location.hash && id!==home) history.replaceState(null,'','#'+id)
+    renderer.render(room.scene,camera)
+    lastFrame=performance.now();loading=false
+    veil.classList.add('off')
+    canvas.focus({preventScroll:true})
+  }catch(error){
+    console.error(error)
+    loading=false
+    if(room){
+      veil.classList.add('off')
+      say('Could not load this location. Reopen the map to try again.')
+    }else{
+      veil.innerHTML='<h2>Unable to load the tour</h2><button class="gold pill">Try again</button>'
+      veil.querySelector('button').onclick=()=>location.reload()
+    }
+  }
+}
+function makeMarkers(){
+  const box=$('#markers')
+  box.replaceChildren()
+  markers=room.points.map((point,i)=>{
+    const el=document.createElement('button')
+    const label=isOutside()?stops[point.key].name:point.title
+    const code=isOutside()?'<span class="code">'+stops[point.key].code+'</span>':''
+    el.className='mark'
+    el.hidden=true
+    el.setAttribute('aria-label',(isOutside()?'Enter ':'Explain ')+label)
+    el.innerHTML='<span class="ring"></span><span class="tag">'+code+label+icon(isOutside()?'arrow':'up')+'</span>'
+    el.onclick=()=>interact(i)
+    el.onpointerenter=e=>{if(e.pointerType==='mouse')interest=i}
+    el.onpointerleave=()=>interest=-1
+    box.append(el)
+    return {el,point,index:i,at:new T.Vector3(...point.at)}
+  })
+  interest=-1;lookChanged=true
+}
+function placeMarkers(){
+  const w=innerWidth,h=innerHeight
+  const narrow=w<720
+  const candidates=[]
+  for(const marker of markers){
+    const {el,point,at}=marker
+    screen.copy(at).project(camera)
+    const x=screen.x*w*.5+w*.5,y=h*.5-screen.y*h*.5
+    if(screen.z>1||screen.z<0||x<23||x>w-23||y<(h<500?62:90)||y>h-(h<500?105:narrow?248:150)
+      ||(room.visible&&!room.visible(point,camera))){
+      el.hidden=true
+      el.classList.remove("active")
+      continue
+    }
+    const dist=at.distanceTo(camera.position)
+    const score=Math.hypot(screen.x*.84,screen.y)+Math.min(.28,dist/(isOutside()?390:30))
+    Object.assign(marker,{x,y,score})
+    candidates.push(marker)
+  }
+  candidates.sort((a,b)=>a.score-b.score)
+  const has=(i)=>candidates.some(m=>m.index===i)
+  const key=has(interest)?interest:has(focusOverride)?focusOverride:candidates[0]?.index
+  if(key!==undefined)selected=key
+  const used=[]
+  for(const marker of [...candidates].sort((a,b)=>Number(b.index===selected)-Number(a.index===selected))){
+    const {el,index,x,y}=marker
+    const active=index===selected
+    el.classList.toggle('active',active)
+    el.classList.toggle('flipped',x>w*.56)
+    const collision=used.some(other=>Math.abs(other.x-x)<(isOutside()?117:68)&&Math.abs(other.y-y)<53)
+    el.hidden=(!active&&collision) || (!active&&used.length>=(isOutside()?3:narrow?2:3))
+    if(isOutside()&&collision){
+      // The KV9 and KV62 entrances are only a short walk apart.
+      const flip=y>h*.48
+      const offset=flip?-76:76
+      marker.y=y+offset
+      el.classList.toggle('above',flip)
+      el.classList.add('raised')
+      el.hidden=false
+    }else el.classList.remove('raised')
+    if(el.hidden)continue
+    used.push(marker)
+    el.style.transform='translate3d('+x.toFixed(1)+'px,'+marker.y.toFixed(1)+'px,0)'
+    const tag=el.querySelector('.tag')
+    el.classList.remove('stacked')
+    if(active||isOutside()){
+      const width=tag.offsetWidth
+      if(w<620 && width+39>Math.max(x,w-x))el.classList.add('stacked')
+    }
+  }
+}
+function interact(i=selected){
+  if(locked()||!room)return
+  if(isOutside()){
+    const p=room.points[i]
+    if(!p)return
+    visit(p.key)
+  }else openReading(i)
+}
+function step(dir){
+  const n=room.points.length
+  selected=(selected+dir+n)%n
+  const p=room.points[selected]
+  focusOverride=selected
+  face(p.view,p.focus??p.at,isOutside()?1:1.03)
+}
+function openReading(i){
+  clearInput()
+  readIndex=(i+room.points.length)%room.points.length
+  const p=room.points[readIndex]
+  if(panel.hidden){
+    returnView={at:camera.position.toArray(),yaw,pitch,zoom,selected}
+    previousFocus=document.activeElement
+  }
+  const aside=panel.querySelector('aside')
+  panel.hidden=false
+  body.classList.add('reading')
+  aside.innerHTML=reading(room,id,readIndex)
+  aside.scrollTop=0
+  aside.querySelector('.close').onclick=closeReading
+  $('#back').onclick=()=>openReading(readIndex-1)
+  $('#forward').onclick=()=>openReading(readIndex+1)
+  aside.querySelector('.close').focus({preventScroll:true})
+  face(p.view,p.focus??p.at,innerWidth<720?1.07:1.17)
+}
+function closeReading(){
+  if(panel.hidden)return
+  panel.hidden=true
+  body.classList.remove('reading')
+  const v=returnView
+  setView(v.at,v.yaw,v.pitch,v.zoom)
+  selected=v.selected
+  previousFocus?.focus({preventScroll:true})
+}
+panel.onclick=e=>{if(e.target===panel)closeReading()}
+function showModal(kind){
+  if(locked())return
+  clearInput()
+  previousFocus=document.activeElement
+  const section=modal.querySelector('section')
+  modal.hidden=false
+  section.className=kind
+  section.innerHTML=kind==='atlas'?atlas(id,camera.position):help()
+  section.scrollTop=0
+  section.querySelector('.close').onclick=hideModal
+  section.querySelector('.close').focus({preventScroll:true})
+  section.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>visit(b.dataset.go))
+}
+function hideModal(){
+  modal.hidden=true
+  previousFocus?.focus({preventScroll:true})
+}
+modal.onclick=e=>{if(e.target===modal)hideModal()}
+function compass(){
+  const names=['N','NE','E','SE','S','SW','W','NW']
+  for(let i=-18;i<=90;i++){
+    const tick=document.createElement('span')
+    tick.style.left=i*11+'px'
+    if(i%9===0){tick.className='major';tick.textContent=names[(i/9+8)%8]}
+    $('#tape').append(tick)
+  }
+}
+function controls(){
+  $('#map').onclick=()=>showModal('atlas')
+  $('#info').onclick=()=>showModal('help')
+  $('#explain').onclick=()=>interact()
+  $('#prev').onclick=()=>step(-1)
+  $('#next').onclick=()=>step(1)
+  $('#audio').onclick=()=>{
+    const on=sound.toggle(),b=$('#audio')
+    b.innerHTML=icon(on?'sound':'mute')
+    b.title=on?'Turn sound off':'Turn sound on'
+    b.setAttribute('aria-label',b.title)
+    b.setAttribute('aria-pressed',String(on))
+  }
+  if(!document.fullscreenEnabled)$('#full').hidden=true
+  $('#full').onclick=async()=>{
+    try{
+      if(document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    }catch{say('Fullscreen is unavailable in this window.')}
+  }
+  document.addEventListener('fullscreenchange',()=>{
+    const full=!!document.fullscreenElement,b=$('#full')
+    b.innerHTML=icon(full?'shrink':'full')
+    b.title=full?'Exit fullscreen':'Enter fullscreen'
+    b.setAttribute('aria-label',b.title)
+  })
+  addEventListener('keydown',e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey||loading)return
+    const k=e.key.toLowerCase()
+    if(!modal.hidden||!panel.hidden){
+      if(k==='escape'||(!modal.hidden&&k==='m')){
+        if(!modal.hidden)hideModal();else closeReading()
+      }else if(!panel.hidden&&k==='arrowright')openReading(readIndex+1)
+      else if(!panel.hidden&&k==='arrowleft')openReading(readIndex-1)
+      else if(k==='tab'){
+        const parent=modal.hidden?panel:modal
+        const els=parent.querySelectorAll('a,button')
+        if((e.shiftKey&&document.activeElement===els[0])||(!e.shiftKey&&document.activeElement===els[els.length-1])){
+          e.preventDefault();els[e.shiftKey?els.length-1:0].focus()
+        }
+      }
+      return
+    }
+    if(['w','s','a','d','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(k)){
+      held.add(k);e.preventDefault()
+    }
+    if(e.repeat)return
+    if(k==='e')interact()
+    if(k==='m')showModal('atlas')
+    if(k==='?'||k==='h')showModal('help')
+    if(k==='r')resetView()
+    if(k==='f')$('#full').click()
+    if(k==='['||k===']')step(k==='['?-1:1)
+  })
+  addEventListener('keyup',e=>held.delete(e.key.toLowerCase()))
+  addEventListener('blur',clearInput)
+  document.addEventListener('visibilitychange',()=>{
+    hidden=document.hidden
+    clearInput()
+    sound.pause(hidden)
+    lastFrame=0
+  })
+  canvas.onpointerdown=e=>{
+    if(locked())return
+    canvas.setPointerCapture(e.pointerId)
+    dragDistance=0
+    pointers.set(e.pointerId,new T.Vector2(e.clientX,e.clientY))
+  }
+  canvas.onpointermove=e=>{
+    const prev=pointers.get(e.pointerId)
+    if(!prev||locked())return
+    const dx=e.clientX-prev.x,dy=e.clientY-prev.y
+    dragDistance+=Math.hypot(dx,dy)
+    if(pointers.size===1){
+      const speed=degToRad(camera.fov)/innerHeight*(e.pointerType==='touch'?1.25:1)
+      yaw+=dx*speed
+      pitch=clamp(pitch+dy*speed,-1.51,1.51)
+      if(dragDistance>2)focusOverride=-1
+    }else if(pointers.size===2){
+      const other=[...pointers.values()].find(v=>v!==prev)
+      zoom=clamp(zoom*Math.hypot(e.clientX-other.x,e.clientY-other.y)/Math.max(1,prev.distanceTo(other)),.85,2.6)
+      project()
+    }
+    prev.set(e.clientX,e.clientY)
+  }
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
+  canvas.onwheel=e=>{
+    if(locked())return
+    e.preventDefault()
+    zoom=clamp(zoom*Math.exp(-.001*e.deltaY),.85,2.6)
+    project()
+  }
+  const pad=$('#pad')
+  const drag=e=>{
+    if(activeTouch!==e.pointerId)return
+    const r=pad.getBoundingClientRect(),scale=r.width*.35
+    joystick((e.clientX-r.x-r.width/2)/scale,(e.clientY-r.y-r.height/2)/scale)
+  }
+  pad.onpointerdown=e=>{
+    activeTouch=e.pointerId;pad.setPointerCapture(e.pointerId);drag(e)
+  }
+  pad.onpointermove=drag
+  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+    if(activeTouch===e.pointerId){activeTouch=undefined;joystick(0,0)}
+  }
+}
+function joystick(x,y){
+  stick.set(x,y).clampLength(0,1)
+  $('#stick').style.transform='translate('+stick.x*73+'%,'+stick.y*73+'%)'
+}
+function walk(dt){
+  const right=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft'))+stick.x
+  const fwd=Number(held.has('w')||held.has('arrowup'))-Number(held.has('s')||held.has('arrowdown'))-stick.y
+  const speed=(isOutside()?4.7:1.67)*(held.has('shift')?1.8:1)/Math.max(1,Math.hypot(right,fwd))
+  const targetX=(right*Math.cos(yaw)-fwd*Math.sin(yaw))*speed
+  const targetZ=(-right*Math.sin(yaw)-fwd*Math.cos(yaw))*speed
+  velocity.x=T.MathUtils.damp(velocity.x,targetX,17,dt)
+  velocity.y=T.MathUtils.damp(velocity.y,targetZ,17,dt)
+  const c=camera.position
+  let dist=0
+  if(velocity.lengthSq()>.00045){
+    const count=Math.ceil(dt*speed/.063)
+    for(let i=0;i<count;i++){
+      const [x,y,z]=room.move(c.x+velocity.x*dt/count,c.z+velocity.y*dt/count,c.x,c.z)
+      dist+=Math.hypot(c.x-x,c.z-z)
+      c.x=x;c.z=z;floorY=y
+    }
+    focusOverride=-1
+    travel+=dist
+    sound.foot(dist)
+    if(isOutside()&&dist>0){
+      for(const p of room.points){
+        if(Math.hypot(c.x-p.at[0],c.z-p.at[2])<1.28){visit(p.key);return}
+      }
+    }
+    if(travel>1)$('#hints').style.opacity=0
+  }
+  walking=T.MathUtils.damp(walking,Math.min(1,dist/dt),12,dt)
+  const bob=reduced?0:Math.sin(travel*8)*.013*walking
+  c.y=T.MathUtils.damp(c.y,floorY+bob,isOutside()?3.4:20,dt)
+  if(Math.abs(c.y-floorY)<.0001&&walking<.001)c.y=floorY
+}
+function animate(now){
+  requestAnimationFrame(animate)
+  if(loading||!room||hidden||!modal.hidden)return
+  if(!lastFrame)lastFrame=now-16
+  const delta=(now-lastFrame)/1000
+  if(delta<.001)return
+  const dt=Math.min(delta,.066)
+  lastFrame=now;totalTime+=dt
+  if(panel.hidden)walk(dt)
+  if(loading)return
+  const {x,y,z}=camera.position
+  const key=[x,y,z,yaw,pitch,zoom,interest].join()
+  if(room.scene.userData.refresh){room.scene.userData.refresh=false;lookChanged=true}
+  if(key!==viewKey){lookChanged=true;viewKey=key;cameraStationary=0}
+  else cameraStationary+=dt
+  if(lookChanged){
+    camera.rotation.set(pitch,yaw,0,'YXZ')
+    camera.updateMatrixWorld()
+    if(panel.hidden){
+      const bearing=((stops[id].bearing-radToDeg(yaw))%360+360)%360
+      $('#tape').style.transform='translateX('+(-bearing*2.2)+'px)'
+      const area=room.where?.(x,z)||room.area
+      if($('#area').textContent!==area)$('#area').textContent=area
+      placeMarkers()
+    }
+  }
+  // Keep still frames inexpensive, especially on high-refresh mobile displays.
+  if(!lookChanged && cameraStationary>.45 && (reduced||now-(room.lastDraw||0)<31))return
+  if(cameraStationary<.45)adaptiveResolution(delta)
+  room.update?.(totalTime,camera)
+  room.dust(reduced?0:totalTime,pixelRatio)
+  renderer.render(room.scene,camera)
+  room.lastDraw=now
+  lookChanged=false
+}
+
+icons()
+compass()
+controls()
+resize()
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();say('Restoring graphics…')})
+canvas.addEventListener('webglcontextrestored',()=>{room?.bake?.();lookChanged=true})
+addEventListener('popstate',()=>visit(Object.hasOwn(stops,location.hash.slice(1))?location.hash.slice(1):home,true))
+visit(Object.hasOwn(stops,location.hash.slice(1))?location.hash.slice(1):home,true)
+requestAnimationFrame(animate)

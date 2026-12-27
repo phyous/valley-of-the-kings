@@ -1,0 +1,204 @@
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+
+// Key, number, lip centre, direction into hill, approach length and width
+import entries from './entries.json'
+export {entries}
+
+
+function randomSequence(){
+  let state=719
+  return ()=> (state=Math.imul(1664525,state)+1013904223>>>0)/4294967296
+}
+const C=(r,g=r,b=r)=>new T.Color(r,g,b)
+const cream=C(1.08,1.08,1.105), coping=C(1.23,1.25,1.3), wood=C(.53,.417,.34), iron=C(.23,.235,.23), shadow=C(.077,.06,.052)
+export function buildSite(scene,ground,path,props,rocks){
+  const random=randomSequence(), statics=[], barriers=[], points=[]
+  let X,Z,Y,dx,dz
+  function frame(x,z,a,b){
+    X=x;Z=z;Y=ground(x,z);dx=a;dz=b
+  }
+  function local(x,y,z){return [X+dz*x+dx*z,Y+y,Z-dx*x+dz*z]}
+  function box(x,y,z,w,h,l,tone=cream,solid=false,tilt=0){
+    const geo=new T.BoxGeometry(w,h,l)
+    const uv=geo.attributes.uv, colors=[]
+    for(let i=0;i<uv.count;i++){
+      const edge=geo.attributes.position.getY(i)>0?1:.74
+      colors.push(edge*tone.r,edge*tone.g,edge*tone.b)
+      uv.setXY(i,(i<8?l:w)/3.5*uv.getX(i)+x*.217,uv.getY(i)*(i>=8&&i<16?l:h)/3.5+z*.216)
+    }
+    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    const [cx,cy,cz]=local(x,y,z)
+    geo.rotateX(tilt)
+    geo.rotateY(Math.atan2(dx,dz))
+    geo.translate(cx,cy,cz)
+    statics.push(geo)
+    if(solid) barriers.push({cx,cz,dx,dz,w:w/2+.3,l:l/2+.3})
+  }
+  function shade(w,l){
+    for(const side of [-1,1]){
+      for(let i=0;i<=3;i++) box((w/2-.29)*side,.98,l/3*i,.14,3.72,.14,wood,true)
+      box((w/2-.29)*side,2.77,l*.5,.22,.29,l+1,wood)
+      if(l>9)box(side*(w/2-.29),.12,l*.5,.22,.9,l,cream)
+    }
+    for(let j=0;j<=6;j++)box(0,2.94,l*j/6,w+.5,.2,.14,wood)
+    for(let j=0;j<w/.139;j++){
+      box(j*.139-w/2+.06,3.08,l*.5,.115,.085,l+.63,C(.76+random()*.18,.687,.54))
+    }
+  }
+  function sign(k,w){
+    const sx=w*.5+.76
+    box(sx,.3,-.42,.095,1.81,.11,iron,true)
+    box(sx,1.34,-.49,1.09,.68,.103,iron)
+    const canvas=document.createElement('canvas')
+    canvas.width=512;canvas.height=320
+    const ctx=canvas.getContext('2d')
+    ctx.fillStyle='#372b24';ctx.fillRect(0,0,512,320)
+    ctx.strokeStyle='#ceb993';ctx.lineWidth=3;ctx.strokeRect(12,12,488,296)
+    ctx.textAlign='center'
+    ctx.fillStyle='#e9d3ac';ctx.font='34px sans-serif'
+    ctx.fillText('وادي الملوك',256,72)
+    ctx.font='100px Georgia';ctx.fillText('KV '+k,256,190)
+    ctx.font='26px sans-serif';ctx.fillText(({62:'TUTANKHAMUN',9:'RAMESSES V & VI',17:'SETI I'})[k]||'VALLEY OF THE KINGS',256,263)
+    const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
+    const face=new T.Mesh(new T.PlaneGeometry(1.08,.67),new T.MeshBasicMaterial({map:tex}))
+    face.position.set(...local(sx,1.34,-.546))
+    face.rotation.y=Math.atan2(dx,dz)+Math.PI
+    scene.add(face)
+  }
+  for(const [key,k,x,z,a,b,l,w] of entries){
+    frame(x,z,a,b)
+    const covered=k===62
+    if(key) points.push({key,at:local(0,covered?3.3:1.9,l*.66),view:local(0,1.67,-6.2)})
+    const half=w/2
+    const depth=3.16
+    const slope=Math.atan(depth/l)
+    const steps=Math.ceil(l/.43)
+    for(let i=0;i<steps;i++){
+      const drop=depth*i/steps
+      const value=.89-.48*i/steps
+      box(0,-.054-drop,(i+.5)*l/steps,w-.34,.205,l/steps+.006,C(value,value*.98,value*.94))
+    }
+    for(const side of [-1,1]){
+      box(side*half,-1.66,l/2,.51,4.19,l,cream,true)
+      box(side*half,.48,l/2,.55,.13,l+.1,coping)
+      box(side*(half-.42),.45-depth/2,l/2,.056,.052,Math.hypot(l,depth),iron,false,slope)
+      box(side*(half-.42),.94-depth/2,l/2,.082,.085,Math.hypot(l,depth),wood,false,slope)
+      for(let j=0;j<=10;j++)box(side*(half-.42),.36-depth*j/10,l*j/10,.065,1.35,.065,iron)
+    }
+    Y-=depth
+    const doorW=w*.61
+    const doorH=2.72
+    for(const side of [-1,1]){
+      box(side*(w+doorW)*.25,1.25,l,(w-doorW)*.5+.15,4.65,.88,cream,true)
+      box(side*(doorW/2+.08),1.24,l-.5,.24,3.1,.21,coping)
+    }
+    box(0,doorH+.36,l,w+.3,.78,1.11,coping)
+    box(0,1.2,l+.15,doorW+.25,3.24,.16,shadow,true)
+    for(let i=0;i<6;i++)box(0,.17+i*.463,l-.04,doorW,.047,.04,iron)
+    for(let i=0;i<=13;i++)box(doorW*(i/13-.5),1.27,l-.09,.034,2.81,.046,iron)
+    Y+=depth
+    sign(k,w)
+    if(covered)shade(w+1.35,l+.65)
+  }
+  // Modern visitor shelters at the junction and near KV8.
+  for(const [x,z,a,b,w,l] of [[-39,46,-.286,.958,6,23],[-83,16,.961,.276,4.2,7.8],[-93.7,84,.998,.07,3.65,6]]){
+    frame(x,z,a,b)
+    shade(w,l)
+    for(const side of [-1,1]){
+      for(let j=.7;j<l-2.6;j+=3.35){
+        box(side*(w/2-.76),.46,j+1.35,.52,.13,2.9,wood)
+        for(const off of [.27,2.38])box(side*(w/2-.76),.13,j+off,.4,.56,.16,iron,true)
+      }
+    }
+  }
+  // Retaining walls along the walking routes.
+  for(const way of [
+    [[-97,4],[-80,13],[-65,20],[-59,19]],[[-132,79],[-116,74],[-108,72],[-96,66]],
+    [[-111,68],[-105,59],[-98,47],[-94,36],[-87,31]],
+    [[-11,103],[-3,107],[-1,108]], [[-69,82],[-63,84],[-46,91]],
+    [[-46,43],[-50,58],[-57,72]],[[-66,11],[-72,7],[-90,1],[-100,-3]],
+    [[-45,15],[-26,4],[-7,-8],[13,-22],[28,-39]],
+    [[-12,14],[2,5],[20,-10],[32,-27]],
+    [[-8,91],[10,96],[18,101]],[[-22,85],[-33,81],[-43,78]],
+    [[-95,79],[-104,82]], [[-63,41],[-66,52],[-68,62]]
+  ]){
+    for(let j=1;j<way.length;j++){
+      const [ax,az]=way[j-1], [bx,bz]=way[j], len=Math.hypot(bx-ax,bz-az)
+      const n=Math.ceil(len/1.9),seg=len/n
+      for(let i=0;i<n;i++){
+        const f=(i+.5)/n
+        frame(ax+(bx-ax)*f,az+(bz-az)*f,(bx-ax)/len,(bz-az)/len)
+        box(0,-.14,0,.49,1.55,seg+.02,cream,true)
+        box(0,.68,0,.54,.11,seg+.02,coping)
+      }
+    }
+  }
+  const structures=new T.Mesh(mergeGeometries(statics),props)
+  scene.add(structures)
+  for(const geo of statics)geo.dispose()
+  scatter(scene,rocks,ground,path,random)
+  const valid=(x,z,ox,oz)=>{
+    if(Math.abs(x+60)>114 || Math.abs(z-65)>114)return false
+    for(const {cx,cz,dx:a,dz:b,w,l} of barriers){
+      const dist=(px,pz)=>Math.max(Math.abs((px-cx)*b-(pz-cz)*a)-w,Math.abs((px-cx)*a+(pz-cz)*b)-l)
+      if(dist(x,z)<Math.min(0,dist(ox,oz)))return false
+    }
+    return true
+  }
+  function move(x,z,ox,oz){
+    if(!valid(x,z,ox,oz)){
+      if(valid(x,oz,ox,oz))z=oz
+      else if(valid(ox,z,ox,oz))x=ox
+      else {x=ox;z=oz}
+    }
+    return [x,ground(x,z)+1.66,z]
+  }
+  return {points,move}
+}
+
+// Fractured outcrops, loose scree and individual path-edge chips.
+function scatter(scene,mat,ground,path,rnd){
+  const obj=new T.Object3D()
+  for(let tier=0;tier<3;tier++){
+    const geo=new T.IcosahedronGeometry(1,tier===2?3:0)
+    const pos=geo.attributes.position
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+      const v=.91+.11*Math.cos(x*8.24+y*2.13-z*5.196)
+      pos.setXYZ(i,x*v+.13*y,Math.min(.72,y*v),z*v+.1*x)
+    }
+    geo.computeVertexNormals()
+    if(tier===2){
+      const n=geo.attributes.normal
+      for(let i=0;i<pos.count;i++){
+        const normal=new T.Vector3().fromBufferAttribute(n,i)
+        normal.lerp(new T.Vector3().fromBufferAttribute(pos,i).normalize(),.62).normalize()
+        n.setXYZ(i,...normal.toArray())
+      }
+    }
+    const count=[innerWidth<700?6000:21000,4150,380][tier]
+    const mesh=new T.InstancedMesh(geo,mat,count)
+    let used=0
+    for(let i=0;i<count*4 && used<count;i++){
+      const x=rnd()*220-170,z=rnd()*191-30, y=ground(x,z)
+      const slope=Math.hypot(ground(x+.6,z)-ground(x-.6,z),ground(x,z+.6)-ground(x,z-.6))
+      if(y<-.5 && slope>.2) continue
+      if(path(x,z)>.22 && (tier!==0||rnd()<.968))continue
+      if(tier===2 && (slope<.82||y<4))continue
+      if(tier===1 && slope<.14 && rnd()<.97)continue
+      if(tier===0 && slope<.11 && rnd()<.54)continue
+      const size=tier===0?.025+rnd()**3*.155:tier===1?.13+rnd()**3*.78:.94+rnd()**3*1.47
+      const s=size*(slope<.11?.36:1)
+      obj.position.set(x,y-s*(tier===2?.63:.06),z)
+      obj.rotation.set(rnd()*.49,rnd()*Math.PI,rnd()*.38)
+      obj.scale.set(s*(.78+.6*rnd()),s*(tier===2?1.08+rnd()*.76:.36+rnd()*.6),s)
+      obj.updateMatrix()
+      mesh.setMatrixAt(used,obj.matrix)
+      const brightness=.83+rnd()*.31
+      mesh.setColorAt(used++,C(brightness,brightness*.97,brightness*.91))
+    }
+    mesh.count=used
+    scene.add(mesh)
+  }
+}

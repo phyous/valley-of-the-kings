@@ -1,0 +1,55 @@
+import * as T from 'three'
+import atlas from './hall.json'
+
+// The opening room can be walked immediately after a single texture request.
+// Swap in full detail as it arrives, starting with panels visible from the door.
+const priority=['king','incense','ptah','thoth','osiris','nut','blue','columns','praise','libate','offer','back','rock','cedar','frieze','planks','stars']
+const loader=new T.TextureLoader()
+const prefix=import.meta.env.BASE_URL
+function prepare(map){
+  map.colorSpace=T.SRGBColorSpace
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.anisotropy=4
+  return map
+}
+export async function plates(scene){
+  const image=await loader.loadAsync(prefix+'hall.webp').catch(()=>null)
+  const queue=[]
+  let disposed=false
+  const full=async key=>prepare(await loader.loadAsync(prefix+'kv9/'+key+'.webp'))
+  async function create(key){
+    const i=atlas.names.indexOf(key)
+    if(!image||i<0)return full(key)
+    const tile=document.createElement('canvas')
+    const s=atlas.cells
+    tile.width=tile.height=s
+    tile.getContext('2d').drawImage(image.image,(i%8)*s,Math.floor(i/8)*s,s,s,0,0,s,s)
+    return prepare(new T.CanvasTexture(tile))
+  }
+  function defer(key,uniform){
+    if(image&&atlas.names.includes(key))queue.push({key,uniform})
+  }
+  async function worker(){
+    while(!disposed&&queue.length){
+      const {key,uniform}=queue.shift()
+      try{
+        const plate=await full(key)
+        if(disposed){plate.dispose();return}
+        uniform.value.dispose()
+        uniform.value=plate
+        scene.userData.refresh=true
+      }catch{
+        // A lost network connection leaves the preview on this face.
+        console.warn('Using the preview for '+key)
+      }
+    }
+  }
+  function finish(){
+    image?.dispose()
+    const rank=({key})=>priority.includes(key)?priority.indexOf(key):50
+    queue.sort((a,b)=>rank(a)-rank(b))
+    const ready=Promise.all(Array.from({length:6},worker))
+    return {ready,dispose(){disposed=true}}
+  }
+  return {create,defer,finish}
+}

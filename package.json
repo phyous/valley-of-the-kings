@@ -1,0 +1,30 @@
+{
+  "name": "valley-of-the-kings",
+  "version": "1.0.0",
+  "description": "A walk through the Theban necropolis for desktop and mobile browsers.",
+  "scripts": {
+    "test": "npm run build && node tests/tour.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phyous/valley-of-the-kings.git"
+  },
+  "bugs": {
+    "url": "https://github.com/phyous/valley-of-the-kings/issues"
+  },
+  "homepage": "https://github.com/phyous/valley-of-the-kings#readme",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "vite": "^7.3.8"
+  },
+  "private": true
+}
