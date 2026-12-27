@@ -7,7 +7,7 @@
   <title>Valley of the Kings · Luxor, Egypt</title>
   <meta name="description" content="Walk through the East Valley at Luxor and read the paintings of Seti I, Tutankhamun and Ramesses V and VI in a three-dimensional reconstruction.">
   <meta property="og:title" content="Valley of the Kings · Luxor, Egypt">
-  <meta property="og:description" content="Walk inside three royal tombs and explore 28 scenes from the painted walls and ceilings.">
+  <meta property="og:description" content="Walk inside three royal tombs and discover 80 stories in the paintings, inscriptions and objects found here.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://phyous.github.io/valley-of-the-kings/">
   <meta property="og:image" content="https://phyous.github.io/valley-of-the-kings/preview.jpg">
@@ -34,7 +34,7 @@
       <div id="location">
         <div class="eyebrow" id="period"></div>
         <h1 id="place"></h1>
-        <div class="room"><i data-icon="pin"></i><span id="area"></span></div>
+        <div class="room"><i data-icon="pin"></i><span id="area"></span><button id="stories" title="Browse stories (B)" hidden></button></div>
       </div>
       <div id="hints"><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div> Move <em></em><i data-icon="mouse"></i> Drag to look</div>
       <div id="navigation">
@@ -44,7 +44,18 @@
       </div>
       <div id="pad" aria-label="Drag to walk"><div id="stick"></div></div>
     </div>
-    <div id="reading" hidden><aside role="dialog" aria-modal="true" aria-label="Scene reading"></aside></div>
+    <div id="reading" role="dialog" aria-modal="true" aria-label="Scene reading" hidden>
+      <aside></aside>
+      <div class="lens glass" role="group" aria-label="Inspect the painting">
+        <button id="zoomOut" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+        <button id="reframe" title="Reset view" aria-label="Reset view"></button>
+        <button id="zoomIn" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+      </div>
+    </div>
+    <dialog id="photo" aria-label="Object photograph">
+      <button class="circle glass close" data-icon="close" aria-label="Close photograph" autofocus></button>
+      <img alt=""><p></p>
+    </dialog>
     <div id="modal" hidden><section role="dialog" aria-modal="true" aria-labelledby="dialog-title"></section></div>
     <div id="load" role="status"><img src="./scarab.svg" alt=""><span>Valley of the Kings</span><div class="progress"></div></div>
     <div id="notice" role="status" hidden></div>

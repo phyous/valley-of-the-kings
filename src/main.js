@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { icon, icons } from './icons.js'
-import { stops, atlas, help, reading } from './guide.js'
+import { stops, atlas, help, reading, stories } from './guide.js'
 import { soundscape } from './sound.js'
+import { detailLayer } from './detail.js'
 import { dust } from './particles.js'
 import { readingLight } from './reading-light.js'
 
@@ -14,6 +15,17 @@ const renderer=initRenderer()
 const sound=soundscape()
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const touch=matchMedia('(pointer:coarse)').matches
+const compact=touch||navigator.deviceMemory<=4
+const seen=new Set()
+let enhanced=true,air=!reduced
+try{
+  for(const key of JSON.parse(localStorage.getItem('kings-stories')||'[]'))seen.add(key)
+  enhanced=localStorage.getItem('kings-enhance')!=='off'
+  air=!reduced&&localStorage.getItem('kings-air')!=='off'
+}catch{}
+function store(key,value){
+  try{localStorage.setItem('kings-'+key,value)}catch{}
+}
 const held=new Set(), pointers=new Map()
 const stick=new T.Vector2(), velocity=new T.Vector2()
 const vec=new T.Vector3(), screen=new T.Vector3()
@@ -27,7 +39,7 @@ const loaders={
 }
 let id='',room,loading=true,markers=[],selected=0,readIndex=0,returnView=null, previousFocus
 let yaw=0,pitch=0,zoom=1,floorY=0,travel=0,walking=0
-let pixelRatio=1,lastFrame=0,totalTime=0,slowCount=0,fastCount=0,changed=0,noticeTimeout
+let motionRatio=1,restRatio=1,inspected=false,pixelRatio=1,lastFrame=0,totalTime=0,slowCount=0,fastCount=0,changed=0,noticeTimeout
 let activeTouch, dragDistance=0, focusOverride=-1, interest=-1
 let hidden=false, lookChanged=true, viewKey='', cameraStationary=0
 
@@ -42,9 +54,10 @@ function initRenderer(){
   return r
 }
 function resetResolution(){
-  const budget=touch?1900000:4150000
+  const budget=compact?1900000:4150000
+  restRatio=Math.max(.7,Math.min(devicePixelRatio,3,Math.sqrt((compact?3200000:8300000)/(innerWidth*innerHeight))))
   const max=Math.min(devicePixelRatio,2.25,Math.sqrt(budget/(innerWidth*innerHeight)))
-  pixelRatio=clamp(max,.7,2.25)
+  motionRatio=pixelRatio=clamp(max,.7,2.25)
   changeResolution()
 }
 function changeResolution(){
@@ -68,6 +81,9 @@ function adaptiveResolution(dt){
 }
 function project(){
   const w=innerWidth,h=innerHeight
+  inspected=false
+  body.classList.toggle('magnified',zoom>=1.85&&!isOutside())
+  $('#reframe').textContent=zoom.toFixed(1)+'×'
   camera.clearViewOffset()
   camera.aspect=w/h
   camera.fov=baseFov()/zoom
@@ -99,6 +115,7 @@ function clearInput(){
 }
 function dispose(old){
   if(!old)return
+  old.detail?.dispose()
   const resources=new Set()
   old.scene.traverse(obj=>{
     if(obj.isInstancedMesh)resources.add(obj)
@@ -126,7 +143,7 @@ function face(from,at,mag){
 }
 function resetView(){
   setView(room.spawn,room.yaw,room.pitch)
-  focusOverride=id===home?1:-1;selected=0
+  focusOverride=room.points.findIndex(p=>p.preferred);selected=0
   updateScene()
   if(!loading){
     camera.updateMatrixWorld()
@@ -139,14 +156,43 @@ function updateScene(){
   $('#period').innerHTML=stop.code+'<b class="diamond"></b>'+stop.time
   $('#place').textContent=stop.title
   $('#area').textContent=room.area
+  $('#stories').hidden=isOutside()
+  $('#stories').innerHTML=icon('book')+room.points.length+' stories'
   $('#explain').innerHTML=icon(isOutside()?'walk':'eye')+(isOutside()?' Enter tomb':' Explain')+'<kbd>E</kbd>'
   $('#hints').style.opacity=1
 }
-async function visit(key,fromHistory=false){
+function slug(p){
+  return p.title.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
+}
+function openLink(name){
+  if(!name||isOutside())return
+  const i=room.points.findIndex(p=>slug(p)===name)
+  if(i>=0)openReading(i)
+}
+// WebKit can rate-limit History calls during very fast paging. Defer the
+// address update in that case, without interrupting the painting or text.
+let linkTimer
+function setLink(hash,push=false){
+  clearTimeout(linkTimer)
+  if(location.hash===hash)return
+  try{
+    if(push)history.pushState(null,'',hash)
+    else history.replaceState(null,'',hash)
+  }catch(error){
+    if(error.name!=='SecurityError')throw error
+    linkTimer=setTimeout(()=>setLink(hash,push),1200)
+  }
+}
+function followLink(){
+  clearTimeout(linkTimer)
+  const [key,name]=location.hash.slice(1).split('/')
+  visit(Object.hasOwn(loaders,key)?key:home,true,name)
+}
+async function visit(key,fromHistory=false,name){
   if(!Object.hasOwn(loaders,key))return
-  if(!panel.hidden)closeReading()
+  if(!panel.hidden)closeReading(!fromHistory)
   if(!modal.hidden)hideModal()
-  if(id===key&&room){resetView();return}
+  if(id===key&&room){resetView();openLink(name);return}
   loading=true
   veil.classList.remove('off')
   clearInput()
@@ -158,18 +204,24 @@ async function visit(key,fromHistory=false){
     camera.far=isOutside()?2450:92
     travel=0
     if(!isOutside())room.illuminate=readingLight(room.scene)
-    room.dust=dust(room.scene,isOutside())
+    canvas.dataset.detail=''
+    if(!isOutside()){
+      room.detail=detailLayer(room,id,renderer,compact)
+      room.detail.enable(enhanced)
+    }
+    room.dust=dust(room,id)
     resetResolution()
     resetView()
     makeMarkers()
     sound.change(isOutside())
     document.title=stops[id].title+(isOutside()?' · Luxor, Egypt':' · Valley of the Kings')
-    if(!fromHistory && location.hash!=='#'+id)history.pushState(null,'','#'+id)
-    if(fromHistory && !location.hash && id!==home) history.replaceState(null,'','#'+id)
+    if(!fromHistory)setLink('#'+id,true)
+    if(fromHistory && !location.hash && id!==home) setLink('#'+id)
     renderer.render(room.scene,camera)
     lastFrame=performance.now();loading=false
     veil.classList.add('off')
     canvas.focus({preventScroll:true})
+    openLink(name)
   }catch(error){
     console.error(error)
     loading=false
@@ -263,7 +315,11 @@ function placeMarkers(){
     el.classList.remove('stacked')
     if(active||isOutside()){
       const width=tag.offsetWidth
-      if(w<620 && width+39>Math.max(x,w-x))el.classList.add('stacked')
+      if(w<720 && width+39>Math.max(x,w-x)){
+        el.classList.add('stacked')
+        const half=tag.offsetWidth/2+9
+        tag.style.setProperty('--shift',(clamp(x,half,w-half)-x)+'px')
+      }
       if(active&&!isOutside())labelBounds=tag.getBoundingClientRect()
     }
   }
@@ -291,20 +347,45 @@ function openReading(i){
     returnView={at:camera.position.toArray(),yaw,pitch,zoom,selected}
     previousFocus=document.activeElement
   }
+  setLink('#'+id+'/'+slug(p))
+  seen.add(id+p.title)
+  store('stories',JSON.stringify([...seen]))
   const aside=panel.querySelector('aside')
   panel.hidden=false
   body.classList.add('reading')
   aside.innerHTML=reading(room,id,readIndex)
   aside.scrollTop=0
+  if(p.image){
+    const dialog=$('#photo')
+    const button=$('#enlarge')
+    button.onclick=()=>{
+      dialog.querySelector('img').src=button.querySelector('img').src
+      dialog.querySelector('img').alt=p.caption
+      dialog.querySelector('p').textContent=p.caption
+      dialog.showModal()
+    }
+  }
   aside.querySelector('.close').onclick=closeReading
+  $('#contents').onclick=()=>{closeReading();showModal('stories')}
   $('#back').onclick=()=>openReading(readIndex-1)
   $('#forward').onclick=()=>openReading(readIndex+1)
   aside.querySelector('.close').focus({preventScroll:true})
   room.illuminate(p)
-  face(p.view,p.focus??p.at,innerWidth<720?1.07:1.17)
+  reframe()
 }
-function closeReading(){
+function reframe(){
+  const p=room.points[readIndex]
+  face(p.view,p.focus??p.at,p.zoom??(innerWidth<720?1.07:1.17))
+}
+function magnify(factor){
+  zoom=clamp(zoom*factor,.85,4)
+  project()
+}
+function closeReading(updateLink=true){
   if(panel.hidden)return
+  if(updateLink)setLink('#'+id)
+  $('#photo').close()
+  clearInput()
   panel.hidden=true
   body.classList.remove('reading')
   room.illuminate(null)
@@ -313,7 +394,6 @@ function closeReading(){
   selected=v.selected
   previousFocus?.focus({preventScroll:true})
 }
-panel.onclick=e=>{if(e.target===panel)closeReading()}
 function showModal(kind){
   if(locked())return
   clearInput()
@@ -321,7 +401,25 @@ function showModal(kind){
   const section=modal.querySelector('section')
   modal.hidden=false
   section.className=kind
-  section.innerHTML=kind==='atlas'?atlas(id,camera.position):help()
+  section.innerHTML=kind==='atlas'?atlas(id,camera.position)
+    :kind==='stories'?stories(room,id,seen):help(enhanced,air,reduced)
+  if(kind==='help'){
+    $('#enhance').onchange=e=>{
+      enhanced=e.target.checked
+      store('enhance',enhanced?'on':'off')
+      room.detail?.enable(enhanced)
+      inspected=false
+    }
+    $('#air').onchange=e=>{
+      air=e.target.checked
+      store('air',air?'on':'off')
+      lookChanged=true
+    }
+  }
+  section.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>{
+    hideModal()
+    openReading(Number(b.dataset.story))
+  })
   section.scrollTop=0
   section.querySelector('.close').onclick=hideModal
   section.querySelector('.close').focus({preventScroll:true})
@@ -342,6 +440,13 @@ function compass(){
   }
 }
 function controls(){
+  $('#photo').onclick=e=>{
+    if(!e.target.closest('img'))$('#photo').close()
+  }
+  $('#reframe').onclick=reframe
+  $('#zoomIn').onclick=()=>magnify(1.36)
+  $('#zoomOut').onclick=()=>magnify(1/1.36)
+  $('#stories').onclick=()=>showModal('stories')
   $('#map').onclick=()=>showModal('atlas')
   $('#info').onclick=()=>showModal('help')
   $('#explain').onclick=()=>interact()
@@ -368,13 +473,17 @@ function controls(){
     b.setAttribute('aria-label',b.title)
   })
   addEventListener('keydown',e=>{
-    if(e.altKey||e.metaKey||e.ctrlKey||loading)return
+    if(e.altKey||e.metaKey||e.ctrlKey||loading||$('#photo').open)return
     const k=e.key.toLowerCase()
+    if(modal.hidden&&['-','+','='].includes(k)){
+      e.preventDefault();magnify(k==='-'?1/1.2:1.2);return
+    }
     if(!modal.hidden||!panel.hidden){
       if(k==='escape'||(!modal.hidden&&k==='m')){
         if(!modal.hidden)hideModal();else closeReading()
       }else if(!panel.hidden&&k==='arrowright')openReading(readIndex+1)
       else if(!panel.hidden&&k==='arrowleft')openReading(readIndex-1)
+      else if(!panel.hidden&&k==='r')reframe()
       else if(k==='tab'){
         const parent=modal.hidden?panel:modal
         const els=parent.querySelectorAll('a,button')
@@ -390,6 +499,7 @@ function controls(){
     if(e.repeat)return
     if(k==='e')interact()
     if(k==='m')showModal('atlas')
+    if(k==='b'&&!isOutside())showModal('stories')
     if(k==='?'||k==='h')showModal('help')
     if(k==='r')resetView()
     if(k==='f')$('#full').click()
@@ -404,14 +514,14 @@ function controls(){
     lastFrame=0
   })
   canvas.onpointerdown=e=>{
-    if(locked())return
+    if(loading||!modal.hidden)return
     canvas.setPointerCapture(e.pointerId)
     dragDistance=0
     pointers.set(e.pointerId,new T.Vector2(e.clientX,e.clientY))
   }
   canvas.onpointermove=e=>{
     const prev=pointers.get(e.pointerId)
-    if(!prev||locked())return
+    if(!prev||loading||!modal.hidden)return
     const dx=e.clientX-prev.x,dy=e.clientY-prev.y
     dragDistance+=Math.hypot(dx,dy)
     if(pointers.size===1){
@@ -421,17 +531,15 @@ function controls(){
       if(dragDistance>2)focusOverride=-1
     }else if(pointers.size===2){
       const other=[...pointers.values()].find(v=>v!==prev)
-      zoom=clamp(zoom*Math.hypot(e.clientX-other.x,e.clientY-other.y)/Math.max(1,prev.distanceTo(other)),.85,2.6)
-      project()
+      magnify(Math.hypot(e.clientX-other.x,e.clientY-other.y)/Math.max(1,prev.distanceTo(other)))
     }
     prev.set(e.clientX,e.clientY)
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
   canvas.onwheel=e=>{
-    if(locked())return
+    if(loading||!modal.hidden)return
     e.preventDefault()
-    zoom=clamp(zoom*Math.exp(-.001*e.deltaY),.85,2.6)
-    project()
+    magnify(Math.exp(-.001*e.deltaY))
   }
   const pad=$('#pad')
   const drag=e=>{
@@ -494,9 +602,13 @@ function animate(now){
   if(panel.hidden)walk(dt)
   if(loading)return
   const {x,y,z}=camera.position
-  const key=[x,y,z,yaw,pitch,zoom,interest].join()
+  const key=[x,y,z,yaw,pitch,zoom,panel.hidden].join()
+  if(interest!==room.interest){room.interest=interest;lookChanged=true}
   if(room.scene.userData.refresh){room.scene.userData.refresh=false;lookChanged=true}
-  if(key!==viewKey){lookChanged=true;viewKey=key;cameraStationary=0}
+  if(key!==viewKey){
+    lookChanged=true;viewKey=key;cameraStationary=0;inspected=false
+    if(pixelRatio!==motionRatio){pixelRatio=motionRatio;changeResolution()}
+  }
   else cameraStationary+=dt
   if(lookChanged){
     camera.rotation.set(pitch,yaw,0,'YXZ')
@@ -509,11 +621,19 @@ function animate(now){
       placeMarkers()
     }
   }
-  // Keep still frames inexpensive, especially on high-refresh mobile displays.
-  if(!lookChanged && cameraStationary>.45 && (reduced||now-(room.lastDraw||0)<31))return
-  if(cameraStationary<.45)adaptiveResolution(delta)
+  // Refine once the eye settles. Slow GPUs keep their adaptive walking
+  // resolution and only pay for the sharpest frame while looking closely.
+  if(!inspected&&cameraStationary>.23){
+    inspected=true
+    room.detail?.inspect(camera,!panel.hidden||zoom>1.14)
+  }
+  const still=cameraStationary>.4
+  const animated=air&&panel.hidden&&zoom<1.8
+  if(still&&pixelRatio!==restRatio){pixelRatio=restRatio;changeResolution()}
+  if(!lookChanged&&still&&(!animated||now-(room.lastDraw||0)<39))return
+  if(!still){adaptiveResolution(delta);motionRatio=pixelRatio}
   room.update?.(totalTime,camera)
-  room.dust(reduced?0:totalTime,pixelRatio)
+  room.dust(totalTime,pixelRatio,zoom,animated)
   renderer.render(room.scene,camera)
   room.lastDraw=now
   lookChanged=false
@@ -525,6 +645,6 @@ controls()
 resize()
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();say('Restoring graphics…')})
 canvas.addEventListener('webglcontextrestored',()=>{room?.bake?.();lookChanged=true})
-addEventListener('popstate',()=>visit(Object.hasOwn(stops,location.hash.slice(1))?location.hash.slice(1):home,true))
-visit(Object.hasOwn(stops,location.hash.slice(1))?location.hash.slice(1):home,true)
+addEventListener('popstate',followLink)
+followLink()
 requestAnimationFrame(animate)

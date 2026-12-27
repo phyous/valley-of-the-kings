@@ -1,4 +1,8 @@
 const shapes={
+  book:'<path d="M12 6C8 3 5 3 2 4v14c3-1 6-1 10 2 4-3 7-3 10-2V4c-3-1-6-1-10 2v14" />',
+  plus:'<path d="M5 12h14M12 5v14"/>',
+  minus:'<path d="M5 12h14"/>',
+  check:'<path d="M4 13l5 5L20 6"/>',
   map:'<path d="m3 5 6-2.5 6 2.5 6-2.5v16L15 21l-6-2.5L3 21zM9 3v15M15 5v15.5"/>',
   sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a5.5 5.5 0 0 1 0 8m3-11a9 9 0 0 1 0 14"/>',
   mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',

@@ -15,10 +15,24 @@ const occluders = pillars.map(([x,z])=>new T.Box3(
   new T.Vector3(x-.5,0,z-.5),new T.Vector3(x+.5,H,z+.5)
 ))
 function visible(point, camera) {
-  // The four full-height posts are the only interior obstacles between
-  // standing eye height and a painted scene.
   const target = new T.Vector3(...point.at)
+  // A marker beyond a doorway must be visible past both door jambs.
+  if (abs(target.z)>Z) {
+    const {x,z} = camera.position
+    const [centre, end, half] = target.z>0 ? [.56, Z+.78, 1.12] : [1.30, -Z-.72, .76]
+    for (const edge of [Math.sign(end)*Z, end]) {
+      const t = (edge-z)/(target.z-z)
+      if (abs(x+t*(target.x-x)-centre)>half) return false
+    }
+  }
   const delta = target.clone().sub(camera.position).normalize()
+  // The steps lie below floor level. Their marker should disappear if
+  // the sightline intersects the floor outside the stairwell.
+  if (target.y<0) {
+    const {x,y,z} = camera.position
+    const t = y/(y-target.y)
+    if (x+t*(target.x-x)>-1.63 || z+t*(target.z-z)>.08) return false
+  }
   // Suppress nearly edge-on panels whose lettering is unreadable.
   const axis = point.normalAxis || 'x'
   if (abs(delta[axis]) < .30) return false
@@ -313,72 +327,171 @@ export async function createRoom() {
   return {scene, spawn:[.78,eye,2.92], yaw:.64, pitch:.06, area:'Pillared chamber F', move, points, visible}
 }
 
-const gates = {
-  source: 'Book of Gates · Fifth division, pp. 141–156',
-  url: 'https://archive.org/details/the-egyptian-heaven-and-hell-vol-2',
-}
+// Budge prints the parallel text on Seti’s sarcophagus, and Belzoni’s
+// own description of the tomb. The excerpts here use modern English.
+const book = page => 'https://archive.org/details/the-egyptian-heaven-and-hell-vol-2/page/'+page+'/mode/1up'
+const soane = 'https://collections.soane.org/object-m470'
+const factum = 'https://factumfoundation.org/our-projects/digitisation/the-theban-necropolis-preservation-initiative/the-tomb-of-seti-i/'
 const points = [
   {
-    at: [-.90, 2.10, 1.81], normalAxis:'z', view: [-.90, eye, 3.42],
-    title: 'The breath of life', label: 'Ptah · First pillar',
+    at: [-.90, 2.082, 1.81], normalAxis:'z', zoom: 1.53, view: [-.90, eye, 3.35],
+    title: 'One more breath', label: 'Ptah · First pillar', kind: 'Three signs',
     translation: 'Ankh, “life”. Djed, “stability”. Was, “power”.',
-    story: 'Ptah holds three written signs in one staff. The crossbars form the djed pillar. Above them, the ankh tilts toward Seti’s nose, offering life with each breath.',
+    story: 'How close can a sculptor come to showing a breath? The little loop at the top of Ptah’s staff tilts until it almost touches Seti’s nose. That loop belongs to an ankh. Below it, the crossbars of a djed pillar sit on a long sceptre called the “was”. Ptah has three gifts for a dead king and can deliver them all in a single gesture.',
     source: 'Ptah and his composite staff', url: 'https://en.wikipedia.org/wiki/Ptah',
   },
   {
-    at: [-.37, 2.39, 1.38], view: [.87, eye, 1.38],
-    title: 'Two names for one king', label: 'Hathor · First pillar',
+    at: [.56, 1.71, Z+.78], normalAxis:'z', zoom: 1.13, view: [.54, eye, 2.17],
+    title: 'A door painted shut', label: 'Entrance steps', kind: 'Field account',
+    translation: '“Anyone would conclude, that the tomb ended with the pit.”',
+    story: 'In October 1817 Giovanni Belzoni stopped at a pit nine metres deep just beyond these steps. Across the gap, someone had broken a small hole through a painted wall. His party made a bridge of two beams.\n\nWhere rainwater had trickled in, an old rope crumbled at a touch. The rope inside the wall was still strong. Behind it lay this entire hall.',
+    source: 'Giovanni Belzoni · Account, pp. 73–75', url: book(74),
+  },
+  {
+    at: [-.37, 2.48, 1.37], zoom: 1.78, view: [.76, eye, 1.36],
+    title: 'Two names, one king', label: 'Hathor · First pillar', kind: 'Royal names',
     translation: 'Menmaatre, “The order of Ra endures”. Seti Merenptah, “Seti, beloved of Ptah”.',
-    story: 'Find the red sun disk atop the right oval, or cartouche. This is Seti’s throne name. The left gives his personal name. Hathor welcomes him to the West, land of the dead.',
-    source: 'Peter Lundström · Seti I in hieroglyphs', url: 'https://pharaoh.se/ancient-egypt/pharaoh/seti-i/',
+    story: 'The red sun at the top of the right oval gives you Ra. Just beneath it sits Maat, the goddess of truth and justice. Together with the sign below, they spell the name Seti took as king. The other oval, or cartouche, holds his personal name. Both names fit in the space above a single head.',
+    source: 'Peter Lundström · Royal names of Seti I', url: 'https://pharaoh.se/ancient-egypt/pharaoh/seti-i/',
   },
   {
-    at: [-.37, 2.18, -1.42], view: [.79, eye, -1.42],
-    title: 'Son of the sun', label: 'Isis · Rear pillar',
-    translation: 'Sa Ra, “Son of Ra”.',
-    story: 'Above the left oval, the bird writes the sound sa, “son”. The red disk names the sun god Ra. Below, Isis embraces the king. In Egyptian myth she helped restore Osiris to life.',
-    source: 'C. Raddato · Seti before Hathor and Isis', url: 'https://www.flickr.com/photos/41523983@N08/49846646197/',
+    at: [-.37, 2.16, 1.125], zoom: 1.09, view: [.95, eye, 1.25],
+    title: 'The West has arms', label: 'Hathor · First pillar', kind: 'Divine name',
+    translation: 'Imentet, “the West”.',
+    story: 'A tiny bird perches high above the woman’s hair. Its tall stand forms part of the emblem of the West.\n\nAt Thebes you could watch the sun sink behind the same western hills where families buried their dead. Here the destination itself reaches out to Seti. Hathor, appearing as the goddess of the West, takes him into her arms as she would a child.',
+    source: 'Hathor as goddess of the West', url: 'https://en.wikipedia.org/wiki/Hathor#Afterlife',
   },
   {
-    at: [-X+.02, 2.47, 1.24], view: [-2.50, eye, 1.63],
-    title: 'Measuring the afterlife', label: 'Book of Gates · Upper register',
-    translation: '“Those who hold the measuring cord in the Duat.”',
-    story: 'The spirals are coils of a surveyor’s cord. As Ra passes through the Duat, the underworld, he orders the bearers to mark out fields. The harvest will feed the blessed dead.',
-    ...gates,
+    at: [-X+.02, 1.52, .12], zoom: 1.01, view: [.55, eye, .05],
+    title: 'The river between the lines', label: 'Book of Gates · Stair wall', kind: 'Scene layout',
+    translation: 'Far bank above, river in the middle, near bank below.',
+    story: 'Imagine standing on the bank of the Nile. The nearest people are low in your view. On the other side of the water a second crowd stands higher up. You can read the three strips of this wall that way. The middle one leaves a channel for the sun god’s boat. Even here, deep under the desert, Ra travels by river.',
+    source: 'Sir John Soane’s Museum · Reading the registers', url: soane,
   },
   {
-    at: [-X+.025, 1.57, -.32], view: [-2.46, eye, .67],
-    title: 'The serpent at the gate', label: 'Book of Gates · Middle register',
-    translation: '“Those who carry the serpent.”',
-    story: 'Trace the dark coils through the shrouded figures. Ra needs these bearers to restrain the serpent while he passes. It can travel up to the gate, but cannot cross it.',
-    ...gates,
+    at: [-X+.02, 2.43, 1.19], zoom: 1.28, view: [-2.22, eye, 1.38],
+    title: 'A field of your own', label: 'Book of Gates · Upper register', kind: 'Parallel text',
+    translation: '“Take the cord, draw it tight and mark out the fields of the West.”',
+    story: 'There is enough slack in this line to make a neat spiral between each pair of men. Now imagine them pulling it taut.\n\nThese are surveyors, and the people waiting for a plot of land have already died. In the text on Seti’s stone coffin, Ra orders the gods to give the blessed their fields. The harvest will supply their offerings.',
+    source: 'Book of Gates · Surveyors, pp. 149–150', url: book(150),
   },
   {
-    at: [-X+.02, .69, 2.51], view: [-2.37, eye, 2.07],
-    title: 'Counting out a lifetime', label: 'Book of Gates · Lower register',
+    at: [-X+.024, 1.49, -.93], zoom: 1.29, view: [-2.18, eye, .49],
+    title: 'The last coil', label: 'Book of Gates · Middle register', kind: 'Parallel text',
+    translation: '“Give the serpent no way to escape, so that I may pass.”',
+    story: 'Follow that curling line through the pale figures. Each bearer holds a section of the same enormous snake. It can travel all the way to the next gate. There the gods must hold it fast while Ra sails through.\n\nThe text on Seti’s coffin adds an extraordinary detail about the nine bearers. What feeds them is the sound of Ra’s voice.',
+    source: 'Book of Gates · The bearers, pp. 144–145', url: book(144),
+  },
+  {
+    at: [-X+.02, .56, -3.11], zoom: 1.89, view: [-2.14, eye, .48],
+    title: 'How long is a life?', label: 'Book of Gates · Lower register', kind: 'Parallel text',
     translation: '“Those who make firm the span of life.”',
-    story: 'A second serpent runs beneath the red disks. The gods use its long body to measure the lifespan of souls in the West, just as the cord above measures land.',
-    ...gates,
+    story: 'At the far end of the line, the measuring cord lifts its head. It’s alive. The men in the top row use an ordinary rope to measure fields. Down here the gods use a snake to measure days.\n\nEven after death a soul could face a deadline. These gods decide how much time remains for those condemned to destruction.',
+    source: 'Book of Gates · Measuring life, pp. 155–156', url: book(155),
   },
   {
-    at: [1.82, 1.73, -1.97], normalAxis:'z', view: [1.88, eye, -3.59],
-    title: 'The guardian of the dead', label: 'Anubis · Rear pillar',
+    at: [-1.97, 2.58, Z-.02], normalAxis:'z', zoom: 1.48, view: [-2.06, eye, 2.38],
+    title: 'Where hours are born', label: 'Book of Gates · Entrance wall', kind: 'Parallel text',
+    translation: '“The place where the hours are born.”',
+    story: 'A star hangs in front of each man, low enough to touch. Their hands close around a rope. A fuller version on Seti’s coffin shows two strands looping around twelve gods, one star apiece.\n\nThe sun has twelve hours to make its way through the night. Here you can almost see time taking shape, one loop and one star at a time.',
+    source: 'Book of Gates · Star bearers, pp. 205–210', url: book(209),
+  },
+  {
+    at: [-1.07, 2.31, -.91], normalAxis:'z', zoom: 1.38, view: [-.98, eye, .25],
+    title: 'A falcon wears the sun', label: 'Solar god · Rear pillar', kind: 'Possible identification',
+    translation: 'Ra-Horakhty, “Ra, Horus of the Two Horizons”.',
+    story: 'The disk balances on the head of a bird with a sharply hooked beak. Together they suggest Ra-Horakhty, a form of the sun god who combines Ra with the falcon Horus.\n\nHis name spans both ends of a day. To get from the western horizon back to the eastern one, he has a whole night’s journey ahead of him.',
+    source: 'Ra and the falcon Horus', url: 'https://en.wikipedia.org/wiki/Ra',
+  },
+  {
+    at: [-.37, 2.60, -1.28], zoom: 1.95, view: [.91, eye, -1.38],
+    title: 'When a bird means “son”', label: 'Isis · Rear pillar', kind: 'Royal title',
+    translation: 'Sa Ra, “Son of Ra”.',
+    story: 'What is a duck doing above a king’s name? The bird just above the left cartouche writes the sound sa, the Egyptian word for son. The disk beside it gives you Ra. In two tiny pictures the sculptor has given Seti a second father. On earth he was the son of Ramesses I. Here he is a child of the sun.',
+    source: 'Royal titulary · The personal name', url: 'https://en.wikipedia.org/wiki/Ancient_Egyptian_royal_titulary#Personal_name_(nomen)',
+  },
+  {
+    at: [-.69, 2.24, -1.97], normalAxis:'z', zoom: 1.4, view: [-.81, eye, -3.47],
+    title: 'The son takes the crown', label: 'Crowned falcon · Rear pillar', kind: 'Symbol',
+    translation: 'The double crown of Upper and Lower Egypt.',
+    story: 'A tall white crown rises from a red one. Even the little curl at the front belongs to the royal headgear. A falcon wearing both crowns evokes Horus, the son who won his father Osiris’s throne.\n\nWhen Seti died, a living son had to put on the crown in his place. We know him as Ramesses the Great.',
+    source: 'Horus and Egyptian kingship', url: 'https://en.wikipedia.org/wiki/Horus',
+  },
+  {
+    at: [.01, 1.88, -Z+.02], normalAxis:'z', zoom: .97, view: [.03, eye, -2.52],
+    title: 'A king in linen', label: 'Osiris · Rear wall', kind: 'Royal emblems',
+    translation: 'The crook and flail of Osiris.',
+    story: 'Almost the whole body disappears inside a tight white wrapping. The hands still hold the royal insignia across his chest. Osiris had been murdered by his brother and restored by Isis, yet he never returned to govern Egypt.\n\nHis son Horus inherited that kingdom. Osiris took another throne, among the dead. For a pharaoh facing burial, that was a promising precedent.',
+    source: 'Osiris · Myth and royal insignia', url: 'https://en.wikipedia.org/wiki/Osiris',
+  },
+  {
+    at: [1.29, 1.68, -Z-3.815], normalAxis:'z', zoom: 1.15, view: [1.29, eye, -3.18],
+    title: 'The drawing room', label: 'Gate to chamber Fa', kind: 'Field account',
+    translation: '“You would think they had been drawn only the day before.”',
+    story: 'In 1817 Giovanni Belzoni christened the chamber beyond this gate the “drawing-room”. Once your eyes adjust, you can see why. The artists left their figures in outline.\n\nCompare those faint lines with the faces carved and painted on the pillars here. In the next room you can catch the draughtsman at a stage of work the sculptor would usually cover up.',
+    source: 'Giovanni Belzoni · Account, p. 75', url: book(75),
+  },
+  {
+    at: [1.90, 1.72, -1.97], normalAxis:'z', zoom: .86, view: [1.9, eye, -3.62],
+    title: 'The jackal’s embrace', label: 'Anubis · Rear pillar', kind: 'Symbol',
     translation: 'Ankh, “life”.',
-    story: 'The dark muzzle identifies Anubis, god of embalming. Find the looped cross beneath his elbow. This promise of life accompanies the god’s embrace of Seti.',
-    source: 'Cleveland Museum of Art · Anubis', url: 'https://www.clevelandart.org/art/1914.714',
+    story: 'A jackal near a grave was a frightening sight. Scavengers could dig into a shallow burial and scatter the bones. One explanation for the shape of Anubis is that Egyptians turned the very animal they feared into a protector of the body.\n\nHere the god of embalming draws Seti close. Beneath his elbow hangs a small looped cross, the sign for life.',
+    source: 'Anubis · Origins and protection of graves', url: 'https://en.wikipedia.org/wiki/Anubis#History',
   },
   {
-    at: [X-.02, 2.42, -.12], view: [2.16, eye, -.04],
-    title: 'Heads above the serpent', label: 'Book of Gates · Opposite wall',
-    translation: '“Repel Apep when the heads emerge from him.”',
-    story: 'The small heads between the gods grow from a serpent. In the parallel text on Seti’s sarcophagus, Ra orders his defenders to drive back this threat to the sun.',
-    source: 'Book of Gates · Seventh division, pp. 203–205', url: gates.url,
+    at: [X-.02, 2.42, -.12], zoom: 1.45, view: [2.16, eye, -.04],
+    title: 'Heads without bodies', label: 'Book of Gates · Upper register', kind: 'Parallel text',
+    translation: '“Drive back Apep when the heads emerge from him.”',
+    story: 'At first the little faces between the men seem to belong to people standing farther away. Try to find their shoulders. The heads grow straight from a serpent’s body.\n\nOn Seti’s stone coffin, the sun god gives his defenders a narrow window to strike. As the heads emerge from Apep, they must force them back into his coils so the sun can pass.',
+    source: 'Book of Gates · Apep, pp. 203–205', url: book(205),
   },
   {
-    at: [1.41, 2.30, 1.11], view: [.19, eye, 1.19],
-    title: 'A name worn as a crown', label: 'Nephthys · Front pillar',
+    at: [X-.02, 1.54, .51], zoom: 1.18, view: [2.40, eye, .17],
+    title: 'The keepers of a secret', label: 'Book of Gates · Middle register', kind: 'Parallel text',
+    translation: '“Those whose hands and arms are hidden.”',
+    story: 'Most people on these walls are busy with their hands. They hold staffs, stretch ropes, embrace a king. Here the outline of each figure closes up around the waist. Neither hand shows.\n\nThe parallel scene on Seti’s coffin gives these figures a place ahead of the team towing the solar boat. What do they hold? The text says they keep the mystery of the sun god himself.',
+    source: 'Book of Gates · Hidden hands, pp. 195–196', url: book(196),
+  },
+  {
+    at: [X-.02, .60, -.29], zoom: 1.05, view: [2.25, eye, .04],
+    title: 'The bed with twenty-four legs', label: 'Book of Gates · Lower register', kind: 'Parallel text',
+    translation: '“Gather your bones … Open your eyes and see the light.”',
+    story: 'Those curved legs under the sleepers belong to a very odd bed. On Seti’s coffin the full scene shows a single serpent with twenty-four lion legs, a pair for each sleeping god.\n\nRa calls them awake. His instructions get surprisingly practical. They must undo their bandages, take off their wigs and gather their bodies together. Bread and beer await them.',
+    source: 'Book of Gates · The sleepers, pp. 210–217', url: book(217),
+  },
+  {
+    at: [1.91, 1.79, -.91], normalAxis:'z', zoom: .96, view: [2.06, eye, .30],
+    title: 'The price of a souvenir', label: 'Damaged relief · Rear pillar', kind: 'Conservation',
+    translation: 'A “squeeze” was a mould taken directly from a relief.',
+    story: 'Where the painting breaks off, imagine pressing paper against the carved surface and peeling it away. Visitors to Seti’s tomb once did just that to make souvenirs. Some moulds still carry the ancient colour that came away with them.\n\nWe cannot tell what caused this particular loss. We do know that elsewhere in the tomb repeated copying stripped the paint away entirely.',
+    source: 'Factum Foundation · Recording Seti’s tomb', url: factum,
+  },
+  {
+    at: [1.41, 2.19, 1.11], zoom: 1.17, view: [.19, eye, 1.19],
+    title: 'A name worn as a crown', label: 'Nephthys · First pillar', kind: 'Divine name',
     translation: 'Nebet-hut, “Lady of the House”.',
-    story: 'The basket and enclosure above the goddess’s head spell her name. We know her by its Greek form, Nephthys. She and her sister Isis protected the dead.',
-    source: 'The name and role of Nephthys', url: 'https://en.wikipedia.org/wiki/Nephthys#Etymology',
+    story: 'Take the basket off this goddess’s head and you would lose half her name. The basket writes “lady”. The enclosure beneath it supplies “house”. Say them together and you have Nebet-hut, the goddess we call Nephthys by way of Greek. In the story of Osiris, she joined her sister Isis in mourning him. Here both sisters watch over Seti from separate pillars.',
+    source: 'Nephthys · Name and headdress', url: 'https://en.wikipedia.org/wiki/Nephthys#Etymology',
+  },
+  {
+    at: [2.00, 2.10, 1.81], normalAxis:'z', zoom: 1.68, view: [1.99, eye, 3.24],
+    title: 'A cobra at eye level', label: 'Royal headdress · First pillar', kind: 'Symbol',
+    translation: 'Iaret, “rearing cobra”, also called the uraeus.',
+    story: 'Just above the bridge of Seti’s nose a tiny cobra rears up. Its hood points out into the space between the two faces. Anyone approaching the king had to meet the snake first. The cobra was a form of the goddess Wadjet, protector of Lower Egypt. Here she stands guard even as a goddess reaches out to touch the king.',
+    source: 'Uraeus · Royal protection', url: 'https://en.wikipedia.org/wiki/Uraeus',
+  },
+  {
+    at: [-.76, H-.02, -.68], normalAxis:'y', zoom: 1.29, view: [-.70, eye, .15],
+    title: 'Stars that never set', label: 'Painted ceiling', kind: 'Sky imagery',
+    translation: 'The “Imperishable Stars” of the Pyramid Texts.',
+    story: 'Someone painted a night sky inside a mountain. The stars fall into orderly rows, each with five points. Centuries before Seti, royal funerary texts already imagined a dead king rising to join the Imperishable Stars.\n\nFrom Egypt, stars close to the north celestial pole can circle all night without ever slipping below the horizon. What better company for a king who hoped to live forever?',
+    source: 'Egyptian astronomy · The Pyramid Texts', url: 'https://en.wikipedia.org/wiki/Egyptian_astronomy',
+  },
+  {
+    at: [-2.22, -1.50, -2.55], normalAxis:'y', zoom: .90, view: [-3.13, eye, .54],
+    title: 'One last name in the stone', label: 'Descent to the burial chamber', kind: 'Later inscription',
+    translation: 'G BELZONI, carved into the rim of Seti’s sarcophagus.',
+    story: 'Follow these stairs in the real tomb and eventually you reach the room that held Seti’s stone coffin. The carvers thinned its sides to just 2.5 centimetres in places and covered them with the Book of Gates.\n\nThe coffin is now in London. On its rim, among all those ancient signs, Giovanni Belzoni cut his own name. For reasons still unknown, he carved the N backwards.',
+    source: 'Sir John Soane’s Museum · Seti’s sarcophagus', url: soane,
   },
 ]
