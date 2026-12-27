@@ -346,6 +346,28 @@ const points = [
     ],
   },
   {
+    at: [-1.045, 0.893, 1.81], normalAxis:'z', zoom: 1.35, view: [-1.11, eye, 3.04], secondary:true,
+    title: 'What the god stands on', label: 'Ptah’s pedestal · First pillar', kind: 'Word sign',
+    translation: 'Maa kheru, “true of voice” or “justified”.',
+    story: 'Why give the god of stoneworkers a platform with one end cut off at an angle? Follow the dark line just under Ptah’s toes. Where the foot of his staff meets the base, the edge slopes down like a little ramp.\n\nThe shape was also a sign in Egyptian writing. A scribe could use it in the word for truth. Artists often gave Ptah this base, and one of his titles was Lord of Truth.\n\nFor Seti, much depended on the verdict when the gods judged him after death. If he passed, a scribe could add two words to his name. The first could use that same sloping platform. Together they meant “true of voice”.',
+    source: 'Ancient Egypt Online · The shape of Ptah’s pedestal', url: 'https://ancientegyptonline.co.uk/ptah/',
+    related: [
+      ['See the sign under an Egyptian name', 'https://en.wikipedia.org/wiki/Maa_Kheru'],
+      ['Explore the titles of Ptah, Lord of Truth', 'https://en.wikipedia.org/wiki/Ptah#Epithets'],
+    ],
+  },
+  {
+    at: [-0.78, 2.976, 1.81], normalAxis:'z', zoom: 2.15, view: [-0.74, eye, 3.55], secondary:true,
+    title: 'A house built of reeds', label: 'Reed border · First pillar', kind: 'Architecture',
+    translation: 'Kheker, a frieze of tied bundles of reeds.',
+    story: 'Imagine trying to build a wall with plants from a riverbank. You could bind the reeds into mats, tie the loose ends into neat bundles, then coat them with mud and paint. What would the top edge look like?\n\nFollow the row of narrow shapes just under the stars. Each swells at the top and pinches in where a cord would hold the bundle together. Egyptologists call this border a kheker frieze.\n\nThe builders here had solid rock overhead. They still gave the king’s underground rooms a detail you might have recognised from a much older kind of home.',
+    source: 'Theban Mapping Project · The kheker frieze', url: glossary('kheker-frieze'),
+    related: [
+      ['See the border continue around the corner of the pillar', photo('udvvok00439')],
+      ['See how bundles of reeds gave stone columns their shape', 'https://en.wikipedia.org/wiki/Ancient_Egyptian_architecture#Columns'],
+    ],
+  },
+  {
     at: [.56, 1.71, Z+.78], normalAxis:'z', zoom: 1.13, view: [.54, eye, 2.17],
     title: 'A door painted shut', label: 'Entrance steps', kind: 'Field account',
     translation: '“Anyone would conclude, that the tomb ended with the pit.”',
@@ -354,6 +376,17 @@ const points = [
     related: [
       ['See the modern bridge over the shaft', photo(16232)],
       ['How a circus strongman came to excavate in Egypt', glossary('belzoni-giovanni-battista')],
+    ],
+  },
+  {
+    at: [1.48, 1.46, 1.81], normalAxis:'z', zoom: 0.84, view: [0.58, eye, 3.01], secondary:true,
+    title: 'The rock they left behind', label: 'Corner of the first pillar', kind: 'Survey',
+    translation: 'The pillars average 99 centimetres across.',
+    story: 'How did the builders get four enormous blocks through that narrow doorway? They never had to move them. As the workmen cut the hall into the mountain, they left four squares of rock standing to hold up the roof.\n\nThat took planning. Cut too far into one side and you could hardly push the pillar back into place. Each one averages just under a metre across, close to two Egyptian royal cubits.\n\nYou can try the smaller divisions of their measuring stick with your own hand. Four finger widths made a palm. Seven palms made a cubit. Now count how many palms would take you around a single pillar.',
+    source: 'Theban Mapping Project · Dimensions of chamber F', url: 'https://thebanmappingproject.com/tombs/kv-17-sety-i#chamber--5629',
+    related: [
+      ['Convert fingers and palms into royal cubits', glossary('cubit')],
+      ['Visit the village where the tomb builders lived', 'https://en.wikipedia.org/wiki/Deir_el-Medina#Village'],
     ],
   },
   {
@@ -368,6 +401,17 @@ const points = [
     ],
   },
   {
+    at: [-0.806, 2.708, 0.75], normalAxis:'z', zoom: 2.12, view: [-0.86, eye, -0.48], secondary:true,
+    title: 'Which way is the bird looking?', label: 'Bird over the king’s name · First pillar', kind: 'Reading direction',
+    translation: 'A bird facing right usually marks a text read from the right.',
+    story: 'You can find the beginning of an Egyptian inscription before you know a single word. Start with the little bird perched above the oval frame. Find its beak and the much longer sweep of its tail.\n\nA scribe could arrange the same words from left to right or right to left. As a rule the animals and people in the writing face the reader coming towards them. If a bird looks right, start on the right. In a vertical column, begin at the top.\n\nTry this again on a pillar where Seti faces a goddess. Their captions can turn to face each other, just as the two people do.',
+    source: 'Egyptian hieroglyphs · Direction of writing', url: 'https://en.wikipedia.org/wiki/Egyptian_hieroglyphs#Phonetic_reading',
+    related: [
+      ['Try reading the columns over Seti and Hathor', photo(10066)],
+      ['Compare the direction of the birds above Isis', photo(10067)],
+    ],
+  },
+  {
     at: [-.37, 2.16, 1.125], zoom: 1.09, view: [.95, eye, 1.25],
     title: 'The West has arms', label: 'Hathor · First pillar', kind: 'Divine name',
     translation: 'Imentet, “She of the West”.',
@@ -376,6 +420,28 @@ const points = [
     related: [
       ['See Seti in Hathor’s embrace on the original pillar', photo(10066)],
       ['Follow the festival procession across the Nile', glossary('beautiful-feast-valley')],
+    ],
+  },
+  {
+    at: [-0.37, 1.13, 1.12], zoom: 1.35, view: [0.51, eye, 1.09], secondary:true,
+    title: 'A dress made of beads', label: 'Hathor’s dress · First pillar', kind: 'Dress',
+    translation: 'A repeating pattern like a net of beads.',
+    story: 'If Hathor stepped away from the king, would her dress make a sound? The tiny circles covering her skirt run in orderly rows. One way to get that effect in real life was to string hundreds of beads together.\n\nAt a site called Qau, archaeologists found a remarkable outfit in grave 978. Long before Seti’s reign, someone had threaded little blue and black cylinders of glazed material into a net that could fit over a body.\n\nThe painter leaves us guessing whether Hathor wears beads or a pattern worked into cloth. The dress from Qau lets us imagine the weight and rustle of one possibility.',
+    source: 'The beaded dress from grave 978 at Qau', url: 'https://en.wikipedia.org/wiki/Clothing_in_ancient_Egypt#Women',
+    related: [
+      ['Examine the full length of Hathor’s dress', photo(10066)],
+      ['Discover how quartz sand became glazed faience', glossary('faience')],
+    ],
+  },
+  {
+    at: [-0.78, 2.066, 0.75], normalAxis:'z', zoom: 1.46, view: [-0.9, eye, -0.49], secondary:true,
+    title: 'Stripes that turn a corner', label: 'Headcloth · First pillar', kind: 'Royal dress',
+    translation: 'Nemes, the striped cloth worn by a king.',
+    story: 'Follow the stripes down the side of Seti’s head. Behind his ear they turn a corner and run down over his shoulder. If you’ve seen the gold mask of Tutankhamun, you’ve seen this trick before.\n\nArtists show both kings in a royal headcloth called a nemes. It covered the forehead and tied behind the head. Two flaps hung in front, one on either side of the chest. Stripes let the artist show how the fabric changes direction as it folds.\n\nTutankhamun’s goldsmith faced a different problem. To make those stripes stand out against gold, the maker of his mask used blue glass.',
+    source: 'Theban Mapping Project · How a nemes was worn', url: glossary('nemes'),
+    related: [
+      ['Compare the headcloths of several kings', 'https://en.wikipedia.org/wiki/Nemes'],
+      ['See the blue glass stripes on Tutankhamun’s mask', 'https://en.wikipedia.org/wiki/Mask_of_Tutankhamun#Design_and_composition'],
     ],
   },
   {
@@ -401,6 +467,17 @@ const points = [
     ],
   },
   {
+    at: [-X+.02, 2.22, -1.78], zoom: 1.73, view: [-2.15, eye, 0.42], secondary:true,
+    title: 'A fair measure', label: 'Feathers · Stair wall', kind: 'Parallel text',
+    translation: '“What is right is the cord in Ament.”',
+    story: 'One farmer moves a boundary a hand’s width. His neighbour loses a strip of land all the way down a field. To decide what belongs to whom, you need an honest person at each end of the measuring line.\n\nBelow the coiled rope are three shapes like upright feathers. A feather could stand for Maat, the Egyptian idea of justice. A passage on Seti’s stone coffin makes the connection between measuring and judging unusually clear.\n\nIn Ament, the western land of the dead, the sun god Ra tells the surveyors that their cord stands for what is right. Even in the next world, a family’s claim to its land depends on a fair measurement.',
+    source: 'Seti’s coffin · Justice and the measuring cord, p. 150', url: book(150),
+    related: [
+      ['Find the coiled measuring rope on the tomb wall', photo('udvvok00432')],
+      ['Meet Maat, the goddess who wore a feather', glossary('maat')],
+    ],
+  },
+  {
     at: [-X+.024, 1.49, -.93], zoom: 1.29, view: [-2.18, eye, .49],
     title: 'The last coil', label: 'Book of Gates · Middle register', kind: 'Parallel text',
     translation: '“Give the serpent no way to escape, so that I may pass.”',
@@ -409,6 +486,17 @@ const points = [
     related: [
       ['Study the snake’s scales in a close photograph', photo('udvvok00433')],
       ['Meet Mehen, a snake who protected the sun god', glossary('mehen-serpent')],
+    ],
+  },
+  {
+    at: [-X+.02, 1.45, -3.36], zoom: 2.09, view: [-2.08, eye, 0.38], secondary:true,
+    title: 'A reward for telling the truth', label: 'Beyond the serpent · Stair wall', kind: 'Parallel text',
+    translation: '“There shall be breath to your nostrils.”',
+    story: 'Just past the end of the snake a row of figures waits for the sun god to go by. What would you want from him if you had spent the night underground?\n\nA version of this procession on Seti’s coffin gives a surprisingly homely answer. Ra, the sun god, addresses people who spoke the truth while they were alive. He promises them air to breathe and a place to live near the judges who weigh people’s words.\n\nThe passage even gives a menu. There will be little cakes of bread to eat. And someone will pour out an offering of cool water for them.',
+    source: 'Seti’s coffin · A promise for those who spoke the truth, p. 145', url: book(145),
+    related: [
+      ['Find the waiting figures beyond the snake', photo(15491)],
+      ['Explore the twelve gates the sun must pass', glossary('book-gates')],
     ],
   },
   {
@@ -423,6 +511,17 @@ const points = [
     ],
   },
   {
+    at: [-X+.02, 0.55, -0.603], zoom: 1.76, view: [-2.34, eye, 0.51], secondary:true,
+    title: 'Where the red came from', label: 'Red disks · Stair wall', kind: 'Paint',
+    translation: 'Red ochre gets its colour from iron oxide.',
+    story: 'How can a painter make red last for three thousand years? The round shapes in this row still hold a deep rusty red. That resemblance to rust gives us a clue to an Egyptian paint recipe.\n\nPainters used an earth called red ochre. Its colour comes from hematite, a mineral made of iron and oxygen. Ground into a powder and mixed with a binder to help it stick, the earth became paint.\n\nA photograph alone can’t tell us which pigment went into these circles. For a comparison, see the paintings in the nearby tomb of Nakht, where artists used ochre.',
+    source: 'Ochre · Egyptian wall paintings at Thebes', url: 'https://en.wikipedia.org/wiki/Red_ochre#Ancient_Egypt',
+    related: [
+      ['Find the disks in a photograph of this wall', photo('udvvok00432')],
+      ['Explore the materials painters used on tomb walls', 'https://en.wikipedia.org/wiki/Art_of_ancient_Egypt#Painting'],
+    ],
+  },
+  {
     at: [-1.97, 2.58, Z-.02], normalAxis:'z', zoom: 1.48, view: [-2.06, eye, 2.38],
     title: 'Where hours are born', label: 'Book of Gates · Entrance wall', kind: 'Parallel text',
     translation: '“The place where the hours are born.”',
@@ -431,6 +530,17 @@ const points = [
     related: [
       ['Learn how a seated observer helped tell the time', 'https://en.wikipedia.org/wiki/Egyptian_astronomy#New_Kingdom_Period'],
       ['See the seated men on the star chart in KV9', photo(16636)],
+    ],
+  },
+  {
+    at: [-2.423, 2.383, Z-.02], normalAxis:'z', zoom: 1.67, view: [-2.444, eye, 2.58], secondary:true,
+    title: 'Three strokes and a star', label: 'Below the rope · Entrance wall', kind: 'Grammar',
+    translation: 'Three strokes can mark a plural.',
+    story: 'There’s a tiny star between each pair of men. Now go just below the rope at their waists. Three short strokes stand side by side. Would you read them as a number?\n\nThree strokes could mean the number three. They could also do a job English often gives to the letter s. A scribe could draw a single picture, add three marks and let you know that the word stood for a whole group.\n\nHere’s the catch. In Egyptian, two things could get a special ending all to themselves. A scribe could mark a pair with two strokes. To choose between “two”, “three” and “many”, we have to read the signs around them too.',
+    source: 'Egyptian hieroglyphs · How scribes marked a plural', url: 'https://en.wikipedia.org/wiki/Egyptian_hieroglyphs#Grammatical_signs',
+    related: [
+      ['Compare the strokes with sign Z2', 'https://en.wikipedia.org/wiki/List_of_Egyptian_hieroglyphs'],
+      ['See a coil of rope stand for the number one hundred', 'https://en.wikipedia.org/wiki/Egyptian_numerals'],
     ],
   },
   {
@@ -445,6 +555,17 @@ const points = [
     ],
   },
   {
+    at: [-0.86, 1.315, -0.91], normalAxis:'z', zoom: 1.35, view: [-0.88, eye, 0.22], secondary:true,
+    title: 'Folding linen into a fan', label: 'Linen kilt · Rear pillar', kind: 'Dress',
+    translation: 'Rows of fine pleats spread out from the waist.',
+    story: 'A handful of fine lines fans out from the king’s waist. Trace them down to the hem. A painter could draw those folds in a few strokes. Getting real cloth to fall like that took a great deal more work.\n\nEgyptian weavers made linen from fibres inside the stems of flax plants. Once spun into fine thread, the fibres could be woven into a fabric so thin that another layer showed through.\n\nWealthy men wore carefully pleated kilts, sometimes with a stiff triangular apron in front. On the pillar the artist has given Seti a way to show off the skill of his weavers every time he takes a step.',
+    source: 'Ancient Egyptian clothing · Kilts and aprons', url: 'https://en.wikipedia.org/wiki/Clothing_in_ancient_Egypt#Men',
+    related: [
+      ['Follow the making of linen from flax to thread', 'https://en.wikipedia.org/wiki/Linen#Production_method'],
+      ['See a surviving Egyptian linen dress from Tarkhan', 'https://en.wikipedia.org/wiki/Tarkhan_dress'],
+    ],
+  },
+  {
     at: [-.37, 2.60, -1.28], zoom: 1.95, view: [.91, eye, -1.38],
     title: 'When a bird means “son”', label: 'Isis · Rear pillar', kind: 'Royal title',
     translation: 'Sa Ra, “Son of Ra”.',
@@ -453,6 +574,28 @@ const points = [
     related: [
       ['Read the signs above Seti and Isis in the tomb', photo(10067)],
       ['Trace the rise of Seti’s father through the army', glossary('rameses-i')],
+    ],
+  },
+  {
+    at: [-0.37, 2.305, -1.68], zoom: 1.55, view: [0.75, eye, -1.62], secondary:true,
+    title: 'The throne on her head', label: 'Isis · Rear pillar', kind: 'Divine name',
+    translation: 'The throne gives the sounds st in the Egyptian name of Isis.',
+    story: 'The little black shape above this woman’s hair is a seat viewed from the side. The back rises straight up from a low seat. The Egyptians used a picture of a throne to write part of the name Isis.\n\nHer son Horus had a claim to the real throne. His father, the god Osiris, had been killed by his own brother. In stories about the boy’s childhood, Isis hid him among the marshes of the Nile until he was old enough to challenge his uncle.\n\nHere she has her arms around Seti. The king has found the mother who once kept a future ruler alive.',
+    source: 'Isis · The throne in her name', url: 'https://en.wikipedia.org/wiki/Isis#Name_and_origins',
+    related: [
+      ['See Isis holding her son Horus in a bronze statuette', 'https://www.clevelandart.org/art/1993.110'],
+      ['Read how Isis protected Horus as a child', 'https://en.wikipedia.org/wiki/Isis#Mother_goddess'],
+    ],
+  },
+  {
+    at: [-0.37, 1.87, -1.211], zoom: 1.26, view: [0.45, eye, -1.27], secondary:true,
+    title: 'How to make a collar curve', label: 'Beadwork · Rear pillar', kind: 'Jewellery',
+    translation: 'Usekh, a broad collar.',
+    story: 'Try laying a string of beads around the base of your neck. Now lay a second row below it. By the time you reach the outside edge of the king’s collar you’ll need a much longer string.\n\nAn Egyptian jeweller had to solve that problem over and over. A broad collar called a usekh could have many rows of brightly coloured beads, each threaded onto linen and fastened behind the neck.\n\nA man named Wah was buried with a beautiful example centuries before Seti. The actual threads and glazed beads survived. See how the jeweller made row after row follow the same smooth curve across his chest.',
+    source: 'The broad collar of Wah · Beads on linen thread', url: 'https://en.wikipedia.org/wiki/Usekh_collar',
+    related: [
+      ['Examine Seti’s collar beside the matching one worn by Isis', photo(10067)],
+      ['Explore the glazed material used for the beads', glossary('faience')],
     ],
   },
   {
@@ -478,6 +621,28 @@ const points = [
     ],
   },
   {
+    at: [-0.07, 2.132, -Z+.02], normalAxis:'z', zoom: 1.21, view: [0.13, eye, -2.75], secondary:true,
+    title: 'A body made of barley', label: 'The face of Osiris · Rear wall', kind: 'Ritual',
+    translation: 'A figure of Osiris could sprout fresh barley.',
+    story: 'To see a dead god come back to life, you needed a little river mud, a handful of barley and a few days to wait.\n\nEgyptians made shallow frames of wood or pottery in the shape of Osiris, the murdered god who became king of the dead. They filled the outline with silt and let seeds sprout in it. Soon the figure that had lain flat and still was putting out green shoots.\n\nIn the painting, the god’s face is dark beneath his white crown. Artists gave Osiris the black of fertile soil or the green of new growth. Both held out the same hope to Seti, buried deep below the desert.',
+    source: 'Theban Mapping Project · Germinating Osiris', url: glossary('germinating-osiris'),
+    related: [
+      ['See Horus lead Seti up to Osiris and Hathor', photo(14300)],
+      ['Follow Osiris through the rituals of the grain harvest', 'https://en.wikipedia.org/wiki/Osiris#The_God_of_Grain'],
+    ],
+  },
+  {
+    at: [2.645, 0.59, -Z+.02], normalAxis:'z', zoom: 1.35, view: [2.63, eye, -2.58], secondary:true,
+    title: 'Getting dressed for the next world', label: 'Dark hair · Rear wall', kind: 'Daily life',
+    translation: '“Ye have put on your wigs.”',
+    story: 'The man bending forward has a sweep of dark hair that curves in at his neck. It’s hard to tell from a painting whether someone grew hair like that or put it on in the morning.\n\nIn Seti’s Egypt wealthy men and women wore wigs. A maker could use real human hair, sometimes adding fibres from a date palm, and work it into tight curls or fine braids.\n\nEven the gods needed help getting ready. In a passage on Seti’s coffin a god greets the newly revived. They have put their bones together, taken a breath of fresh air, got dressed and put on their wigs.',
+    source: 'Seti’s coffin · Dressing after waking, p. 200', url: book(200),
+    related: [
+      ['Explore how Egyptian wigs were made', 'https://en.wikipedia.org/wiki/Clothing_in_ancient_Egypt#Wigs'],
+      ['See a sleeping figure with its wig still in place', photo(15495)],
+    ],
+  },
+  {
     at: [1.29, 1.68, -Z-3.815], normalAxis:'z', zoom: 1.15, view: [1.29, eye, -3.18],
     title: 'The drawing room', label: 'Gate to chamber Fa', kind: 'Field account',
     translation: '“You would think they had been drawn only the day before.”',
@@ -486,6 +651,17 @@ const points = [
     related: [
       ['Spot an artist’s correction in a drawing next door', photo(15488)],
       ['See an unfinished portrait of Seti offering incense', photo(15485)],
+    ],
+  },
+  {
+    at: [1.86, 2.503, -Z-3.815], normalAxis:'z', zoom: 2.41, view: [1.27, eye, -3.48], secondary:true,
+    title: 'Why copy a book onto a wall?', label: 'Sun disk · Unfinished chamber Fa', kind: 'Parallel text',
+    translation: 'A copy of the pictures can help the dead travel with Ra.',
+    story: 'In the faint drawing through the doorway, a little round sun sits high above a line of writing. A passage from another copy of this Egyptian book gives us a rare glimpse of the instructions for using it.\n\nThe book is called the Amduat. It follows the sun god Ra through twelve hours of darkness. Here in the tenth hour the reader learns to make a copy of the pictures and know the gods by name.\n\nThere’s a reward for learning all those details. When Ra sails past, a traveller who knows the pictures can go with him. The artists working down here were preparing Seti to travel with the sun.',
+    source: 'The Amduat · Instructions for the tenth hour, p. 215', url: 'https://archive.org/details/the-egyptian-heaven-and-hell-vol-1/page/215/mode/1up',
+    related: [
+      ['Examine the drawing of the disk and two goddesses', photo(15488)],
+      ['Explore the ancient title of the Amduat', glossary('imydwat')],
     ],
   },
   {
@@ -500,6 +676,17 @@ const points = [
     ],
   },
   {
+    at: [2.075, 1.384, -1.97], normalAxis:'z', zoom: 0.81, view: [2.11, eye, -3.617], secondary:true,
+    title: 'Can you stand like Seti?', label: 'The king’s stride · Rear pillar', kind: 'Drawing',
+    translation: 'One body viewed from several angles.',
+    story: 'Take one step forward and hold still. Keep your knees pointing straight ahead. Now turn both shoulders towards someone standing beside you and try to keep your head pointing the way you’re walking.\n\nSeti makes it look easy. His artist could choose the clearest angle for each part of the body. Seen from the side, the legs show the length of his stride. Seen from the front, the shoulders show their full width.\n\nHow did different artists agree on the shape of a king? A photograph from a nearby tomb shows a grid under the paint. Following those squares helped artists put each part in its proper place.',
+    source: 'Egyptian art · Proportion and the human figure', url: 'https://en.wikipedia.org/wiki/Art_of_ancient_Egypt#Characteristics',
+    related: [
+      ['Find the grid showing through paint in the tomb of Thutmose IV', photo(15555)],
+      ['Compare the poses in another embrace on Seti’s pillars', photo('udvvok00440')],
+    ],
+  },
+  {
     at: [X-.02, 2.42, -.12], zoom: 1.45, view: [2.16, eye, -.04],
     title: 'Heads without bodies', label: 'Book of Gates · Upper register', kind: 'Parallel text',
     translation: '“Drive back Apep when the heads emerge from him.”',
@@ -508,6 +695,17 @@ const points = [
     related: [
       ['Study the forked weapons of Ra’s defenders', photo(15494)],
       ['See another battle with Apep in the burial chamber', photo('16201glossaryjpg')],
+    ],
+  },
+  {
+    at: [X-.02, 2.24, -2.32], zoom: 1.71, view: [2.92, eye, -2.7], secondary:true,
+    title: 'A house with legs', label: 'Mouth sign · Upper register', kind: 'Sound sign',
+    translation: 'A mouth can write the sound r.',
+    story: 'A pair of red lips floats just below the feet of the figures above. An Egyptian scribe could draw those lips for the word “mouth”, or borrow the first sound of the word, r, to help spell something else.\n\nHere’s an example from Egyptian writing. A tiny floor plan gives you the word for a house, pronounced something like per. Add a mouth underneath. It confirms the final r, so the word still sounds the same.\n\nNow draw a pair of walking legs. You don’t say this last sign aloud. It tells you which meaning to choose. The word now means “to go out”.',
+    source: 'Egyptian hieroglyphs · The house and the mouth', url: 'https://en.wikipedia.org/wiki/Egyptian_hieroglyphs#Simple_examples',
+    related: [
+      ['Find the mouth under sign D21', 'https://en.wikipedia.org/wiki/List_of_Egyptian_hieroglyphs'],
+      ['See the mouth itself being opened in a ritual for Seti', photo('udvvok00473')],
     ],
   },
   {
@@ -522,6 +720,17 @@ const points = [
     ],
   },
   {
+    at: [X-.02, 1.427, -2.65], zoom: 1.04, view: [2.48, eye, -2.91], secondary:true,
+    title: 'Who ate the temple dinner?', label: 'Gods in procession · Middle register', kind: 'Parallel text',
+    translation: '“My nourishment is from your nourishment.”',
+    story: 'Every morning in an Egyptian temple, a priest brought a meal to a statue. The god who lived in the temple could take the essence of the meal. That left the food itself. Where did it go?\n\nAn offering could travel from one statue to the next and on to a chapel for the dead. Eventually the priests themselves could eat it. A single loaf could feed several gods and a hungry human being.\n\nThe gods walking past with arms at their sides have a similar arrangement. On Seti’s coffin a parallel scene calls them the gods of the temples. The sun god Ra tells them he shares their food.',
+    source: 'Seti’s coffin · The gods share their meal, p. 200', url: book(200),
+    related: [
+      ['Compare the arms of the two groups on Seti’s coffin', book(198)],
+      ['Follow an offering through a temple’s daily rituals', 'https://en.wikipedia.org/wiki/Egyptian_temple#Daily_rituals'],
+    ],
+  },
+  {
     at: [X-.02, .60, -.29], zoom: 1.05, view: [2.25, eye, .04],
     title: 'The bed with twenty-four legs', label: 'Book of Gates · Lower register', kind: 'Parallel text',
     translation: '“Gather your bones … Open your eyes and see the light.”',
@@ -530,6 +739,17 @@ const points = [
     related: [
       ['Examine a sleeper and the paw beneath his head', photo(15495)],
       ['Follow the serpent’s body under the next bed', photo('udvvok00437')],
+    ],
+  },
+  {
+    at: [X-.02, 0.95, 2.71], zoom: 1.45, view: [2.22, eye, 2.58], secondary:true,
+    title: 'The workers put it in writing', label: 'Columns of text · Lower register', kind: 'From the Strike Papyrus',
+    translation: '“Take note of our words.”',
+    story: 'How fast could you draw one of these birds? Give it a beak, an eye and a folded wing. Now imagine trying to keep up with a roomful of people who all want you to write something down.\n\nEgyptian scribes had a faster way to write. In the flowing script we call hieratic, a few strokes of a brush could stand for a carefully drawn picture. You can see that handwriting on a roll of papyrus kept in Turin.\n\nAbout a century after Seti, a scribe named Amennakht used it to record a demand from the tomb builders. They wanted the officials who owed them food to send their complaint all the way to the king. Their own words survive on the papyrus.',
+    source: 'Museo Egizio · Amennakht’s report of the strike', url: 'https://collezioni.museoegizio.it/en-GB/material/Cat_1880/',
+    related: [
+      ['See a government letter written on limestone', 'https://en.wikipedia.org/wiki/Hieratic#Uses_and_materials'],
+      ['Explore the tomb builders’ village and the strike', 'https://en.wikipedia.org/wiki/Deir_el-Medina#Strikes'],
     ],
   },
   {
@@ -555,6 +775,17 @@ const points = [
     ],
   },
   {
+    at: [1.41, 2.378, 1.38], zoom: 1.84, view: [0.21, eye, 1.37], secondary:true,
+    title: 'A rope to keep a name safe', label: 'Rope frames · First pillar', kind: 'Protection',
+    translation: 'A cartouche is a lengthened shen ring.',
+    story: 'At the foot of each oval around Seti’s names is a little straight bar. To see what it’s doing there, imagine making the shape yourself with a piece of rope.\n\nBend the rope into a circle. Bring the ends together along one side and bind them into a straight line. You’ve made a shen ring, an Egyptian sign for lasting protection. Stretch it to fit a name inside and you have a cartouche.\n\nThese two have kept their contents safe for over three thousand years. In the corridor down the stairs, visitors cut entire names straight out of the walls.',
+    source: 'The shen ring · A circle of protection', url: 'https://en.wikipedia.org/wiki/Shen_ring',
+    related: [
+      ['Compare the rope around the name of Ramesses IX', glossary('cartouche')],
+      ['See the survey of the damaged corridor beyond the hall', 'https://thebanmappingproject.com/tombs/kv-17-sety-i#chamber--5634'],
+    ],
+  },
+  {
     at: [2.00, 2.10, 1.81], normalAxis:'z', zoom: 1.68, view: [1.99, eye, 3.24],
     title: 'A cobra at eye level', label: 'Royal headdress · First pillar', kind: 'Symbol',
     translation: 'Iaret, “rearing cobra”, also called the uraeus.',
@@ -566,6 +797,17 @@ const points = [
     ],
   },
   {
+    at: [2.061, 1.835, 1.81], normalAxis:'z', zoom: 2.02, view: [2.01, eye, 3.36], secondary:true,
+    title: 'A beard fit for a queen', label: 'Seti’s chin · First pillar', kind: 'Royal dress',
+    translation: 'A false beard marked the wearer as pharaoh.',
+    story: 'A dark strip runs down from the king’s chin. See how neatly it ends, as if someone could take the whole thing off? A pharaoh could do just that.\n\nThe false beard was one of the signs of royal power. Two centuries before Seti, a woman named Hatshepsut took the throne of Egypt. Some of her statues show her wearing a royal kilt and a long false beard.\n\nA surviving example shows just how much work went into making one for a king’s burial. The beard on Tutankhamun’s gold mask weighs about two and a half kilos. Blue glass gives it the look of plaited hair.',
+    source: 'Hatshepsut · Wearing the emblems of kingship', url: 'https://en.wikipedia.org/wiki/Hatshepsut#Official_lauding',
+    related: [
+      ['See the false beard worn by Tutankhamun and the modern repair', 'https://en.wikipedia.org/wiki/Mask_of_Tutankhamun#Beard'],
+      ['Compare Seti’s beard in his encounter with Neith', photo(10068)],
+    ],
+  },
+  {
     at: [-.76, H-.02, -.68], normalAxis:'y', zoom: 1.29, view: [-.70, eye, .15],
     title: 'Stars that never set', label: 'Painted ceiling', kind: 'Sky imagery',
     translation: 'The “Imperishable Stars” of the Pyramid Texts.',
@@ -574,6 +816,17 @@ const points = [
     related: [
       ['See the northern stars on Seti’s burial chamber ceiling', photo(15457)],
       ['Learn why Egyptians called these stars imperishable', 'https://en.wikipedia.org/wiki/The_Indestructibles#Terminology'],
+    ],
+  },
+  {
+    at: [-2.63, -0.249, -0.3], normalAxis:'y', zoom: 0.96, view: [-2.52, eye, 1.26], secondary:true,
+    title: 'The turn in the mountain', label: 'Top of the descent', kind: 'Architecture',
+    translation: 'The descent to corridor G runs for 4.98 metres.',
+    story: 'Walk straight between the pillars and through the opening beyond them and you’ll miss the burial chamber altogether. The route to Seti’s coffin slips under the floor to one side of the hall.\n\nThe wooden walkway is modern. Beneath it the builders cut a descent almost five metres long. Farther down, the new corridor bends a little to the right of the line you followed into this room.\n\nTomb plans changed over generations. Earlier kings could have a right angle in the route to their graves. Later builders favoured long straight corridors. Here you can stand in the very room where Seti’s builders changed course.',
+    source: 'Theban Mapping Project · The descent from chamber F', url: 'https://thebanmappingproject.com/tombs/kv-17-sety-i#chamber--5630',
+    related: [
+      ['Follow the bend in the next corridor', 'https://thebanmappingproject.com/tombs/kv-17-sety-i#chamber--5634'],
+      ['Compare changing tomb plans across the valley', 'https://en.wikipedia.org/wiki/Valley_of_the_Kings#Architecture'],
     ],
   },
   {

@@ -64,7 +64,9 @@ export function detailLayer(room,id,renderer,compact){
       finish(mat,plate.uniforms)
     }
     const u=plate?.uniforms||{plateSize:{value:new T.Vector4(1,1,1,1)},wrapping:{value:0}}
-    const copy=new T.Mesh(mesh.geometry,probe({plateSize:u.plateSize,wrapping:u.wrapping},plate?.index||0))
+    // Reserve 255 for the always-resident stone and vector relief maps.
+    const relief=mat.uniforms?.front?.value?.name==='front'&&mat.uniforms.side?.value?.name==='end'
+    const copy=new T.Mesh(mesh.geometry,probe({plateSize:u.plateSize,wrapping:u.wrapping},relief?255:plate?.index||0))
     copy.matrixAutoUpdate=false
     copy.matrix.copy(mesh.matrixWorld)
     feedback.add(copy)
@@ -171,15 +173,17 @@ export function detailLayer(room,id,renderer,compact){
     if(!alive||!enabled||generation!==current)return
     canvas.dataset.probe=current
     const pages=new Map()
+    let relief=false
     for(let i=0;i<W*H;i++){
       const plate=plates[data[4*i]]
-      if(!plate)continue
+      if(!plate&&data[4*i]!==255)continue
       const depth=data[4*i+2]/20
       if(!studying&&depth>4.2)continue
       const u=(i%W+.5)/W,v=(Math.floor(i/W)+.5)/H
       // A short card leaves real wall visible above and below it.
       if(cover&&u*innerWidth>cover.left&&u*innerWidth<cover.right&&
         (1-v)*innerHeight>cover.top&&(1-v)*innerHeight<cover.bottom)continue
+      if(!plate){relief=true;continue}
       const x=(u*2-1-cx)/(1-Math.abs(cx))
       const y=(v*2-1-cy)/(1-Math.abs(cy))
       const number=data[4*i+1]
@@ -188,6 +192,7 @@ export function detailLayer(room,id,renderer,compact){
       const r=x*x+y*y
       pages.get(url).score+=(1+5/(.04+r))/(1+depth*.28)
     }
+    canvas.dataset.relief=String(relief)
     // For broad views, use half-size pages where the fine grid would
     // exhaust the sampler or memory budget. At high magnification always
     // request native pages. A material uses one grid at a time.
@@ -247,6 +252,7 @@ export function detailLayer(room,id,renderer,compact){
       for(const mesh of feedback.children)mesh.material.dispose()
       target.dispose()
       delete canvas.dataset.plates
+      delete canvas.dataset.relief
       delete canvas.dataset.medium
       delete canvas.dataset.tiles
       delete canvas.dataset.probe

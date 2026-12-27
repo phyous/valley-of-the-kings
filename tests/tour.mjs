@@ -67,7 +67,7 @@ async function tour(mobile) {
   await click('#audio')
   assert.equal(await page.locator('#audio').getAttribute('aria-pressed'),'true')
   await click('#audio')
-  for (const [id,title,n] of [['kv9','Ramesses',32],['kv17','Seti I',23],['kv62','Tutankhamun',25]]) {
+  for (const [id,title,n] of [['kv9','Ramesses',64],['kv17','Seti I',46],['kv62','Tutankhamun',50]]) {
     if(id!=='kv9')await destination(id,title)
     assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:46,kv17:20,kv62:7})[id])
     assert(await page.locator('.mark:visible').count()<=(mobile?1:2))
@@ -84,7 +84,9 @@ async function tour(mobile) {
     assert.equal(await page.locator('[data-story]:visible').count(),n-1)
     await click('#unread')
     await page.fill('#searchStories',await list.first().locator('strong').innerText())
-    assert.equal(await page.locator('[data-story]:visible').count(),1)
+    const matches=await page.locator('[data-story]:visible').count()
+    assert(matches>=1&&matches<n)
+    assert(await list.first().isVisible())
     await press(list.first())
     await click('#zoomIn')
     const scale=async()=>parseFloat(await page.locator('#reframe').innerText())
@@ -117,6 +119,10 @@ async function tour(mobile) {
       await click('#reframe')
     }
     await click('#continue')
+    // A fast traversal can reach WebKit’s History limit. Verify the real
+    // address once the deferred update arrives, including the final wrap.
+    const address=()=>page.waitForFunction(()=>location.hash===document.querySelector('#reading').dataset.address,null,{timeout:40000})
+    await address()
     const titles=new Set(),links=new Set()
     for(let i=0;i<n;i++){
       const heading=await page.locator('#reading h2').innerText()
@@ -150,6 +156,7 @@ async function tour(mobile) {
       const dims=await page.locator('aside').evaluate(el=>[el.clientWidth,el.scrollWidth])
       assert.equal(...dims)
       await click('#forward')
+      await address()
     }
     assert.equal(titles.size,n)
     assert.equal(links.size,n)

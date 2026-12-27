@@ -65,7 +65,7 @@ void main(){
   gl_Position=projectionMatrix*viewMatrix*p;
 }`
 const shared = `
-uniform sampler2D shadowMap;
+uniform highp sampler2DShadow shadowMap;
 uniform mat4 lightVP;
 uniform vec3 sun;
 varying vec3 wp, norm, tint;
@@ -76,9 +76,14 @@ float occlusion(vec3 p,vec3 n){
   float edge=smoothstep(.46,.49,max(b.x,b.y));
   float result=0.;
   vec2 texel=1./vec2(textureSize(shadowMap,0));
-  for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++)
-    result+=step(l.z-.00017,texture2D(shadowMap,l.xy+vec2(float(x),float(y))*texel*.8).x);
-  return mix(result/9.,1.,edge);
+  // Hardware depth comparisons interpolate four neighbouring samples.
+  // Weight the centre more strongly to keep the handrails legible.
+  for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){
+    vec2 d=vec2(float(x),float(y));
+    float weight=(2.-abs(d.x))*(2.-abs(d.y));
+    result+=weight*texture(shadowMap,vec3(l.xy+d*texel*.95,l.z-.00017));
+  }
+  return mix(result/16.,1.,edge);
 }
 vec3 atmosphere(vec3 c){
   vec3 d=wp-cameraPosition;
@@ -167,6 +172,8 @@ export async function createValley(renderer) {
   sunCamera.updateMatrixWorld()
   const size=Math.min(renderer.capabilities.maxTextureSize,innerWidth<700?2048:4096)
   const depth=new T.WebGLRenderTarget(size,size,{depthTexture:new T.DepthTexture(size,size)})
+  depth.depthTexture.compareFunction=T.LessEqualCompare
+  depth.depthTexture.minFilter=depth.depthTexture.magFilter=T.LinearFilter
   const uniforms=Object.fromEntries(Object.entries({sun,sky,surface,cliff,stone,debris,sand,blocks,
       lightVP:new T.Matrix4().multiplyMatrices(sunCamera.projectionMatrix,sunCamera.matrixWorldInverse),
       shadowMap:depth.depthTexture}).map(([k,value])=>[k,{value}]))

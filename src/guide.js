@@ -98,6 +98,8 @@ export function help(enhanced,air,reduced,showPins){
       <div><b>Esc</b> Close a panel</div>
     </div>
     <p>Start on the path above KV 9. Walk down the stairs or select Enter tomb to follow the path automatically. The open gate leads straight to Chamber E, skipping the upper corridors. Use the map to reach the overlook or jump to a tomb.</p>
+    <h3>Follow the grain</h3>
+    <p>Why would someone plant barley in a tomb? Start with <a href="#kv9/the-grain-gods-boat">two plants on a boat</a> in KV9. Compare <a href="#kv17/a-body-made-of-barley">the face of Osiris</a> in Seti’s tomb. Then read what the excavators found when they <a href="#kv62/a-mummy-that-sprouted">unwrapped a figure</a> in Tutankhamun’s treasury.</p>
     <h3>Picture settings</h3>
     <label class="setting"><input type="checkbox" id="pins" ${showPins?'checked':''}> Show story markers on the walls</label>
     <label class="setting"><input type="checkbox" id="enhance" ${enhanced?'checked':''}> Enhanced close-ups</label>

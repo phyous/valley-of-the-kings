@@ -186,6 +186,7 @@ function updateScene(){
   $('#area').textContent=room.area
   $('#stories').hidden=isOutside()
   $('#stories').innerHTML=icon('book')+'Stories'
+  $('#explain').removeAttribute('aria-label')
   $('#explain').innerHTML=icon(isOutside()?'walk':'eye')+(isOutside()?' Enter tomb':' Explain')+'<kbd>E</kbd>'
   $('#hints').style.opacity=1
 }
@@ -337,6 +338,10 @@ function placeMarkers(){
   const has=(i)=>candidates.some(m=>m.index===i)
   const key=has(interest)?interest:has(focusOverride)?focusOverride:candidates[0]?.index
   selected=descending?room.points.findIndex(p=>p.key==='kv9'):key??nearest
+  if(!isOutside()){
+    const hint='Explain '+room.points[selected].title
+    if($('#explain').getAttribute('aria-label')!==hint)$('#explain').setAttribute('aria-label',hint)
+  }
   inView=key!=null&&!isOutside()&&candidates.find(m=>m.index===key).score<.76
   if(zoom>=1.85&&!isOutside()){
     const nearby=$('#nearby')
@@ -413,7 +418,8 @@ function openReading(i,keepZoom=false){
     returnView={at:camera.position.toArray(),yaw,pitch,zoom,selected}
     previousFocus=document.activeElement
   }
-  setLink('#'+id+'/'+slug(p))
+  panel.dataset.address='#'+id+'/'+slug(p)
+  setLink(panel.dataset.address)
   if(!seen.has(id+p.title)){
     seen.add(id+p.title)
     store('stories',JSON.stringify([...seen]))

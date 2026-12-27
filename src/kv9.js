@@ -32,6 +32,28 @@ const points = [
     ],
   },
   {
+    at:[2.07,2.59,3.83], view:[.59,eye(3.81),3.81], zoom:1.56, secondary:true,
+    label:'Chamber E · Book of Caverns', title:'Who should guard a grave?',
+    kind:'Comparison', translation:'Anubis · A god of embalming and a guardian of graves.',
+    story:'An animal that dug into a shallow grave could undo a family’s careful work in a single night. Why would anyone put a jackal in charge of the cemetery?\n\nThe long muzzle and pointed ears here belong to a figure bending towards a row of tightly wrapped bodies. Several Egyptian gods took this form. The best known, Anubis, watched over the work of the embalmers who prepared a body for burial.\n\nOne explanation for the choice of animal is that the Egyptians wanted its particular skills on their side. A creature that could find the most carefully hidden grave would make an excellent guard.',
+    source:'Theban Mapping Project · The fifth division of the Book of Caverns', url:gallery('15153jpg'),
+    related:[
+      ['Read the name of Anubis on a coffin from Sedment',ucl('writing/system1.html')],
+      ['Why a scavenger became a guardian of the dead','https://en.wikipedia.org/wiki/Anubis'],
+    ],
+  },
+  {
+    at:[2.07,2.68,2.64], view:[.19,eye(2.64),2.64], zoom:1.53, secondary:true,
+    label:'Chamber E · Book of Caverns', title:'Four beds for the night',
+    kind:'Scene', translation:'Four resting places around a single red sun.',
+    story:'Try fitting four people around a fire so that everyone gets warm. The painter had a similar problem. The sun had to reach four bodies, each lying in a separate cave.\n\nFollow their feet. Two pairs point left, two right. Every head rests close to the red disk in the middle. This is how the Book of Caverns could show a god visiting several graves at once.\n\nActual burials varied enormously. A wealthy Egyptian might lie under a painted wooden cover. Someone poorer might be buried in pottery. Here four people have exactly the same small share of sunlight.',
+    source:'Theban Mapping Project · The caverns in chamber E', url:gallery('15153jpg'),
+    related:[
+      ['Explore what a family could afford to bury someone in',ucl('burialcustoms/coffinsnk.html')],
+      ['Follow the sun through the Book of Caverns','https://en.wikipedia.org/wiki/Book_of_Caverns'],
+    ],
+  },
+  {
     at:[2.07,1.97,2.19], view:[.59,eye(2.21),2.21], zoom:1.35,
     label:'Chamber E · Book of Caverns', title:'The cauldron',
     kind:'Scene', translation:'Fifth division · The enemies of Re, guarded by two cobras.',
@@ -40,6 +62,17 @@ const points = [
     related:[
       ['See what becomes of the missing heads and hearts',gallery('15152jpg')],
       ['Explore the ways Egyptians protected a body for burial',ucl('burialcustoms/coffins.html')],
+    ],
+  },
+  {
+    at:[2.07,1.93,3.29], view:[.68,eye(3.29),3.29], zoom:1.96, secondary:true,
+    label:'Chamber E · Book of Caverns', title:'A witness under your ribs',
+    kind:'Parallel text', translation:'“Do not stand against me as witness” · Book of the Dead, chapter 30A.',
+    story:'An Egyptian woman named Hatnefer went to her grave with a gold chain. Hanging from it was a stone beetle engraved with a request that her own heart keep quiet.\n\nThe Egyptians believed the heart remembered what a person had done. When the gods judged Hatnefer it could testify against her. The spell on the beetle asked it to spare her.\n\nHere four dark red hearts hang below four heads in a bowl. They belong to enemies of the sun god, condemned to destruction. Hundreds of years before this wall was painted, Hatnefer had taken out the precaution of preparing her most important witness.',
+    source:'Theban Mapping Project · The heads and hearts in the bowl', url:gallery('15152jpg'),
+    related:[
+      ['Turn over Hatnefer’s beetle to find the altered name',met('545146')],
+      ['Read the appeal to the heart from another Egyptian burial',ucl('literature/religious/bd30a.html')],
     ],
   },
   {
@@ -62,6 +95,17 @@ const points = [
     related:[
       ['Compare the four groups of swimmers in another copy',book(2,222)],
       ['See Ramesses himself travelling in the sun’s boats',gallery('16287jpeg')],
+    ],
+  },
+  {
+    at:[-2.07,2.81,5.26], view:[-.45,eye(5.06),5.06], zoom:1.69, secondary:true,
+    label:'Chamber E · Book of Gates', title:'Before there was dry land',
+    kind:'Divine title', translation:'“He who dwells in Nu” · The waters that existed before creation.',
+    story:'The old man at the end of the pool needs a long stick to stand. The Book of Gates calls him a resident of a place older than the earth beneath his feet.\n\nNu was the expanse of water Egyptians imagined before anything solid existed. To see what the first dry land might have looked like, a farmer had only to wait until autumn. As the Nile flood receded, little islands of black earth emerged.\n\nIn one creation story the sun first appeared above those waters. Here the old man draws the swimmers’ attention to a familiar sight. The sun is coming across the water again.',
+    source:'The Book of Gates · The old man at the water’s edge', url:book(2,222),
+    related:[
+      ['How a flooded field helped Egyptians picture creation',ucl('religion/deitiescreation.html')],
+      ['Read what the old man calls out to the swimmers',book(2,225)],
     ],
   },
   {
@@ -98,6 +142,17 @@ const points = [
     ],
   },
   {
+    at:[-1.77,1.96,-1.67], view:[-.71,eye(.02),.02], front:true, zoom:2.35, secondary:true,
+    label:'First left pillar · offering hand', title:'The weight of a promise',
+    kind:'Comparison', translation:'Presenting Maat · Offering justice and right order to a god.',
+    story:'What could a king give the gods who had already given him Egypt? Here Ramesses balances a small cup on his open palm. Elsewhere in this tomb he makes an extraordinary gift in much the same gesture. He offers justice itself.\n\nMaat was the Egyptian word for the way things ought to be. It covered matters as different as a fair decision in a dispute and the sun rising on time. Keeping things in that order was a king’s job.\n\nThe Egyptians gave that promise a human shape. At Karnak, across the Nile, priests presented a tiny seated woman wearing an ostrich plume during the daily temple service. She was Maat herself.',
+    source:'Tim Adams · The offering on the king’s palm', url:'https://commons.wikimedia.org/wiki/File:Tomb_of_Ramses_V_VI_in_Valley_of_the_Kings_on_West_Bank_of_Luxor_Egypt.jpg',
+    related:[
+      ['Find the offering of Maat at step 42 of the temple ritual',ucl('religion/dailycult.html')],
+      ['See the offering of Maat in the burial chamber',gallery('10981jpg')],
+    ],
+  },
+  {
     at:[1.86,1.97,-1.67], view:[.38,eye(.06),.06], front:true, zoom:1.43,
     label:'First right pillar', title:'Where the smoke goes',
     kind:'Offering', translation:'Snṯr · “Incense.” Ramesses VI makes an offering to Ptah.',
@@ -106,6 +161,17 @@ const points = [
     related:[
       ['Follow a priest through the morning ritual in a temple',ucl('religion/dailycult.html')],
       ['See Kha the barber offer incense to the very same god',ucl('memphis/uc14427.html')],
+    ],
+  },
+  {
+    at:[2.13,2.23,-1.67], view:[.73,eye(-.07),-.07], front:true, zoom:2.16, secondary:true,
+    label:'First right pillar · royal crown', title:'How to fasten a cobra',
+    kind:'Royal emblem', translation:'Uraeus · The upright cobra worn on the king’s forehead.',
+    story:'A little snake rises from the edge of the king’s crown, directly above the bridge of his nose. In a painting it takes only a few strokes to keep the cobra in place. A goldsmith had to solve a trickier problem.\n\nAt the pyramid of an earlier king, Senusret II, an excavator named Hosni Ibrahim found a royal cobra made of gold. It had black stone eyes, a blue head and a hood set with coloured stones.\n\nBehind it were two small loops in the tail. They let someone fasten the protective snake securely to the crown, facing whatever the king faced.',
+    source:'Tim Adams · The king in his crown on the first pillar', url:'https://commons.wikimedia.org/wiki/File:Tomb_of_Ramses_V_VI_in_Valley_of_the_Kings_on_West_Bank_of_Luxor_Egypt.jpg',
+    related:[
+      ['Examine the stones and fastenings of a real royal cobra','https://en.wikipedia.org/wiki/Uraeus'],
+      ['See how artists altered an earlier king’s crown in this tomb',gallery('16328jpg')],
     ],
   },
   {
@@ -120,6 +186,28 @@ const points = [
     ],
   },
   {
+    at:[1.55,2.44,-2.21], view:[.24,eye(-2.2),-2.2], zoom:1.91, secondary:true,
+    label:'First right pillar · shrine roof', title:'Breaking the seal at dawn',
+    kind:'Temple ritual', translation:'Opening the shrine · Admitting light to the face of the god.',
+    story:'At the start of a temple service a priest broke a piece of clay. It was the seal on the cord that held the doors of the god’s shrine shut overnight.\n\nYou can trace the roof of just such a shrine over Ptah’s head. Its striped edge curves down around a red interior. The painter lets us see straight inside.\n\nA surviving ritual for the god Amun at Karnak describes what happened next. The priest untied the cord, let light fall on the god’s face and lay down with his own face against the floor.',
+    source:'UCL Digital Egypt · The order of service for Amun at Karnak', url:ucl('religion/dailycult.html'),
+    related:[
+      ['See the complete painted shrine enclosing Ptah',gallery('10949jpg')],
+      ['Find the small shrine of Ptah excavated at Memphis',ucl('religion/deitiesplaces.html')],
+    ],
+  },
+  {
+    at:[-1.55,3.32,-2.44], view:[-.35,eye(-2.27),-2.27], zoom:2.62, secondary:true,
+    label:'First left pillar · painted band', title:'The tallest headdress',
+    kind:'Comparison', translation:'Amun · “The hidden one,” a god closely associated with Thebes.',
+    story:'The painter had very little room above the king’s head. Yet the dark figure in the gold kilt wears two tall plumes that take up almost a third of the available height.\n\nThose feathers recall the distinctive crown of Amun. His name means “the hidden one.” To a family living in Thebes, the city across the river, he was the great god of their own community. Over the centuries kings had built him an enormous temple complex at Karnak.\n\nOn this narrow strip even a distant viewer could pick out a familiar headdress long before they could read a name.',
+    source:'Chabe01 · Photograph of the band of gods on the pillars', url:'https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_46.jpg',
+    related:[
+      ['Meet the gods worshipped in different Egyptian towns',ucl('religion/deitiesplaces.html')],
+      ['How a local god of Thebes became a god of kings','https://en.wikipedia.org/wiki/Amun'],
+    ],
+  },
+  {
     at:[-1.55,1.91,-2.04], view:[.14,eye(-2.09),-2.09], zoom:1.49,
     label:'First left pillar · inner face', title:'Three gifts in one hand',
     kind:'Symbols', translation:'ꜥnḫ · Life. ḏd · Stability. wꜣs · Power.',
@@ -128,6 +216,28 @@ const points = [
     related:[
       ['See a tiny pillar of stability worn as an amulet',met('549267')],
       ['Compare a carved model of the sign for life',met('546309')],
+    ],
+  },
+  {
+    at:[2.07,2.11,-2.77], view:[.75,eye(-4.36),-4.36], zoom:2.13, secondary:true,
+    label:'First right pillar · reverse', title:'A falcon with two horizons',
+    kind:'Comparison', translation:'Re-Horakhty · “Re, who is Horus of the two horizons.”',
+    story:'A falcon high above the Nile might be the only creature in sight between you and the sun. Egyptian artists brought the two together in a single body.\n\nOn the far side of this pillar a hooked beak projects from beneath a great red disk. The combination is familiar from images of Re-Horakhty. His name joins Re, the sun, with Horus, a god of the sky who could appear as a falcon.\n\nHis two horizons lay on opposite sides of the valley. One marked the sun’s morning appearance. The other was where people watched it disappear behind these western hills.',
+    source:'Chabe01 · The falcon and the sun disk on a pillar in KV9', url:'https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_46.jpg',
+    related:[
+      ['See how Egyptians combined the sun god with other gods','https://en.wikipedia.org/wiki/Ra'],
+      ['Compare a bronze falcon with figures of other Egyptian gods',ucl('religion/deitiesplaces.html')],
+    ],
+  },
+  {
+    at:[-2.21,3.67,-3.61], view:[-.25,eye(-3.61),-3.61], zoom:1.52, secondary:true,
+    label:'Pillared hall · side ceiling', title:'Telling time without a lamp',
+    kind:'Astronomy', translation:'Decans · Groups of stars used to track the night and the year.',
+    story:'If you woke in the dark and wanted to know how long it was until dawn, you could step outside and see which stars had risen.\n\nBetween the pillars, pale marks and straight lines survive on a dark blue ceiling. The astronomical paintings in this hall include star clocks. Egyptian observers followed groups of stars we call decans. Roughly every ten days a new group became visible just before sunrise after a spell hidden in the sun’s glare.\n\nOver the following nights the same stars rose earlier and earlier. Someone who knew the season could use their appearance to tell the hour.',
+    source:'Theban Mapping Project · Star clocks in the pillared hall', url:gallery('16313jpg'),
+    related:[
+      ['Identify Orion among the figures on this ceiling',gallery('16309jpg')],
+      ['How Egyptian observers divided the year into ten-day periods','https://en.wikipedia.org/wiki/Decan'],
     ],
   },
   {
@@ -142,6 +252,28 @@ const points = [
     ],
   },
   {
+    at:[2.04,1.02,-4.44], view:[.71,eye(-2.97),-2.97], front:true, zoom:1.7, secondary:true,
+    label:'Second right pillar · lower columns', title:'The columns the scribe left blank',
+    kind:'Craft', translation:'Ruled columns show the space prepared for hieroglyphs.',
+    story:'The lines dividing the columns continue almost to the foot of this pillar. The writing stops well short of them. For once you can see how much space a scribe had to plan before the first sign went in.\n\nWe know the other side of these workers’ lives from scraps of limestone. Chips left over from cutting tombs made convenient writing surfaces. A few strokes in black or red ink could record what someone owed.\n\nAmong the pieces kept at the Petrie Museum are a record of hiring a donkey, an account of fish received and advice for a pupil learning to write.',
+    source:'R Prazeres · The full height of the inscribed pillar', url:'https://commons.wikimedia.org/wiki/File:KV9_Tomb_of_Ramses_V-VI_DSCF2772.jpg',
+    related:[
+      ['Browse workers’ notes, from donkey hire to a delivery of fish',ucl('deirelmedine/ostracaindex.html')],
+      ['Compare the quick handwriting used for everyday business',ucl('writing/hieratic.html')],
+    ],
+  },
+  {
+    at:[-2.28,2.12,-4.44], view:[-.74,eye(-2.81),-2.81], front:true, zoom:1.68, secondary:true,
+    label:'Second left pillar · figure of the king', title:'A pose you can try',
+    kind:'Art technique', translation:'A face in profile and shoulders seen from the front.',
+    story:'Stand with your shoulders square to a friend. Turn your head until they can see your nose in profile. Now try to turn both feet the same way while keeping your shoulders still.\n\nRamesses manages this awkward pose with ease. Even his eye opens towards us as if we were looking straight at him.\n\nEgyptian artists chose a useful angle for each part of a body. From the side you can see the curve of his nose and the gesture of his hand. From the front you can follow the wide collar all the way across his chest.',
+    source:'R Prazeres · Study the king’s stance from crown to toes', url:'https://commons.wikimedia.org/wiki/File:KV9_Tomb_of_Ramses_V-VI_DSCF2774.jpg',
+    related:[
+      ['See how Egyptian artists combined views of the human body','https://en.wikipedia.org/wiki/Art_of_ancient_Egypt'],
+      ['Compare a royal figure from a much earlier reign at Amarna',met('544960')],
+    ],
+  },
+  {
     at:[-.86,2.32,-7.18], focus:[0,2.16,-7.18], view:[.07,eye(-3.12),-3.12], front:true, zoom:1.13,
     label:'West wall · pillared hall', title:'Two images of Osiris',
     kind:'Translation', translation:'Ḏd mdw in Wsir · “Words spoken by Osiris …”',
@@ -150,6 +282,28 @@ const points = [
     related:[
       ['Read how Isis recovered the body of Osiris',ucl('religion/deitiescreation.html')],
       ['Compare the royal symbols on a statue of Osiris',met('546112')],
+    ],
+  },
+  {
+    at:[1.91,1.47,-7.18], view:[.73,eye(-4.88),-4.88], front:true, zoom:2.48, secondary:true,
+    label:'West wall · right of the shrine', title:'A drink for the dead',
+    kind:'Ritual', translation:'Libation · A gift of liquid poured out for a god or a dead person.',
+    story:'One of the king’s hands is easy to miss. The raised arm carries a long burner at shoulder height. Down beside the gold point of his kilt, the other hand tips a small vessel towards the ground.\n\nPouring a drink for the dead was something a family could do without the resources of a king. A limestone monument in London shows members of a family pouring water over the gifts they had brought.\n\nHere the recipient is Osiris, ruler of the dead. Through the opening between the pillars you can see why the artist gave Ramesses two hands full. He could bring both water and fragrant smoke.',
+    source:'Theban Mapping Project · The king bringing offerings to Osiris', url:gallery('15156jpg'),
+    related:[
+      ['Inspect the small vessel in the king’s lowered hand','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_38.jpg'],
+      ['See a family pouring water over its offerings in UCL’s collection',ucl('religion/dailycult.html')],
+    ],
+  },
+  {
+    at:[.99,2.64,-7.18], view:[.45,eye(-3.57),-3.57], front:true, zoom:2.68, secondary:true,
+    label:'West wall · beside Osiris', title:'Which way do the birds face?',
+    kind:'Reading direction', translation:'The signs beside a figure usually face the same way as the figure.',
+    story:'To work out where an Egyptian inscription begins, find a bird. A bird’s beak usually points towards the start of a line. Human faces and the heads of animals can give you the same clue.\n\nHere two seated figures of Osiris sit back to back. The columns beside the crown on the right belong to a god facing right. Across the shrine the arrangement reverses, right down to the way the little signs turn.\n\nThat rule has helped scholars piece together broken monuments. Even when a whole person is missing, a few surviving birds can tell us which way they faced.',
+    source:'UCL Digital Egypt · How to find the start of a line', url:ucl('art/orientation.html'),
+    related:[
+      ['Compare both sets of captions over the double shrine',gallery('15156jpg')],
+      ['Try reading individual signs in Egyptian writing',ucl('writing/hieroglyphic.html')],
     ],
   },
   {
@@ -197,6 +351,28 @@ const points = [
     ],
   },
   {
+    at:[-1.55,-2.65,-8.34], view:[-.14,eye(-8.035),-8.035], zoom:2.03, secondary:true,
+    label:'Lower passage · first hour', title:'The beetle in the damaged boat',
+    kind:'Parallel text', translation:'“The coming into being of Osiris” · A caption from the Amduat.',
+    story:'Two men kneel in a boat, facing each other across a patch of missing plaster. Between their raised hands, just enough of a dark curved body survives to suggest the size of their passenger.\n\nHow do we know what was there? Other tombs preserve copies of the same illustrated account of the sun’s journey, called the Amduat. In the matching boat sits a giant beetle. Three snakes glide ahead of it, just as they do here.\n\nA beetle rolling a ball of dung offered Egyptians a familiar picture of the sun moving across the sky. Here the caption connects it with another new beginning, the return to life of the god Osiris.',
+    source:'The Amduat · The beetle’s boat and the three snakes ahead', url:book(1,6),
+    related:[
+      ['Enlarge the surviving outlines on the passage wall','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_50.jpg'],
+      ['Why Egyptians connected beetles with the rising sun','https://en.wikipedia.org/wiki/Khepri'],
+    ],
+  },
+  {
+    at:[-1.55,-.03,-9.36], view:[-.15,eye(-9.19),-9.19], zoom:1.62, secondary:true,
+    label:'Lower passage · first hour', title:'A book you could walk through',
+    kind:'Parallel text', translation:'“The goddesses who open the gates in the earth.”',
+    story:'A reader of this book would have needed a stepladder to reach the top of the page. The Amduat filled whole walls with instructions for finding a way through the land of the dead.\n\nHere narrow boxes contain women in long dresses, each with her own name. They belong to a company of twelve goddesses responsible for opening the gates in the earth.\n\nJust before their names, one version of the book explains why the artists took such trouble. Making the pictures according to the proper instructions would give the person who commissioned the copy magical protection. The king could take his guides with him.',
+    source:'The Amduat · Instructions for the copyist and the names of the gatekeepers', url:book(1,8),
+    related:[
+      ['See how many gatekeepers fit into this section of wall',gallery('16301jpg')],
+      ['Explore the twelve hours of a book made for royal tombs','https://en.wikipedia.org/wiki/Amduat'],
+    ],
+  },
+  {
     at:[.49,.5,-9.23], focus:[.33,.5,-9.13], view:[0,eye(-7.79),-7.79], zoom:1.23,
     label:'Lower passage · ceiling', title:'Under outstretched wings',
     kind:'Royal title', translation:'Sꜣ Rꜥ · “Son of Re.”',
@@ -205,6 +381,17 @@ const points = [
     related:[
       ['Try reading signs for sounds and ideas with UCL',ucl('writing/hieroglyphic.html')],
       ['Find the goose and sun in the titles of Ramesses VI','https://pharaoh.se/ancient-egypt/pharaoh/ramesses-vi/'],
+    ],
+  },
+  {
+    at:[-.33,.5,-9.49], view:[-.21,eye(-8.34),-8.34], zoom:1.83, secondary:true,
+    label:'Lower passage · ceiling', title:'What the vulture carries',
+    kind:'Symbol', translation:'Shen · A loop of rope representing protection.',
+    story:'At first the vulture seems to be carrying a pair of long striped poles. At the end nearest its body, each green foot closes around a much smaller object. You can trace a circle with a short straight bar across one side.\n\nThis is the shape of a shen ring. A loop of rope with its ends tied together could stand for protection all the way around a person.\n\nA scribe could stretch that circle into a long oval and fit a king’s name inside it. There are examples right beside the bird. We call those elongated rings cartouches.',
+    source:'R Prazeres · Close view of the vulture’s feet', url:'https://commons.wikimedia.org/wiki/File:KV9_Tomb_of_Ramses_V-VI_DSCF2826.jpg',
+    related:[
+      ['Follow the loop from a bird’s claws to a royal name','https://en.wikipedia.org/wiki/Shen_ring'],
+      ['See the line of vultures over the descent in KV9',gallery('16299jpeg')],
     ],
   },
   {
@@ -219,6 +406,17 @@ const points = [
     ],
   },
   {
+    at:[-1.55,-.97,-12.33], view:[-.31,eye(-12.32),-12.32], zoom:1.69, secondary:true,
+    label:'Corridor G · second hour', title:'Two rivals in one kilt',
+    kind:'Interpretation', translation:'A two-headed god, sometimes identified with Horus and Seth.',
+    story:'At first it looks as if two men have bumped into each other in the procession. Follow their shoulders down and the two heads share one gold shirt, one white kilt and a single pair of legs.\n\nOne suggestion is that these faces belong to Horus and Seth. If so, the two have come a long way. In Egyptian stories Seth killed his brother Osiris and took the throne. Osiris’s son Horus grew up to challenge his uncle in combat and in court.\n\nThe identification remains uncertain. But the artist has made the practical difficulty wonderfully clear. They can look in opposite directions. They have to walk together.',
+    source:'The Amduat · The two-headed figure and a possible identification', url:book(1,32),
+    related:[
+      ['Read how Horus challenged his uncle for the throne',ucl('religion/deitiescreation.html')],
+      ['Find the two faces in a survey photograph of the wall',gallery('19245jpg')],
+    ],
+  },
+  {
     at:[-1.55,-.13,-13.03], view:[.06,eye(-12.98),-12.98], zoom:1.56,
     label:'Corridor G · second hour', title:'A passenger without a body',
     kind:'Interpretation', translation:'The head of Osiris and the White Crown, as identified in a parallel copy.',
@@ -230,6 +428,17 @@ const points = [
     ],
   },
   {
+    at:[-1.55,-1.07,-13.22], view:[-.17,eye(-13.2),-13.2], zoom:1.92, secondary:true,
+    label:'Corridor G · second hour', title:'Three seats beside the river',
+    kind:'Parallel text', translation:'Three seated gods with the wrapped bodies of mummies.',
+    story:'In the middle of a long file of people on foot, three gods have been given chairs. Their knees make square corners and the seats are picked out in red and gold. The central figure has a human face. His neighbours have animal heads.\n\nAnother copy of this scene describes the three as wrapped like mummies. Even sitting among so many lively companions, they can scarcely move.\n\nThe story gives their whole company a way to answer the approaching sun god. He speaks first. At the sound of his voice, their throats fill with breath and they can speak back to him.',
+    source:'The Amduat · Three seated figures among the standing gods', url:book(1,31),
+    related:[
+      ['Read what happens to their voices as the sun passes',book(1,36)],
+      ['Compare the three heads and the painted seats in the photograph','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_56.jpg'],
+    ],
+  },
+  {
     at:[-1.55,-.15,-14.29], view:[-.08,eye(-14.21),-14.21], zoom:1.69,
     label:'Corridor G · second hour', title:'A rattle as tall as a woman',
     kind:'Symbol', translation:'Sistrum · A ritual rattle associated with Hathor.',
@@ -238,6 +447,17 @@ const points = [
     related:[
       ['Inspect the wires and handle of a surviving temple rattle',met('545681')],
       ['See another drawing of the rattle, the women and the beetle',book(1,24)],
+    ],
+  },
+  {
+    at:[-1.55,-.8,-14.88], view:[-.2,eye(-14.91),-14.91], zoom:1.86, secondary:true,
+    label:'Corridor G · second hour', title:'When the grain failed to arrive',
+    kind:'Historical context', translation:'Three gods with ears of grain growing from their hair.',
+    story:'The three men with what look like long rabbits’ ears are wearing grain in their hair. To the people who worked in these corridors, grain was also a wage.\n\nDuring the reign of Ramesses III, a few decades before these scenes were painted, the royal tomb workers’ rations ran late. The scribe Amennakht recorded what happened next. The men walked past a guard post shouting “We are hungry!” and sat down behind a temple.\n\nFor the gods in this procession the fields of the afterlife supplied food in abundance. The families who made the pictures sometimes had to fight to get their share.',
+    source:'The Amduat · How the artists distinguished the grain bearers', url:book(1,31),
+    related:[
+      ['Read the workers’ words in the Strike Papyrus at Turin','https://collezioni.museoegizio.it/en-GB/material/Cat_1880/'],
+      ['Find a record of supplies for a royal tomb crew at item 73',ucl('deirelmedine/ostracaindex.html')],
     ],
   },
   {
@@ -253,6 +473,40 @@ const points = [
     ],
   },
   {
+    at:[-1.55,-1.819,-14.07], view:[-.26,eye(-14.07),-14.07], zoom:2.41, secondary:true,
+    label:'Corridor G · visitors in Roman Egypt', title:'Three lines from Januarius',
+    kind:'Latin inscription', translation:'Vidi et miravi locum · “I saw and marvelled at this place.”',
+    story:'Above the women’s heads are faint red marks in three short lines. A century ago you could still read a visitor’s verdict on this tomb. His name was Januarius and he was impressed.\n\nMost ancient visitors who wrote here used Greek. Januarius chose Latin. Two letters after his name, PP, may even tell us his profession. Jules Baillet, who recorded the inscription, understood them as the title of a senior Roman soldier.\n\nHis three lines spanned just 25 centimetres. In Baillet’s photograph you can make out the last word on a line by itself, LOCVM. It means “place.” He was describing this very corridor.',
+    source:'Jules Baillet · The Latin inscription of Januarius, no. 1504', url:'https://archive.org/details/MIFAO42-2/page/n136/mode/1up',
+    related:[
+      ['Find the three short lines above the women’s heads on plate 23a','https://archive.org/details/MIFAO42-2/page/n308/mode/1up'],
+      ['Why a visitor writing Latin in Egypt might have worn a uniform',ucl('writing/latin.html')],
+      ['Compare the surviving traces in a photograph taken in 2025','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_56.jpg'],
+    ],
+  },
+  {
+    at:[-1.55,-2.23,-14.61], view:[-.24,eye(-14.6),-14.6], zoom:1.93, secondary:true,
+    label:'Corridor G · third hour', title:'A falcon among the mourners',
+    kind:'Divine emblem', translation:'The falcon of Sokar on a ceremonial pole.',
+    story:'A pale bird interrupts the line of people. A painter who wanted it to meet them at eye level had a simple solution. Give it a perch as tall as a man’s chest.\n\nIn the third hour of the sun’s underground journey, this bird stands for Sokar, a god associated with the dead. In another copy of the book four women in the same group have names connected with mourning.\n\nTheir grief had a particular rhythm. The inhabitants of this region spoke words of praise when the sun god arrived. As his light moved on, they began to weep.',
+    source:'The Amduat · Four mourners and the falcon on its stand', url:book(1,53),
+    related:[
+      ['Read the work entrusted to this procession',book(1,54)],
+      ['Follow the change from the second to the third hour in KV9',gallery('19246jpg')],
+    ],
+  },
+  {
+    at:[1.55,-.01,-14.92], view:[.27,eye(-14.93),-14.93], zoom:1.65, secondary:true,
+    label:'Corridor G · first hour scene', title:'When the sun needs a light',
+    kind:'Parallel text', translation:'“Give me light and be my guides” · Re addresses the gods.',
+    story:'Who would ever need to carry a light for the sun? In the opening hour of the Egyptian night, the sun god himself asks for help finding his way in the dark.\n\nBeside the seated singers stand women with straight arms and long pale dresses. The accompanying text in another copy names twelve goddesses whose job is to guide him.\n\nThere is a family connection behind his request. Re tells the gods assembled here that he made them out of his own body. The creator now depends on his children to take him safely through a country they know better than he does.',
+    source:'The Amduat · The sun god asks for help', url:book(1,18),
+    related:[
+      ['Read the individual names of the twelve guides',book(1,11)],
+      ['Compare the guides with the seated singers on this wall','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_52.jpg'],
+    ],
+  },
+  {
     at:[1.55,-.07,-16.53], view:[-.33,eye(-16.46),-16.46], focus:[1.55,-.07,-16.49], zoom:1.32,
     label:'Corridor G · first hour scene', title:'Nine voices, three faces',
     kind:'Parallel text', translation:'“The gods who praise Re.”',
@@ -261,6 +515,17 @@ const points = [
     related:[
       ['Compare the baboons in the neighbouring scene',gallery('16301jpg')],
       ['Explore the animals associated with Egyptian gods',ucl('religion/deitiesplaces.html')],
+    ],
+  },
+  {
+    at:[1.55,-.78,-16.12], view:[.12,eye(-16.08),-16.08], zoom:1.24, secondary:true,
+    label:'Corridor G · first hour scene', title:'Four heads above the gold',
+    kind:'Divine names', translation:'Four figures linked with Re, Atum, Khepri and Osiris.',
+    story:'Four dark heads poke out above four golden shapes. The faces look so much alike that the quickest way to tell one figure from another is to read the small signs beside them.\n\nIn another copy of the scene, each name ends with the name of a god. Three belong to different ways of imagining the sun. Re is the sun itself, Atum the creator and Khepri the new sun coming into being.\n\nThe fourth is Osiris, ruler of the dead. In the very first hour of the night the artist has brought the sun and the god it will meet underground into the same little group.',
+    source:'The Amduat · The four names in the first hour', url:book(1,4),
+    related:[
+      ['Enlarge the short captions beside the four heads','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_52.jpg'],
+      ['Explore the different names Egyptians gave the creator',ucl('religion/deitiescreation.html')],
     ],
   },
   {
@@ -286,6 +551,17 @@ const points = [
     ],
   },
   {
+    at:[.03,.24,-23.08], view:[0,eye(-20.67),-20.67], zoom:1.36, secondary:true,
+    label:'Corridor H · ceiling', title:'Who pulls the sun?',
+    kind:'Comparison', translation:'“We tow you, Re, we guide you” · Book of Gates.',
+    story:'Even travelling downstream on the Nile could be hard work. A wind from the north blew against boats heading for the sea. On a model buried with an official named Meketre, the sail lies folded on deck and eighteen men have taken to the oars.\n\nAbove you a company of golden figures moves in step ahead of the sun’s boat. Each bends both arms in almost exactly the same way.\n\nEgyptians imagined several ways of keeping their most important passenger moving. In another account painted in this tomb, the Book of Gates, the gods work from outside the boat. They take hold of a rope and tow the sun.',
+    source:'Chabe01 · The company ahead of the solar boat', url:'https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_62.jpg',
+    related:[
+      ['Hear the towing crew describe its work in another book',book(2,224)],
+      ['Count the rowers on an Egyptian official’s model boat',met('544213')],
+    ],
+  },
+  {
     at:[-1.55,-.56,-20.24], view:[.4,eye(-20.14),-20.14], zoom:1.35,
     label:'Corridor H · tenth hour', title:'Holding up a word',
     kind:'Hieroglyph', translation:'Nṯr · “God.”',
@@ -297,6 +573,17 @@ const points = [
     ],
   },
   {
+    at:[-1.55,-.21,-19.15], view:[-.12,eye(-19.27),-19.27], zoom:1.99, secondary:true,
+    label:'Corridor H · tenth hour', title:'The women who restored an eye',
+    kind:'Parallel text', translation:'The goddesses who make the eye of Horus shine again.',
+    story:'The standing goddess with the animal muzzle belongs to a group with a surprisingly delicate task. During the tenth hour of the night eight goddesses must help put an eye back in working order.\n\nIn stories about a struggle for the throne, the god Horus lost or injured an eye fighting his uncle Seth. Here a company of women, four with lionesses’ heads, recite words to make the eye shine again each day.\n\nAn Egyptian could carry the happy ending of that story. People wore little charms shaped like the restored eye in the hope that some of its power to heal would pass to them.',
+    source:'The Amduat · The sun god’s instructions to the goddesses', url:book(1,220),
+    related:[
+      ['See the human and falcon features of a healed eye at The Met',met('550997')],
+      ['Compare the women with the lionesses in the procession',book(1,219)],
+    ],
+  },
+  {
     at:[-1.55,-.26,-22.45], view:[.31,eye(-21.99),-21.99], zoom:1.67,
     label:'Corridor H · tenth hour', title:'Life between the fangs',
     kind:'Hieroglyph', translation:'ꜥnḫ · “Life” or “to live.”',
@@ -305,6 +592,17 @@ const points = [
     related:[
       ['Explore the two snakes in the tenth hour of night',book(1,216)],
       ['Discover why families buried signs and charms with the dead',ucl('burialcustoms/amuletsindex.html')],
+    ],
+  },
+  {
+    at:[-1.55,-2.73,-21.62], view:[-.14,eye(-21.67),-21.67], zoom:1.43, secondary:true,
+    label:'Corridor H · ninth hour', title:'The snakes that swallow fire',
+    kind:'Parallel text', translation:'The cobras who light the darkness with fire from their mouths.',
+    story:'Trace one of these snakes down from its head. Its body doubles back in a tight fold and comes to rest on a little raised stand. Each snake has a place to itself and a name in the narrow space beside it.\n\nIn the ninth hour of the Amduat, the account of the sun’s journey through the night, twelve cobras have the job of lighting the way. The light comes from fire they breathe out through their mouths.\n\nFor anyone following the sun god, timing mattered. As soon as he had passed, the cobras swallowed their flames and the road went dark again.',
+    source:'The Amduat · How the cobras light the way in the ninth hour', url:book(1,202),
+    related:[
+      ['Compare their individual names and the stands beneath them',book(1,200)],
+      ['Zoom into the lines of signs between the snakes','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_63.jpg'],
     ],
   },
   {
@@ -330,6 +628,17 @@ const points = [
     ],
   },
   {
+    at:[.38,-.99,-28.01], view:[.23,eye(-26.2),-26.2], front:true, zoom:2.14, secondary:true,
+    label:'Lintel of chamber I · right of the disk', title:'The animal inside the oval',
+    kind:'Hieroglyph', translation:'Ḫpr · “To become” or “to come into being.”',
+    story:'Between the large red circle and the columns of writing is a little black beetle in an oval. There is another on the opposite side, so faint that you might pass it by.\n\nIn Egyptian writing this beetle could supply the sounds of the verb “to become.” The same sounds turn up in Khepri, the name of the sun god as he came into being each morning.\n\nWe still have trouble explaining how all the strange figures on this doorway fit together. Reading a single picture is sometimes easier. The two beetles give us a word for the change a buried king hoped to undergo.',
+    source:'Chabe01 · The two small beetles beside the disk', url:'https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_71.jpg',
+    related:[
+      ['How the name of the morning sun was written with a beetle','https://en.wikipedia.org/wiki/Khepri'],
+      ['Study the entire scene across the lintel',gallery('16291jpg')],
+    ],
+  },
+  {
     at:[-.64,-.96,-28.01], focus:[-.16,-.96,-28.01], view:[0,eye(-25.39),-25.39], front:true, zoom:1.22,
     label:'Lintel of chamber I', title:'The day they hit another tomb',
     kind:'Archaeology', translation:'The pale patch on the left seals an ancient opening into KV12.',
@@ -338,6 +647,17 @@ const points = [
     related:[
       ['See where the workers came through the wall of tomb KV12','https://thebanmappingproject.com/tombs/unknown-0'],
       ['Trace the two crossing tombs in the survey drawing','https://thebanmappingproject.com/sites/default/files/plans/KV09_0.pdf'],
+    ],
+  },
+  {
+    at:[-2.07,-3.39,-30.65], view:[-.29,eye(-30.62),-30.62], zoom:2.08, secondary:true,
+    label:'Chamber I · south wall', title:'One letter you can read',
+    kind:'Sound sign', translation:'A single ripple of water writes the consonant n.',
+    story:'Here is a piece of Egyptian writing you can learn in a few seconds. Find a short horizontal zigzag like the ripples on a pond. Now say the first sound in the word “Nile.”\n\nA single ripple could write that sound, n. The scribe could use it even in a word that had nothing to do with water. Scan the next few columns and see how often it turns up.\n\nImagine writing a modern name. Nina would call for two of those little waves. You have just used an Egyptian picture twice without drawing anything to do with the person herself.',
+    source:'UCL Digital Egypt · Match the ripple to its sound in the first table', url:ucl('writing/phoneticsigns.html'),
+    related:[
+      ['Try finding the same sign in the original photograph','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_79.jpg'],
+      ['Read a short Egyptian coffin text one sign at a time',ucl('writing/system1.html')],
     ],
   },
   {
@@ -352,6 +672,17 @@ const points = [
     ],
   },
   {
+    at:[2.063,-2.84,-29.96], view:[.37,eye(-29.97),-29.97], zoom:2.06, secondary:true,
+    label:'Chamber I · royal headcloth', title:'Dressed for the job',
+    kind:'Royal dress', translation:'Nemes · A headcloth worn by Egyptian kings.',
+    story:'The stripes climbing over Ramesses’s forehead turn a corner behind his ear and spread out across his shoulder. This is the nemes, a folded cloth that made an Egyptian king easy to recognise.\n\nTwo centuries earlier another ruler had worn the same headcloth in a row of enormous statues near here. Each kneeling figure had the powerful shoulders of a young man, a royal kilt and a false beard.\n\nRead the inscriptions and the king is a woman, Hatshepsut. Her sculptors even used feminine forms of words. Anyone who could read the statue could tell both who she was and what office she held.',
+    source:'The Met · A kneeling king whose inscriptions identify her as Hatshepsut', url:met('544447'),
+    related:[
+      ['See how the cloth falls over Ramesses’s shoulders',gallery('udvvok00709')],
+      ['Compare the stripes on royal headcloths across the centuries','https://en.wikipedia.org/wiki/Nemes'],
+    ],
+  },
+  {
     at:[2.063,-3.87,-31.21], view:[.4,eye(-31.09),-31.09], zoom:1.44,
     label:'Chamber I · Book of the Dead', title:'Cool water or fire?',
     kind:'Parallel text', translation:'“The four baboons who sit in the prow of the barque of Re.”',
@@ -360,6 +691,28 @@ const points = [
     related:[
       ['Read about the four guardians in spell 126','https://en.wikipedia.org/wiki/Lake_of_fire#Ancient_Egyptian_religion'],
       ['Open the Book of the Dead made for a man named Nesiamun',met('550820')],
+    ],
+  },
+  {
+    at:[2.063,-3.61,-30.07], view:[.6,eye(-30.08),-30.08], zoom:1.96, secondary:true,
+    label:'Chamber I · royal clothing', title:'How a fold survives for centuries',
+    kind:'Craft', translation:'Fine vertical lines mark the folds of the king’s kilt.',
+    story:'The painter drew dozens of fine lines from the king’s belt towards his knees. A change in their direction shows where one section of cloth overlaps another.\n\nMaking cloth that could hold such fine pleats took a great deal of work. An older tomb painting at Beni Hasan, farther down the Nile, shows women twisting linen threads together. Beside them another pair works at a loom laid flat on the ground.\n\nActual cloth survives too. A little dress from a grave at Tarkhan still holds some of its pleats. The person who folded it lived well over a thousand years before Ramesses.',
+    source:'Theban Mapping Project · The king in his pleated kilt', url:gallery('udvvok00709'),
+    related:[
+      ['See four women at work on thread and cloth at Beni Hasan',met('548575')],
+      ['Inspect the pleats in a dress recovered from a much earlier tomb',ucl('textil/dress.html')],
+    ],
+  },
+  {
+    at:[.03,-2.86,-33.83], view:[.03,eye(-31.79),-31.79], front:true, zoom:1.76, secondary:true,
+    label:'View into the burial chamber · ceiling', title:'A whole day above the coffin',
+    kind:'Funerary books', translation:'The Book of the Day and the Book of the Night share the burial chamber ceiling.',
+    story:'From the doorway you can see a band of gold figures against deep blue, high above the broken stone coffin. The opening hides most of the painting. Beyond it the roof curves over the burial place like the sky.\n\nThe artists used this great curved surface to bring two illustrated books together. One follows the sun during the hours when people on earth could see it. The other covers the journey they could only imagine.\n\nThe doors of the tomb could be sealed and the last lamp carried away. Above Ramesses the painters had provided for a full day of sunlight every day.',
+    source:'Theban Mapping Project · See the ceiling above the broken granite coffin', url:gallery('15080jpeg'),
+    related:[
+      ['Begin the daylight journey at the first scenes on the ceiling',gallery('15072jpeg')],
+      ['Find the point where the end of day meets the beginning of night',gallery('15148jpg')],
     ],
   },
   {

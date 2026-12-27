@@ -8,15 +8,17 @@ A first-person WebGL 2 reconstruction of part of the royal necropolis west of Lu
 
 | Location | Walkable areas | Readings |
 | --- | --- | ---: |
-| [KV9 · Ramesses V and VI](https://phyous.github.io/valley-of-the-kings/#kv9) | Chamber E through the pillared hall to chamber I, about 38 metres. A photograph gives a view into the burial chamber. | 32 |
-| [KV17 · Seti I](https://phyous.github.io/valley-of-the-kings/#kv17) | Pillared chamber F, including the Book of Gates wall | 23 |
-| [KV62 · Tutankhamun](https://phyous.github.io/valley-of-the-kings/#kv62) | Burial chamber, treasury, antechamber, annex and part of the entrance passage | 25 |
+| [KV9 · Ramesses V and VI](https://phyous.github.io/valley-of-the-kings/#kv9) | Chamber E through the pillared hall to chamber I, about 38 metres. A photograph gives a view into the burial chamber. | 64 |
+| [KV17 · Seti I](https://phyous.github.io/valley-of-the-kings/#kv17) | Pillared chamber F, including the Book of Gates wall | 46 |
+| [KV62 · Tutankhamun](https://phyous.github.io/valley-of-the-kings/#kv62) | Burial chamber, treasury, antechamber, annex and part of the entrance passage | 50 |
 
 A traveller signed his name twice below the feet of the gods. How do we know when he came, if he left no date? See [the visitor in red ink](https://phyous.github.io/valley-of-the-kings/#kv9/a-doctor-with-a-torch) and compare the letters with Jules Baillet’s photograph from a century ago. The **Sources** button on each reading leads to the evidence and related material.
 
-Other starting points include [the swimmers who need a breath](https://phyous.github.io/valley-of-the-kings/#kv9/a-breath-underwater), [a bed with twenty-four legs](https://phyous.github.io/valley-of-the-kings/#kv17/the-bed-with-twenty-four-legs) or [the jackal that guarded a doorway](https://phyous.github.io/valley-of-the-kings/#kv62/eyes-of-black-glass). The **Stories** button in each tomb opens a searchable index. Filter by **Unvisited** to see what is still waiting in that tomb. A short opening leaves most of the wall visible. Choose **Read on** for the full account and the reading of the inscription or symbol. Visited stories and picture settings are stored in the current browser. Copy the address while reading to share a scene.
+Other starting points include [the swimmers who need a breath](https://phyous.github.io/valley-of-the-kings/#kv9/a-breath-underwater), [a bed with twenty-four legs](https://phyous.github.io/valley-of-the-kings/#kv17/the-bed-with-twenty-four-legs) or [the jackal that guarded a doorway](https://phyous.github.io/valley-of-the-kings/#kv62/eyes-of-black-glass). The 160 scenes include small details that appear as you approach or zoom in. The **Stories** button in each tomb opens a searchable index. Filter by **Unvisited** to see what is still waiting in that tomb. A short opening leaves most of the wall visible. Choose **Read on** for the full account and the reading of the inscription or symbol. Visited stories and picture settings are stored in the current browser. Copy the address while reading to share a scene.
 
 Drag to look around. Use WASD, the arrow keys or the touchscreen thumbstick to walk. Shift increases walking speed. Pinch or scroll to zoom. Select a gold diamond or press **Explain** (E) for a close view of a scene. The two arrows move between details. Drag the exposed wall, pinch, scroll or use the + and − buttons to examine a painting up to 4×. Tap the zoom level to reframe it. Switch between **Warm**, **Daylight** and **Torch** with the light button or L. Aim the torch by tapping or moving the pointer over the painting. In Tutankhamun’s tomb, tap a photograph to open it, then pinch, scroll or use the zoom controls. Drag to pan. B opens the story index. M opens the map, R resets the current view, and Escape returns from a panel. Sound is opt-in.
+
+You can also follow one idea across the valley. Start with [the plants growing on a god’s boat in KV9](https://phyous.github.io/valley-of-the-kings/#kv9/the-grain-gods-boat). In Seti’s tomb, [a patch of colour on Osiris’s face](https://phyous.github.io/valley-of-the-kings/#kv17/a-body-made-of-barley) points to an experiment with barley and mud. Then see what the excavators found when they [unwrapped a figure in Tutankhamun’s treasury](https://phyous.github.io/valley-of-the-kings/#kv62/a-mummy-that-sprouted).
 
 ## What was reconstructed
 
@@ -33,6 +35,12 @@ The information button opens **Picture settings**. Switch off **Enhanced close-u
 The three tombs use 76 surface textures. The 73 photographic textures include floors, ceilings, passageways and pillars. Full-resolution views are split into 882 tiles, with 1.24 billion pixels before padding. A further 218 intermediate tiles keep the wider views of large surfaces within the same memory budget. The three other maps describe stone and relief on Tutankhamun’s sarcophagus. These stay resident at twice their former width and height. The seven [photographs and reconstructions in the KV62 stories](notes/kv62.md#photographs-in-the-stories) also have separate full-size views.
 
 The red-ink scene illustrates the difference between camera detail and display resolution. Its former 1,060 × 720 texture was a small crop. The new version projects the relevant part of a 5,712 × 4,284 photograph onto the same wall. The resulting 9,328 × 6,336 surface includes interpolated and machine-estimated detail. Look for scratches crossing the ink, then check the linked original and early photograph. Upsampling cannot recover missing letters, prove a reading or remove the effects of age and damage.
+
+With the camera, warm light and 4× zoom held fixed, the same inscription appears below with **Enhanced close-ups** off and on. Both screenshots come from the running tour. The [original photograph by Chabe01](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_56.jpg) and these two renderings are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+| Standard | Enhanced |
+| --- | --- |
+| ![Two lines of writing on the standard wall at 4×](notes/kv9-standard.png) | ![The same lettering and scratches in the enhanced view at 4×](notes/kv9-enhanced.png) |
 
 ## Sources
 
@@ -54,7 +62,7 @@ Use Node 22.12 or later. Run `npm ci` and `npm run dev`. A production build with
 
 For a local browser walkthrough, install browsers with `npx playwright install chromium webkit` and run `npm test`. To use WebKit run `ENGINE=webkit node tests/tour.mjs`. Set `SITE` to check a published URL.
 
-The build checks all surface keys, WebP dimensions and tile counts. After building, run `node tests/zoom.mjs` for a separate 4× walkthrough of all 80 readings. Set `MOBILE_ONLY=1` to run it at a phone viewport and 2× pixel density. The two readings on the stone chest can fill the view with resident relief maps.
+The build checks all surface keys, WebP dimensions and tile counts. After building, run `node tests/zoom.mjs` for a separate 4× walkthrough of all 160 readings. Set `MOBILE_ONLY=1` to run it at a phone viewport and 2× pixel density. The readings on the stone chest can fill the view with resident relief maps.
 
 Three.js renders a second view through the open gate using an off-axis projection into the actual interior. A small texture sheet covers KV9 until the full photographs arrive. The renderer adjusts resolution during movement and increases it once the camera settles. A depth-tested 64 × 48 render identifies which image tiles are visible, giving priority to the centre of the unobstructed view. The cache holds up to 16.5 megapixels on compact devices or 35.5 megapixels on desktop. A missing tile leaves the underlying photograph in place. Web Audio synthesizes optional wind and footfalls. The project draws on [Building Afterlight with Astra](https://developers.openai.com/blog/building-afterlight-with-astra).
 

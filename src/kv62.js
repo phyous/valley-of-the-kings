@@ -93,6 +93,30 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'A roof of cobras', label:'East wall · Above the canopy', kind:'Protective symbol',
+    at:[3.17,3.23,1.23], focus:[3.17,3.084,1.23], view:[1.08,2.086,1.54], zoom:2.32,
+    translation:'A rearing cobra like this is called a uraeus.',
+    story:'Imagine approaching the king’s coffin at eye level. Above you, an entire row of cobras has risen to strike. Each has spread its hood, and a little red sun rests on its head.\n\nEgyptians turned a snake’s warning display into a promise of protection. A single cobra on a pharaoh’s brow could defend him against enemies. The painters here repeated that warning right across the roof.\n\nReal shrines had rows of cobras too. A small fitting in the Met’s collection lets you see one of these guards on its own, down to the curve of its neck.',
+    source:'The two ranks of cobras in the east wall photograph',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_77.jpg',
+    related:[
+      ['Study a cobra made for the upper edge of a shrine','https://www.metmuseum.org/art/collection/search/560929'],
+      ['Meet Wadjet, the goddess behind the royal cobra','https://thebanmappingproject.com/glossary/uraeus']
+    ]
+  },
+  {
+    secondary:true, title:'A garland for the journey', label:'East wall · Hanging garlands', kind:'Funeral customs',
+    at:[3.17,2.47,1.609], focus:[3.17,2.431,1.452], view:[1.83,1.816,1.24], zoom:1.52,
+    translation:'Funeral flowers could be sewn into elaborate collars.',
+    story:'Two bands hang in shallow curves above the coffin. Each contains dozens of little shapes repeated in neat rows. A discovery just outside the tomb shows how a craftsperson could make such a pattern from real flowers.\n\nIn a nearby pit, archaeologists found storage jars holding objects left over from Tutankhamun’s funeral. Among the broken dishes and linen were actual collars of flowers. Their makers had stitched petals, leaves and berries onto a backing of papyrus.\n\nWe cannot tell exactly what these painted bands were made of. On the surviving collars you can still pick out olive leaves, blue cornflowers and poppies gathered for a single funeral.',
+    source:'The Met’s account of how a surviving collar was made',
+    url:'https://www.metmuseum.org/art/collection/search/548832',
+    related:[
+      ['Compare the hanging bands above the painted coffin','https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_77.jpg'],
+      ['Explore the pit where the funeral materials were buried','https://thebanmappingproject.com/tombs/kv-54-tutankhamen-cache']
+    ]
+  },
+  {
     title:'A name you can read', label:'East wall · Above the bearers', kind:'Royal name',
     at:[3.17,3.24,-.96], focus:[3.17,3.05,-.99], view:[1.32,1.6,-1.16],
     translation:'Nebkheperure means “Lord of the manifestations of Re.”',
@@ -102,6 +126,30 @@ const points = [
     related:[
       ['Find the same name on a gold signet ring at the Met','https://www.metmuseum.org/art/collection/search/549200'],
       ['Compare a seal impression bearing Tutankhamun’s name','https://www.metmuseum.org/art/collection/search/567747']
+    ]
+  },
+  {
+    secondary:true, title:'Which way do you read?', label:'East wall · Birds in the inscription', kind:'Reading direction',
+    at:[3.17,3.14,-1.62], focus:[3.17,3.116,-1.32], view:[1.17,1.6,-1.225], zoom:1.92,
+    translation:'Read from the side the people and birds are facing.',
+    story:'A scribe could write Egyptian in either direction. Above the men pulling the funeral sledge, a few tiny birds tell you where to begin.\n\nFind a beak in the inscription. The birds here face left, toward the front of the procession. Approach them face to face, starting at the left edge. Read down each short column before moving to the next one on the right.\n\nTry the same trick when you reach the next wall. The dead king and the priest face one another. Over their heads, even the birds in their names turn to face each other.',
+    source:'The direction of writing in Egyptian hieroglyphs',
+    url:'https://en.wikipedia.org/wiki/Egyptian_hieroglyphs',
+    related:[
+      ['Check the beaks above the procession at full size','https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_77.jpg'],
+      ['Compare the opposing columns above the priest and king','https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_75.jpg']
+    ]
+  },
+  {
+    secondary:true, title:'A patch of fresh plaster', label:'East wall · Lower right corner', kind:'Archaeological evidence',
+    at:[3.17,1.39,1.76], focus:[3.17,1.58,1.49], view:[1.78,1.6,0.75], zoom:1.43,
+    translation:'A small figure of Osiris lay behind the plaster near this corner.',
+    story:'How could excavators tell whether the builders had hidden objects in the walls before or after the painters finished? Their best evidence was a few stray drops of yellow.\n\nNear the bottom of this wall, the team found a little clay figure of Osiris wrapped in linen. The recess had been closed with limestone and painted over. Some of the hidden compartments still had splashes of yellow paint inside.\n\nThat suggested a sequence. The hollows were open while the artists worked. Only afterwards did someone install the guardians, seal the openings and try to match the surrounding colour.',
+    source:'The paint splashes recorded inside the recesses',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/257-c257-2.html',
+    related:[
+      ['Read the measurements of the clay Osiris','https://www.griffith.ox.ac.uk/gri/carter/257-c257-1.html'],
+      ['Peer into the opened recess in Burton’s photograph','https://www.griffith.ox.ac.uk/gri/carter/257-p0884a.html']
     ]
   },
   {
@@ -117,6 +165,30 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'The boy who changed his name', label:'North wall · Above the white crown', kind:'Royal name',
+    at:[1.494,3.17,-1.97], focus:[1.55,3.08,-1.97], view:[1.482,1.6,-0.071], zoom:2.21,
+    translation:'Tutankhaten, “living image of the Aten,” became Tutankhamun, “living image of Amun.”',
+    story:'The boy buried here had to change his name. The final part of his childhood name honoured the Aten, the sun disk that had dominated worship under the previous ruler Akhenaten.\n\nThe young king’s government reopened temples to Egypt’s traditional gods. Even the royal name changed to honour Amun, a great god of Thebes. In the left oval above the mummy, the reed and the little checkerboard near the top help spell Amun.\n\nThe change reached into the palace furniture. When the excavators inspected Tutankhamun’s golden throne, they found that someone had altered some of the names on it too.',
+    source:'Theban Mapping Project on the boy king’s change of name',
+    url:'https://thebanmappingproject.com/glossary/tutankhamen',
+    related:[
+      ['Read the excavation note on names altered on the throne','https://www.griffith.ox.ac.uk/gri/carter/091-c091-03.html'],
+      ['See a monumental head of Amun from this period','https://www.metmuseum.org/art/collection/search/544691']
+    ]
+  },
+  {
+    secondary:true, title:'Two little cups', label:'North wall · The priest’s table', kind:'Ritual equipment',
+    at:[1.9,2.02,-1.97], focus:[1.839,1.963,-1.97], view:[1.55,1.6,-0.59], zoom:1.49,
+    translation:'Small vessels provided drinks and cleansing liquids during the ceremony.',
+    story:'A priest could restore a man’s ability to drink. Someone still had to bring the drink. Between the king and the priest, the artist has balanced two small white vessels above the dark tools on the table.\n\nAn older Egyptian burial gives us a rare chance to unpack a priest’s equipment. On a miniature stone tray, a forked blade lies beside tiny vessels for fresh water, salt water and milk.\n\nThe painting leaves the contents of these two cups a mystery. Milk makes particular sense in a ceremony of rebirth. It was the first food a baby received.',
+    source:'The two vessels beside the ritual tools',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_75.jpg',
+    related:[
+      ['See the miniature tray and learn what each vessel held','https://www.metmuseum.org/art/collection/search/543920'],
+      ['Watch a family bring offerings in a painting from Ipuy’s tomb','https://www.metmuseum.org/art/collection/search/548567']
+    ]
+  },
+  {
     title:'Who wears the crown?', label:'North wall · The man in leopard skin', kind:'Royal name',
     at:[2.52,2.34,-1.97], focus:[2.47,2.69,-1.97], view:[2.35,1.6,-0.54],
     translation:'One oval names “Ay, Father of the God.” The other gives his throne name, Kheperkheperure.',
@@ -126,6 +198,30 @@ const points = [
     related:[
       ['Visit Ay’s burial chamber and see where his names were erased','https://thebanmappingproject.com/tombs/kv-23-ay#chamber--6092'],
       ['Read the story of Horus and his father Osiris','https://www.spurlock.illinois.edu/exhibits/online/mummification/rituals.html']
+    ]
+  },
+  {
+    secondary:true, title:'A bee and a plant', label:'North wall · Above Ay’s royal names', kind:'Royal title',
+    at:[2.171,3.32,-1.97], focus:[2.208,3.23,-1.97], view:[2.205,1.6,-0.15], zoom:2.63,
+    translation:'The sedge and bee introduce “King of Upper and Lower Egypt.”',
+    story:'Just above the oval with two beetles is a much smaller insect. Follow its striped body to the long wings above it. Beside the bee grows a tall plant called a sedge.\n\nTogether they announce the title usually translated as “King of Upper and Lower Egypt.” Upper Egypt lay upstream along the narrow Nile valley in the south. Lower Egypt lay downstream, where the river spread into the northern delta.\n\nBy putting those two small signs over Ay’s name, the scribe gave the priest at this funeral authority over the whole length of Egypt.',
+    source:'How a pharaoh’s five royal names and titles worked',
+    url:'https://en.wikipedia.org/wiki/Ancient_Egyptian_royal_titulary',
+    related:[
+      ['Find the same title on a scarab from Hatshepsut’s reign','https://www.metmuseum.org/art/collection/search/559857'],
+      ['Compare a surviving fragment of the royal title from Amarna','https://www.metmuseum.org/art/collection/search/549865']
+    ]
+  },
+  {
+    secondary:true, title:'A beetle over the heart', label:'North wall · Beneath the crossed hands', kind:'Funerary belief',
+    at:[1.224,2.355,-1.97], focus:[1.22,2.49,-1.97], view:[1.48,1.6,-0.52], zoom:2.02,
+    translation:'A heart scarab could ask the heart to keep silent at judgment.',
+    story:'Of all the witnesses who might speak against you after death, Egyptians feared one who knew everything you had done. It was your own heart.\n\nThe dark beetle just below the king’s fists recalls a particular kind of amulet worn on the chest. A spell often carved on a heart scarab asks the heart to stay quiet when the dead person comes before the gods for judgment.\n\nThe words could matter more than the shape. An earlier queen, Manhata, received the same protection on a pendant shaped like a heart instead of a beetle.',
+    source:'The Met on the heart spell and Manhata’s pendant',
+    url:'https://www.metmuseum.org/art/collection/search/547646',
+    related:[
+      ['Examine the carved underside of Khay’s heart scarab','https://www.metmuseum.org/art/collection/search/550601'],
+      ['Find the painted beetle between the king’s hands','https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_75.jpg']
     ]
   },
   {
@@ -141,6 +237,18 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'A staff for the road', label:'North wall · The tall walking stick', kind:'Burial equipment',
+    at:[-0.153,2.17,-1.97], focus:[-0.016,2.33,-1.97], view:[0.28,1.987,1.43], zoom:1.83,
+    translation:'Two gold-covered sticks stood ready beside the doors of a shrine.',
+    story:'Tutankhamun has barely begun his walk among the gods and already he has a stick in his hand. The artist made it so thin that you can follow its straight line almost from the king’s chin to the ground.\n\nInside the actual burial chamber, the people who packed the king’s belongings left him a choice. Two straight sticks stood together just inside the largest shrine. Each was nearly a metre and sixty centimetres long.\n\nBoth were covered from end to end in gold. Someone had torn strips from a piece of coarse linen and bound the pair together in three places.',
+    source:'The excavation record of the two gold-covered sticks',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/231-c231.html',
+    related:[
+      ['See what stood on either side of the inner doors','https://www.griffith.ox.ac.uk/gri/carter/212-c212-1.html'],
+      ['Follow the staff down the north wall photograph','https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_75.jpg']
+    ]
+  },
+  {
     title:'The embrace of Osiris', label:'North wall · The white crown', kind:'Scene',
     at:[-2.48,2.45,-1.97], focus:[-2.18,2.54,-1.97], view:[-2.26,1.6,.80],
     translation:'Osiris, ruler of the dead, welcomes Tutankhamun.',
@@ -153,6 +261,18 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'The face beneath the stripes', label:'North wall · The striped headdress', kind:'Royal dress',
+    at:[-1.87,2.948,-1.97], focus:[-1.901,2.882,-1.97], view:[-2.26,1.6,-0.26], zoom:1.96,
+    translation:'The striped cloth is called a nemes and identifies the wearer as a king.',
+    story:'A piece of cloth gives Tutankhamun the same unmistakable outline here and on his famous gold mask. It spreads out behind his ears and falls forward in two broad striped panels over his shoulders.\n\nEgyptians called this royal headdress a nemes. The goldsmith who made the burial mask gave hard metal the same folds the painter drew here.\n\nThe mask preserves a detail that almost disappears in a frontal view. Its ears had been pierced. The excavators noticed that someone later covered the holes with thin gold foil. A side photograph lets you inspect the ears for yourself.',
+    source:'The excavation team’s inspection of the gold mask',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/256a-c256a-1.html',
+    related:[
+      ['See the headdress and ear in Burton’s side view','https://www.griffith.ox.ac.uk/gri/carter/256a-p0749.html'],
+      ['Recognize a later king by his nemes even after his name was lost','https://www.metmuseum.org/art/collection/search/329872']
+    ]
+  },
+  {
     title:'His own companion', label:'North wall · Behind the king', kind:'Symbol',
     at:[-1.29,3.39,-1.97], focus:[-1.43,2.85,-1.97], view:[-1.95,1.6,0.94],
     translation:'The two upraised arms read ka, the life force of a person.',
@@ -162,6 +282,18 @@ const points = [
     related:[
       ['See a stone dish carved in the shape of the ka and life signs','https://www.metmuseum.org/art/collection/search/543866'],
       ['Learn how the ka received offerings at a tomb','https://thebanmappingproject.com/glossary/ka']
+    ]
+  },
+  {
+    secondary:true, title:'Drawing a king to scale', label:'North wall · The king’s proportions', kind:'Painting technique',
+    at:[-1.255,2.01,-1.97], focus:[-1.33,2.291,-1.97], view:[-1.41,1.6,1.63], zoom:1.48,
+    translation:'The north wall follows a twenty-square system. The south comes closer to eighteen.',
+    story:'Before a painter could draw a nose or a fingernail, someone had to decide where a man’s knees and shoulders belonged. Egyptian artists solved that problem by dividing a figure into squares.\n\nStudy the long torso of the young man following the king. Researchers comparing the figures around this room found that three walls use proportions associated with the royal court at Amarna. The south wall follows a different convention.\n\nA surviving sketch of an official named Senenmut shows how useful a grid could be. Each curve of his face crosses a line at a point another artist could copy, even at a much larger scale.',
+    source:'The chamber survey comparing the two systems of proportion',
+    url:'https://thebanmappingproject.com/tombs/kv-62-tutankhamen#chamber--6040',
+    related:[
+      ['See the grid still visible on an artist’s sketch of Senenmut','https://www.metmuseum.org/art/collection/search/547684'],
+      ['Compare the figures in the south wall reconstruction','https://commons.wikimedia.org/wiki/File:Replikat_der_Südwand_der_Grabkammer_Tutanchamuns_(KV62)_(repairandskew)_(cropped).jpg']
     ]
   },
   {
@@ -189,6 +321,30 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'Why baboons greet the sun', label:'West wall · The first baboon', kind:'Sacred animals',
+    at:[-3.17,2.56,1.69], focus:[-3.17,2.54,1.57], view:[-1.335,1.6,1.58], zoom:2.25,
+    translation:'Baboons were celebrated for greeting the rising sun.',
+    story:'This baboon is sitting quietly with his paws on his knees. What made his relatives famous in Egypt was the noise they could make.\n\nEgyptians interpreted the cries and movements of baboons at daybreak as a welcome to the sun. In temple art the animals could even stand up with their arms raised, offering praise in much the same way as people.\n\nA man named Iretherukhef took that association into his own religious life. His name appears on a little stone monument held by a baboon. Perhaps the animal could greet the sun on his behalf every morning.',
+    source:'The Met on Iretherukhef and the baboons of sunrise',
+    url:'https://www.metmuseum.org/art/collection/search/329958',
+    related:[
+      ['See a pair of baboons offer gifts to the rising sun','https://www.metmuseum.org/art/collection/search/549700'],
+      ['Meet Ra, the god who sailed through the night','https://thebanmappingproject.com/glossary/ra']
+    ]
+  },
+  {
+    secondary:true, title:'Red ink, black ink', label:'West wall · The paired birds', kind:'Scribal practice',
+    at:[-3.17,2.002,1.231], focus:[-3.17,2.024,1.275], view:[-2.046,1.6,1.298], zoom:1.731,
+    translation:'The bird and the three long signs beneath it appear in both black and red.',
+    story:'A bird with a long neck stands above three narrow loops. A little to its right, a fainter red bird perches above another set. At first glance one column looks like a shadow of the other.\n\nAn Egyptian pupil would have known those two colours well. On a surviving school exercise a student copied a formal letter in black. The teacher went back through it, marking mistakes in red.\n\nHere the pairing continues from one baboon to the next. The colours alone cannot tell us why the artists repeated these signs. They do let us compare how two versions of the same bird were drawn.',
+    source:'Compare the red and black writing on the west wall',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_76.jpg',
+    related:[
+      ['Read about a teacher’s corrections on a student’s writing board','https://www.metmuseum.org/art/collection/search/544319'],
+      ['See an apprentice practising the spacing of hieroglyphs','https://www.metmuseum.org/art/collection/search/545112']
+    ]
+  },
+  {
     title:'The jackal in the wall', label:'West wall · Bottom row', kind:'Excavation find',
     at:[-3.17,1.53,.16], focus:[-3.17,1.59,0.41], view:[-1.99,1.6,0.65],
     translation:'A clay figure of Anubis guarded the head of the king’s stone coffin.',
@@ -213,6 +369,30 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'A house for a falcon', label:'South wall · Above Hathor’s head', kind:'Divine name',
+    at:[-2.713,3.317,1.97], focus:[-2.736,3.1,1.97], view:[-2.67,1.6,-0.077], zoom:2.15,
+    translation:'Hathor means “House of Horus.”',
+    story:'One way to recognize an Egyptian goddess is to read what she wears on her head. The woman on the right of this reconstructed painting balances a falcon on a small red structure.\n\nA little to the left, a scribe has drawn another falcon inside a rectangular frame. The bird represents the god Horus. The frame is the sign for a house. Together they give us Hathor, the House of Horus.\n\nThat name helps explain the closeness of the two faces. To Egyptians the pharaoh could be Horus on earth. Facing him here is a goddess who could shelter him as a mother shelters a child.',
+    source:'Hathor’s name and her connection to the pharaoh',
+    url:'https://thebanmappingproject.com/glossary/hathor',
+    related:[
+      ['Meet Horus and learn why kings bore his name','https://thebanmappingproject.com/glossary/horus'],
+      ['See another artist give a falcon the sign for life','https://www.metmuseum.org/art/collection/search/544141']
+    ]
+  },
+  {
+    secondary:true, title:'A pair of gold sandals', label:'South wall · The king’s feet', kind:'Burial dress',
+    at:[-1.986,1.25,1.97], focus:[-1.951,1.412,1.97], view:[-2.322,1.6,0.031], zoom:1.49,
+    translation:'The sandals on the king’s body were made of gold sheet.',
+    story:'In this painted copy the king steps forward in white sandals. The pair that went into his coffin would have made even a few steps on the stony valley floor impossible.\n\nA metalsmith had copied the shape of everyday footwear in thin sheets of gold. The people preparing Tutankhamun for burial slipped them onto his feet before they finished wrapping him. Each toe had its own little gold covering too.\n\nThe team removed them in 1925. Harry Burton photographed the pieces together. Beside a surviving pair of woven papyrus sandals, the family resemblance is unmistakable.',
+    source:'Burton’s photograph of the gold sandals and toe coverings',
+    url:'https://www.metmuseum.org/art/collection/search/893195',
+    related:[
+      ['Compare a pair made from papyrus reeds in Thebes','https://www.metmuseum.org/art/collection/search/548840'],
+      ['See the original south wall in an excavation photograph','https://www.griffith.ox.ac.uk/gri/carter/260-p0879b.html']
+    ]
+  },
+  {
     title:'The missing goddess', label:'South wall · Edge of the opening', kind:'Lost painting',
     image:'kv62-isis', caption:'Reconstruction with Isis on the missing partition',
     at:[-.47,2.23,1.97], focus:[-0.44,2.39,1.97], view:[-0.72,1.6,-1.65],
@@ -223,6 +403,18 @@ const points = [
     related:[
       ['Trace the lost figures in the Theban Mapping Project’s chamber survey','https://thebanmappingproject.com/tombs/kv-62-tutankhamen#chamber--6040'],
       ['View the entire reconstructed painting at full size','https://commons.wikimedia.org/wiki/File:Replikat_der_Südwand_der_Grabkammer_Tutanchamuns_(KV62)_(repairandskew)_(cropped).jpg']
+    ]
+  },
+  {
+    secondary:true, title:'A backbone of gold', label:'South wall · Beside Hathor’s skirt', kind:'Hidden amulet',
+    at:[-3.009,1.75,1.97], focus:[-2.788,1.918,1.97], view:[-2.377,1.6,0.146], zoom:1.36,
+    translation:'The djed pillar stood for stability and could represent the backbone of Osiris.',
+    story:'Behind this corner of the south wall the excavators found a backbone shorter than a hand. The painted copy here covers the spot. Open the excavation photograph to see what the team uncovered.\n\nA little wooden pillar with several bars across its top stood upright on a clay brick. Its maker had inlaid it with blue glazed pieces and covered it with gold so thin that much of the foil had fallen away.\n\nEgyptians called this shape a djed. It meant lasting stability. As the backbone of Osiris, the god who had survived death, it could help a dead king stand upright again.',
+    source:'The record of the wooden pillar and its gold foil',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/260-c260.html',
+    related:[
+      ['See the pillar leaning inside the newly opened recess','https://www.griffith.ox.ac.uk/gri/carter/260-p0884c.html'],
+      ['Compare a djed worn as a protective amulet','https://www.metmuseum.org/art/collection/search/552795']
     ]
   },
   {
@@ -238,6 +430,18 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'The knot of Isis', label:'Sarcophagus · Along the lower edge', kind:'Protective symbol',
+    at:[-0.38,0.21,0.601], focus:[-0.587,0.298,0.613], view:[-0.77,1.6,1.55], zoom:1.62,
+    translation:'The loop with two hanging ends is the tyet, the knot of Isis.',
+    story:'Near the floor a narrow band runs around the stone chest. Between the little pillars are shapes that almost look like the familiar cross for life. Follow the two ends of each cross. Here they bend down like loose pieces of cloth.\n\nThis is the knot of the goddess Isis. A burial spell describes a small version made of red jasper and placed at a dead person’s throat to secure her protection.\n\nThe simplified carving here shows how the idea grew to the scale of a royal burial. Repeated around the chest, the knots surround the king on every side.',
+    source:'The knot of Isis and the spell that prescribed red jasper',
+    url:'https://www.metmuseum.org/art/collection/search/570311',
+    related:[
+      ['Inspect the band at the foot of the original sarcophagus','https://www.griffith.ox.ac.uk/gri/carter/240-p0646f.html'],
+      ['Identify the pillars alternating with the knots','https://www.metmuseum.org/art/collection/search/552795']
+    ]
+  },
+  {
     title:'An embrace in stone', label:'Sarcophagus · Corner guardians', kind:'Carved protection',
     at:[0.885,1.04,0.435], focus:[0.86,0.91,0.43], view:[2.5,2.05,1.5],
     translation:'Isis, Nephthys, Neith and Selket protect the king from all four sides.',
@@ -247,6 +451,18 @@ const points = [
     related:[
       ['Study the sculptor’s individual feathers in close detail','https://www.griffith.ox.ac.uk/gri/carter/240-p0646a.html'],
       ['Read Arthur Mace’s notes on which goddess stood where','https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-2/mace.html#entry-of-2-2-1924']
+    ]
+  },
+  {
+    secondary:true, title:'A second owner?', label:'Sarcophagus · The recut stone', kind:'Archaeological interpretation',
+    at:[-1.026,0.714,-0.79], focus:[-0.9,0.81,-0.779], view:[-1.18,1.6,-1.786], zoom:1.48,
+    translation:'The stone chest appears to have been altered for Tutankhamun.',
+    story:'Carving a name into stone sounds like a good way to keep it forever. In this burial it may have helped one king take another person’s place.\n\nWhen Egyptologist Marianne Eaton-Krauss studied the stone chest, she found evidence that the raised figures and inscriptions had been carved again for Tutankhamun. The identity of the first intended owner remains unknown.\n\nThe wings here show you where to start exploring the original. In the archive photograph, rows of feathers meet columns of writing on a single surface. Our model simplifies that carving. It cannot show the subtle marks on which the argument depends.',
+    source:'The Theban Mapping Project’s account of the recarving',
+    url:'https://thebanmappingproject.com/tombs/kv-62-tutankhamen#chamber--6040',
+    related:[
+      ['Study a close photograph of the original relief and lettering','https://www.griffith.ox.ac.uk/gri/carter/240-p0646h.html'],
+      ['Read Carter’s first assessment of the stonework','https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-2/journal.html#entry-of-3-2-1924']
     ]
   },
   {
@@ -288,6 +504,19 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'A princess’s paints', label:'Treasury · Between the jackal’s paws', kind:'Personal possession',
+    image:'kv62-anubis', caption:'The jackal on the gilded shrine',
+    at:[4.854,0.024,-1.65], focus:[4.245,0.017,-1.242], view:[6.15,1.6,0.81], zoom:1.025,
+    translation:'An ivory palette bore the name of Princess Meritaten.',
+    story:'In the gap between the jackal’s long front paws, excavators found a slender ivory palette. It was scarcely wider than a thumb, with room for six colours of paint.\n\nThe team recorded white, yellow, red, green, black and a colour they thought was blue. The object carried a name too, and it belonged to another member of the royal family. Meritaten was a daughter of Akhenaten and Nefertiti.\n\nThe catalogue tells us exactly where the palette lay in this room. It cannot tell us who last dipped a brush into those colours, or why someone chose to leave a princess’s writing equipment with the king.',
+    source:'The field record naming Meritaten and listing the colours',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/262-c262-1.html',
+    related:[
+      ['Examine the excavators’ drawing of the palette','https://www.griffith.ox.ac.uk/gri/carter/262-c262-2.html'],
+      ['Compare a wooden scribe’s palette from another Theban tomb','https://www.metmuseum.org/art/collection/search/554341']
+    ]
+  },
+  {
     title:'Four more burials', label:'Treasury · East wall', kind:'Excavation find',
     image:'kv62-coffin', caption:'A stopper and a miniature gold coffin',
     at:[7.47,1.01,-0.41], focus:[7.47,0.55,-0.25], view:[3.06,1.06857,-0.95],
@@ -301,6 +530,18 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'A mummy that sprouted', label:'Treasury · Southwest corner', kind:'Ritual object',
+    at:[4.36,0.323,1.822], focus:[3.728,0.491,1.352], view:[6.891,1.6,0.959], zoom:1.025,
+    translation:'A figure of Osiris held grain that had sprouted before the tomb was opened.',
+    story:'Under a pile of chests and model boats in this corner lay a black box two metres long. Inside, a human outline emerged through layer after layer of tightly bound linen.\n\nThe excavators unwound the strips and found a wooden frame shaped like Osiris, the god of renewed life. Its hollows held river sediment and cereal grains. Some shoots had grown almost eight centimetres tall.\n\nWhoever prepared this burial could demonstrate the promise of resurrection with the same materials that fed Egypt. Put dry grain into damp earth, and within days a body that looked lifeless was growing again.',
+    source:'The excavators’ account of unwrapping the sprouted grain',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/288a-c288a-2.html',
+    related:[
+      ['See the linen figure still lying inside its box','https://www.griffith.ox.ac.uk/gri/carter/288a-p1053.html'],
+      ['Compare a later brick made to grow a figure of Osiris','https://www.metmuseum.org/art/collection/search/553820']
+    ]
+  },
+  {
     title:'A plait of hair', label:'Treasury · Northeast corner', kind:'Excavation find',
     at:[6.79,0.285,-2.81], focus:[6.94,0.85,-2.81], view:[4.39,1.6,0.85],
     translation:'A lock of hair may have belonged to Queen Tiye, probably Tutankhamun’s grandmother.',
@@ -310,6 +551,18 @@ const points = [
     related:[
       ['See the plait beside its tiny wooden coffin','https://www.griffith.ox.ac.uk/gri/carter/320e-p1066.html'],
       ['Examine the gold figure found beside the third coffin','https://www.griffith.ox.ac.uk/gri/carter/320c-p1072.html']
+    ]
+  },
+  {
+    secondary:true, title:'A throne on the river', label:'Treasury · Southeast corner', kind:'Model boat',
+    at:[7.469,1.36,1.164], focus:[7.466,0.883,0.845], view:[4.001,1.6,-0.039], zoom:1.04,
+    translation:'A gilded throne waited on a model of the sun god’s boat.',
+    story:'A passenger on this boat would have needed to fit on a seat barely twelve centimetres wide. Yet the boatbuilders gave him a throne covered in gold.\n\nThe model sat on a black chest near this corner, pointing west. Its ends curve upwards into lotus flowers. Two broad steering paddles were tied with string to supports at the stern. Even the paddles had been gilded.\n\nThe excavators identified it as a boat for the journey of the sun. In the room next door the painters had shown the start of that voyage. Here the king had a vessel of his own.',
+    source:'The measurements and position of the solar boat',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/311-c311-1.html',
+    related:[
+      ['Spot the tiny throne in Burton’s side view of the boat','https://www.griffith.ox.ac.uk/gri/carter/311-p1070.html'],
+      ['Read about the colours and the working parts of the steering gear','https://www.griffith.ox.ac.uk/gri/carter/311-c311-2.html']
     ]
   },
   {
@@ -326,6 +579,18 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'A guard as tall as a man', label:'Antechamber · East side of the royal doorway', kind:'Guardian statue',
+    at:[3.16,1.706,3.219], focus:[2.79,2.169,-1.97], view:[1.719,2.5,8.532], zoom:1.055,
+    translation:'A black and gold figure stood 1.73 metres tall on this side of the doorway.',
+    story:'Someone approaching the sealed burial chamber had to pass between two versions of Tutankhamun. Here on the east side stood a wooden king almost exactly the height of a living man.\n\nThe sculptor covered his skin with black resin and laid gold over the pleats of his kilt. Solid gold eyebrows framed eyes of pale stone and glass. A little red paint at the corners helped bring them to life in the dim light.\n\nThe excavators measured everything from his shoulders to his waistband. They even spotted a tiny piece of joinery on his face. The tip of his nose had been glued on separately.',
+    source:'The excavation card for the statue at the eastern doorpost',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/022-c022-1.html',
+    related:[
+      ['See the statue standing beside the sealed wall','https://www.griffith.ox.ac.uk/gri/carter/022-p0007.html'],
+      ['Read the team’s notes on the eyes and the separate nose','https://www.griffith.ox.ac.uk/gri/carter/022-c022-2.html']
+    ]
+  },
+  {
     title:'A throne under a couch', label:'Antechamber · Southwest corner', kind:'Excavation find',
     image:'kv62-throne', caption:'The throne and footstool on display',
     at:[-.37,1.48,8.87], focus:[-.36,1.72,8.86], view:[2.66,2.5,6.51],
@@ -339,6 +604,18 @@ const points = [
     ]
   },
   {
+    secondary:true, title:'A chariot in pieces', label:'Antechamber · South end', kind:'Royal transport',
+    at:[2.56,1.467,10.504], focus:[1.902,1.764,10.519], view:[0.125,2.5,6.715], zoom:1.09,
+    translation:'The decorated rims of one pair of wheels suggested they had never touched a road.',
+    story:'Photographs of this end of the antechamber look like the aftermath of a traffic accident. Wheels lean against chariot bodies and long wooden poles cross the pile.\n\nSorting the pieces gave the team a puzzle. One pair of wheels had been coated with gesso, a smooth ground used beneath decoration. The coating continued all the way around the outside edges of the rims, precisely where a road would have worn it off.\n\nThe excavators concluded that this pair could never have been driven in that condition. Even a chariot built to carry a king might travel to his grave in pieces.',
+    source:'The field note on the decorated wheel rims',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/120c-c120c.html',
+    related:[
+      ['Find the loose wheels among the furniture in this corner','https://www.griffith.ox.ac.uk/gri/carter/120c-p0012.html'],
+      ['See the decorated chariot body after it was lifted out','https://www.griffith.ox.ac.uk/gri/carter/120-p0520.html']
+    ]
+  },
+  {
     title:'Thirty-three seals', label:'Annex · Low doorway', kind:'Evidence of entry',
     at:[-0.373,2.173,9.8], focus:[-1.035,0.928,9.75], view:[2.81,2.5,9.68],
     translation:'Thirty-three impressions from four different seals survived above a break in the doorway.',
@@ -348,6 +625,18 @@ const points = [
     related:[
       ['Examine the seals still visible above the breach','https://www.griffith.ox.ac.uk/gri/carter/171-p0296.html'],
       ['See how the excavators counted four different seal designs','https://www.griffith.ox.ac.uk/gri/carter/171-c171-1.html']
+    ]
+  },
+  {
+    secondary:true, title:'Two games in one box', label:'Annex · Southwest corner', kind:'Pastime',
+    at:[-5.014,0.197,10.525], focus:[-4.319,0.659,10.528], view:[-1.584,1.6,8.691], zoom:1.075,
+    translation:'Turn the box over to change from a board of thirty squares to one of twenty.',
+    story:'A small box lay on the floor in this corner. Open a drawer at either end and you could put away the playing pieces. Turn the whole box upside down and you could play a different game.\n\nOn one face, gold lines divided ivory into three rows of ten squares for senet. On the other, a smaller grid led into a long narrow track. This game is known as Twenty Squares.\n\nThe surface looked expensive, but the people who made it had been economical where nobody could see. Under the carefully carved ivory the excavators found wood of remarkably poor quality.',
+    source:'The inventory of the two playing surfaces and hidden drawers',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/593-c593-1.html',
+    related:[
+      ['See the game laid out with its drawers open','https://www.griffith.ox.ac.uk/gri/carter/593-p1247.html'],
+      ['Learn how Egyptians played senet and Twenty Squares','https://www.metmuseum.org/essays/board-games-from-ancient-egypt-and-the-near-east']
     ]
   },
   {
@@ -385,6 +674,18 @@ const points = [
     related:[
       ['Read how the seals revealed two repairs to the outer door','https://www.griffith.ox.ac.uk/gri/carter/004-c004-2.html'],
       ['Explore a nearby pit linked to the king’s funeral and the robbery','https://thebanmappingproject.com/tombs/kv-54-tutankhamen-cache']
+    ]
+  },
+  {
+    secondary:true, title:'Making the doorway bigger', label:'Entrance passage · Upper end', kind:'Construction',
+    at:[10.35,4.606,7.476], focus:[11.064,4.32,6.895], view:[7.136,3.42496,6.671], zoom:1.073,
+    translation:'The last six entrance steps were cut back to let burial furniture pass.',
+    story:'The gate here marks the limit of this walk. Beyond it, the original entrance had a staircase of sixteen steps. By the time Tutankhamun’s belongings arrived, the builders had a problem. Some pieces were too large to get through.\n\nThey cut back the last six steps and opened up the stone frame of the doorway. After the furniture was safely inside, workers rebuilt the damaged parts. A heavy wooden beam replaced the stone above the door.\n\nThree thousand years later the excavation team faced the same problem in reverse. Getting the great wooden panels out meant widening the entrance all over again.',
+    source:'The measured staircase and the rebuilt doorway',
+    url:'https://thebanmappingproject.com/tombs/kv-62-tutankhamen#chamber--6033',
+    related:[
+      ['Read the day Arthur Mace learned the lower steps were replacements','https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-2/mace.html#entry-of-26-12-1923'],
+      ['See the excavation team working on the great shrine','https://www.griffith.ox.ac.uk/gri/carter/207-p0605.html']
     ]
   }
 ]

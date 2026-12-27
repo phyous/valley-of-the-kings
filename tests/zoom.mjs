@@ -11,7 +11,8 @@ const b=await engine.launch(engine===chromium?{args:process.platform==='darwin'&
 const mobile=!!process.env.MOBILE_ONLY
 const errors=[]
 try{
-  for(const [id,n] of [['kv9',32],['kv17',23],['kv62',25]]){
+  for(const [id,n] of [['kv9',64],['kv17',46],['kv62',50]]){
+    if(process.env.TOMB&&process.env.TOMB!==id)continue
     const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:760},
       hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1})
     p.on('pageerror',e=>errors.push(e.message))
@@ -41,9 +42,12 @@ try{
       assert.equal(zoom,4)
       const [received,requested]=tiles.split('/').map(Number)
       assert.equal(received,requested,title)
-      // The two chest views can fill the entire screen with the permanently
+      // Close views of the stone chest can fill the entire screen with the permanently
       // resident double-resolution sarcophagus relief maps.
-      if(id!=='kv62'||!/lid|stone/i.test(title))assert(requested>0,title)
+      if(requested===0){
+        assert.equal(id,'kv62',title)
+        assert.equal(await p.locator('#world').getAttribute('data-relief'),'true',title)
+      }
       assert.equal(await p.locator('#world').getAttribute('data-medium'),'0')
       console.log(id,i+1,title,tiles,keys)
       done.add(title)
