@@ -213,3 +213,11 @@ h3{font-size:28px;margin:22px 0 8px}
 .mark.raised.above:after{bottom:auto;top:calc(50% + 16px);transform:rotate(180deg)}
 .mark.stacked .tag{left:50%;top:auto;right:auto;bottom:calc(100% + 4px);transform:translateX(-50%)}
 .exterior .mark.stacked.raised .tag{bottom:auto;top:calc(100% + 4px)}
+@media(max-width:720px) and (orientation:portrait){
+ #reading aside{max-height:60%}
+ #reading .turn{margin-top:9px;padding-top:11px}
+ #reading .translation{margin-bottom:10px;padding:10px 0}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .exterior #explain{padding:0 13px}
+}

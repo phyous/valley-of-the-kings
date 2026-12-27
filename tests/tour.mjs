@@ -41,7 +41,7 @@ async function tour(mobile) {
   await click('#audio')
   assert.equal(await page.locator('#audio').getAttribute('aria-pressed'),'true')
   await click('#audio')
-  for (const [id,title,n] of [['kv9','Ramesses',12],['kv17','Seti I',9],['kv62','Tutankhamun',6]]) {
+  for (const [id,title,n] of [['kv9','Ramesses',13],['kv17','Seti I',9],['kv62','Tutankhamun',6]]) {
     if(id!=='kv9')await destination(id,title)
     await click('#explain')
     const titles=new Set()

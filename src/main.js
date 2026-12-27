@@ -3,6 +3,7 @@ import { icon, icons } from './icons.js'
 import { stops, atlas, help, reading } from './guide.js'
 import { soundscape } from './sound.js'
 import { dust } from './particles.js'
+import { readingLight } from './reading-light.js'
 
 const $=s=>document.querySelector(s)
 const body=document.body, canvas=$('#world'), modal=$('#modal'), panel=$('#reading'), veil=$('#load')
@@ -156,6 +157,7 @@ async function visit(key,fromHistory=false){
     id=key;room=target
     camera.far=isOutside()?2450:92
     travel=0
+    if(!isOutside())room.illuminate=readingLight(room.scene)
     room.dust=dust(room.scene,isOutside())
     resetResolution()
     resetView()
@@ -203,8 +205,17 @@ function placeMarkers(){
   const w=innerWidth,h=innerHeight
   const narrow=w<720
   const candidates=[]
+  // With no marker on screen, offer a nearby reading instead of the last
+  // marker seen in a different chamber.
+  let nearest=selected, minScore=Infinity
+  const gaze=camera.getWorldDirection(vec)
+  const direction=new T.Vector3()
   for(const marker of markers){
     const {el,point,at}=marker
+    const displacement=direction.copy(at).sub(camera.position)
+    const distance=displacement.length()
+    const proximity=distance*(1.35-.63*direction.normalize().dot(gaze))
+    if(proximity<minScore){nearest=marker.index; minScore=proximity}
     screen.copy(at).project(camera)
     const x=screen.x*w*.5+w*.5,y=h*.5-screen.y*h*.5
     if(screen.z>1||screen.z<0||x<23||x>w-23||y<(h<500?62:90)||y>h-(h<500?105:narrow?248:150)
@@ -213,23 +224,29 @@ function placeMarkers(){
       el.classList.remove("active")
       continue
     }
-    const dist=at.distanceTo(camera.position)
-    const score=Math.hypot(screen.x*.84,screen.y)+Math.min(.28,dist/(isOutside()?390:30))
+    const score=Math.hypot(screen.x*.84,screen.y)+Math.min(.28,distance/(isOutside()?390:30))
     Object.assign(marker,{x,y,score})
     candidates.push(marker)
   }
   candidates.sort((a,b)=>a.score-b.score)
   const has=(i)=>candidates.some(m=>m.index===i)
   const key=has(interest)?interest:has(focusOverride)?focusOverride:candidates[0]?.index
-  if(key!==undefined)selected=key
+  selected=key??nearest
   const used=[]
-  for(const marker of [...candidates].sort((a,b)=>Number(b.index===selected)-Number(a.index===selected))){
+  // Exterior marker offsets must stay fixed while hovering a destination.
+  // Interior popovers reserve enough room to avoid obscuring another button.
+  const order=isOutside()?candidates.sort((a,b)=>a.index-b.index)
+    :candidates.sort((a,b)=>Number(b.index===selected)-Number(a.index===selected))
+  let labelBounds
+  for(const marker of order){
     const {el,index,x,y}=marker
     const active=index===selected
     el.classList.toggle('active',active)
     el.classList.toggle('flipped',x>w*.56)
     const collision=used.some(other=>Math.abs(other.x-x)<(isOutside()?117:68)&&Math.abs(other.y-y)<53)
-    el.hidden=(!active&&collision) || (!active&&used.length>=(isOutside()?3:narrow?2:3))
+    const behindLabel=labelBounds && x>labelBounds.left-23 && x<labelBounds.right+23
+      && y>labelBounds.top-23 && y<labelBounds.bottom+23
+    el.hidden=(!active&&(collision||behindLabel)) || (!active&&used.length>=(isOutside()?3:narrow?2:3))
     if(isOutside()&&collision){
       // The KV9 and KV62 entrances are only a short walk apart.
       const flip=y>h*.48
@@ -247,6 +264,7 @@ function placeMarkers(){
     if(active||isOutside()){
       const width=tag.offsetWidth
       if(w<620 && width+39>Math.max(x,w-x))el.classList.add('stacked')
+      if(active&&!isOutside())labelBounds=tag.getBoundingClientRect()
     }
   }
 }
@@ -282,12 +300,14 @@ function openReading(i){
   $('#back').onclick=()=>openReading(readIndex-1)
   $('#forward').onclick=()=>openReading(readIndex+1)
   aside.querySelector('.close').focus({preventScroll:true})
+  room.illuminate(p)
   face(p.view,p.focus??p.at,innerWidth<720?1.07:1.17)
 }
 function closeReading(){
   if(panel.hidden)return
   panel.hidden=true
   body.classList.remove('reading')
+  room.illuminate(null)
   const v=returnView
   setView(v.at,v.yaw,v.pitch,v.zoom)
   selected=v.selected

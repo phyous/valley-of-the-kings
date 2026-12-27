@@ -2,11 +2,13 @@
 
 [Open the tour](https://phyous.github.io/valley-of-the-kings/) · [East Valley overlook](https://phyous.github.io/valley-of-the-kings/#valley)
 
+[![The painted pillars of KV9](public/preview.jpg)](https://phyous.github.io/valley-of-the-kings/)
+
 A first-person WebGL 2 reconstruction of part of the royal necropolis west of Luxor. It opens between the painted pillars in KV9. Select **Valley map** to walk outdoors or jump to another tomb.
 
 | Location | Walkable areas | Readings |
 | --- | --- | ---: |
-| [KV9 · Ramesses V and VI](https://phyous.github.io/valley-of-the-kings/#kv9) | Chamber E through the pillared hall to chamber I, about 38 metres. A photograph gives a view into the burial chamber. | 12 |
+| [KV9 · Ramesses V and VI](https://phyous.github.io/valley-of-the-kings/#kv9) | Chamber E through the pillared hall to chamber I, about 38 metres. A photograph gives a view into the burial chamber. | 13 |
 | [KV17 · Seti I](https://phyous.github.io/valley-of-the-kings/#kv17) | Pillared chamber F, including the Book of Gates wall | 9 |
 | [KV62 · Tutankhamun](https://phyous.github.io/valley-of-the-kings/#kv62) | Burial chamber, treasury, antechamber, annex and part of the entrance passage | 6 |
 
@@ -27,7 +29,7 @@ The field notes document dimensions, reading references, individual photographs,
 - [KV9 notes and image credits](notes/kv9.md) include the Theban Mapping Project’s measured sections and photographs by Tim Adams, R Prazeres and Chabe01.
 - [KV17 notes and image credits](notes/kv17.md) include Lepsius’s plate 96 and photographs by Carole Raddato, Luigi Rosa and Leon petrosyan.
 - [KV62 notes and image credits](notes/kv62.md) include the Carter archive and photographs by Diego Delso, Romagy and Sat Ra.
-- Adapted tomb photography, assembled tomb views, thumbnails and the KV9 preview sheet in `public/hall.webp` are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The preview sheet contains resized versions of the 46 KV9 surface images listed in the field notes.
+- Adapted tomb photography, assembled tomb views, thumbnails, the screenshot in `public/preview.jpg` and the KV9 preview sheet in `public/hall.webp` are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The preview sheet contains resized versions of the 46 KV9 surface images listed in the field notes.
 - [Copernicus DEM GLO-30](https://copernicus-dem-30m.s3.amazonaws.com/readme.html), tile [N25 E032](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N25_00_E032_00_DEM/Copernicus_DSM_COG_10_N25_00_E032_00_DEM.tif). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
 - Routes and entrances © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Map area](https://www.openstreetmap.org/#map=18/25.74024/32.60162). The extracted and adjusted coordinates in [paths.json](public/valley/paths.json) and [entries.json](src/entries.json) are available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/). Coordinates are metres east and south of 25.74083° N, 32.60222° E.
 - The simulated sky and generic surfaces use [Poly Haven CC0](https://polyhaven.com/license) assets [Cliff Side](https://polyhaven.com/a/cliff_side), [Rock Face 03](https://polyhaven.com/a/rock_face_03), [Dry Ground Rocks](https://polyhaven.com/a/dry_ground_rocks), [Gravelly Sand](https://polyhaven.com/a/gravelly_sand), [White Sandstone Bricks](https://polyhaven.com/a/white_sandstone_bricks) and [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky).
@@ -39,7 +41,7 @@ Use Node 22.12 or later. Run `npm ci` and `npm run dev`. A production build with
 
 For a local browser walkthrough, install browsers with `npx playwright install chromium webkit` and run `npm test`. To use WebKit run `ENGINE=webkit node tests/tour.mjs`. Set `SITE` to check a published URL.
 
-The runtime uses Three.js, site-specific shaders, precomputed light on room surfaces, a fixed directional shadow map outside, adaptive resolution and a thin layer of drifting dust. The opening hall loads a small texture sheet before higher-resolution photographs arrive. Only the selected location is rendered. Optional wind and footfalls are synthesized with Web Audio. This approach draws on [Building Afterlight with Astra](https://developers.openai.com/blog/building-afterlight-with-astra).
+The runtime uses Three.js, site-specific shaders, precomputed light on room surfaces, a soft inspection light on selected details, a fixed directional shadow map outside, adaptive resolution and a thin layer of drifting dust. The opening hall loads a small texture sheet before higher-resolution photographs arrive. Only the selected location is rendered. Optional wind and footfalls are synthesized with Web Audio. This approach draws on [Building Afterlight with Astra](https://developers.openai.com/blog/building-afterlight-with-astra).
 
 ### Data preparation
 

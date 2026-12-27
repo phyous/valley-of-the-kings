@@ -69,6 +69,14 @@ const points = [
     story: 'The small goose and sun disk identify a son of the sun god. Look between the broad wings for the yellow rings enclosing the names of Ramesses VI. The king repeatedly claims his connection to Re just as the path leads into the lower corridors and the story of the night voyage.',
   },
   {
+    at: [-1.55,-.07,-11.86], view:[.34,eye(-11.89),-11.89],
+    label: 'Corridor G · second hour of the Amduat', title: 'The grain god’s boat',
+    translation: '“The boat that carries Neper.” A short reading from a parallel copy of this scene.',
+    story: 'Find the two green plants at either end of the boat. Between them, two standing figures flank a kneeling one. Neper personifies grain. His boat travels ahead of the sun god on the waters of the second hour of night. Like a seed buried in the soil, the sun will come back to life.',
+    source: 'Book of Am-Tuat · second hour, pp. 26–27',
+    url: 'https://archive.org/details/the-egyptian-heaven-and-hell-vol-1/page/26/mode/2up',
+  },
+  {
     at: [-1.55,-.34,-22.63], view: [.41,eye(-21.74),-21.74],
     label: 'Corridor H · south wall', title: 'A sign for life',
     translation: 'ꜥnḫ · “Life” or “to live.”',
@@ -86,7 +94,7 @@ const points = [
     translation: '“Ramesses, divine ruler of Heliopolis” · Part of the royal name above his hands.',
     story: 'Read the raised hands as a gesture of adoration. Over his striped headdress a sun disk sits between two cobras. The paired cartouches repeat his identity at the threshold of the burial chamber. Look down the passage for a glimpse of his broken stone coffin.',
   },
-].map(p => ({...p, source:'Theban Mapping Project · KV 9',url}))
+].map(p => ({source:'Theban Mapping Project · KV 9',url,...p}))
 
 // Terminal visibility uses the physical openings. On the axis of the boardwalk
 // all other occluders are beyond the central cut, including the four pillars.

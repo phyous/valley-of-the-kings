@@ -69,7 +69,7 @@ export function buildSite(scene,ground,path,props,rocks){
   for(const [key,k,x,z,a,b,l,w] of entries){
     frame(x,z,a,b)
     const covered=k===62
-    if(key) points.push({key,at:local(0,covered?3.3:1.9,l*.66),view:local(0,1.67,-6.2)})
+    if(key) points.push({key,at:local(0,covered?3.3:1.9,l*.66),focus:local(0,-.68,l*.71),view:local(0,1.67,-6.2)})
     const half=w/2
     const depth=3.16
     const slope=Math.atan(depth/l)

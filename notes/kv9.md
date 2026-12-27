@@ -10,11 +10,12 @@ The principal pillar paintings, ceiling, double Osiris shrine and two walls of c
 
 ## Reading the scenes
 
-The twelve readings identify selected words, names, short phrases and symbols in context. The surrounding text explains the imagery. A complete transcription would need an epigraphic edition. The names use conventional modern spellings, and Re is also written Ra.
+The thirteen readings identify selected words, names, short phrases and symbols in context. The surrounding text explains the imagery. A complete transcription would need an epigraphic edition. The names use conventional modern spellings, and Re is also written Ra.
 
 - [Theban Mapping Project · KV9](https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi) documents the change of ownership, the royal names and the distribution of the funerary books. Its gallery includes the double offering to Osiris, the shrine of Ptah, the flying vultures, Nut as the Mysterious One in the fifth division of the *Book of Caverns*, and the winged cobras on the descent.
 - [Peter Lundström · Ramesses VI in hieroglyphs](https://pharaoh.se/ancient-egypt/pharaoh/ramesses-vi/) gives the royal names, including throne-name spellings from KV9. The basket writes *neb*, “lord.” Maat combines the ideas of truth, justice and cosmic order. The short readings extract the relevant parts of the names.
 - [KV9 · Decoration](https://en.wikipedia.org/wiki/KV9#Decoration) gives a room-by-room overview and references Alexandre Piankoff, *The Tomb of Ramesses VI* (1954). Compare [the Book of Gates](https://en.wikipedia.org/wiki/Book_of_Gates), [the Book of Caverns](https://en.wikipedia.org/wiki/Book_of_Caverns) and [the Amduat](https://en.wikipedia.org/wiki/Amduat). Numbering of divisions and hours varies across editions.
+- The boat between two plants in the second hour uses the name Neper and a short modernized gloss of a caption in E. A. Wallis Budge, [*The Egyptian Heaven and Hell*, volume I, pp. 26–27](https://archive.org/details/the-egyptian-heaven-and-hell-vol-1/page/26/mode/2up). A parallel text supplies this wording. The KV9 plate preserves the scene more clearly than the caption.
 - For the visual vocabulary, see [Thoth](https://en.wikipedia.org/wiki/Thoth), [Ptah](https://en.wikipedia.org/wiki/Ptah), [the ba](https://en.wikipedia.org/wiki/Ancient_Egyptian_conception_of_the_soul#Ba), [Nut](https://en.wikipedia.org/wiki/Nut_(goddess)) and [the ankh](https://en.wikipedia.org/wiki/Ankh). A symbol gloss describes how to read a detail of an image. The spoken formulas quote only their opening words.
 
 ## Photographs and reuse
