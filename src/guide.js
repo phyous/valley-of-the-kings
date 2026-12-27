@@ -15,6 +15,11 @@ export function stories(room,id,seen){
   const n=room.points.filter(p=>seen.has(id+p.title)).length
   return `<div class="split"><div class="eyebrow">${stops[id].code} <b class="diamond"></b> ${n} of ${room.points.length} visited</div>${close}</div>
     <h2 id="dialog-title">${stops[id].title}</h2>
+    <div class="story-tools">
+      <input type="search" id="searchStories" aria-label="Search stories" placeholder="Search names, places or stories" autocomplete="off">
+      <button class="pill glass" aria-pressed="false" id="unread">Unvisited</button>
+    </div>
+    <p id="noResults" hidden>No matching stories in this tomb.</p>
     <div class="story-list">${room.points.map((p,i)=>`
       <button data-story="${i}">
         <span>${String(i+1).padStart(2,'0')}</span>
@@ -25,26 +30,38 @@ export function stories(room,id,seen){
 
 export function reading(room,id,index){
   const p=room.points[index]
+  const [lead,...rest]=p.story.split(/\n+/)
   return `<div class="split">
     <button class="eyebrow" id="contents" title="Browse all stories">${icon('book')} ${stops[id].code} <b class="diamond"></b> ${index+1} of ${room.points.length}</button>
+    <button id="sources" title="Jump to sources and related material">Sources ${icon('right')}</button>
     ${close}</div>
     <h2>${p.title}</h2>
     <p class="reading-label">${p.label}</p>
     ${p.image?`<figure><button id="enlarge" aria-label="Enlarge photograph">
       <img alt="${p.caption}" src="${import.meta.env.BASE_URL}finds/${p.image}.webp">${icon('full')}
     </button><figcaption>${p.caption}</figcaption></figure>`:''}
-    ${p.story.split(/\n+/).map(part=>'<p class="story">'+part+'</p>').join('')}
+    <p class="story">${lead}</p>
+    <div id="continuation">
+    ${rest.map(part=>'<p class="story">'+part+'</p>').join('')}
     <div class="translation"><div class="eyebrow">${p.kind||'Inscription'}</div><p>${p.translation}</p></div>
-    ${link(p.source,p.url)}
-    <div class="turn split">
+    <div id="references" tabindex="-1">
+      <div class="eyebrow">Source</div>
+      ${link(p.source,p.url)}
+      <div class="eyebrow">Explore further</div>
+      ${p.related.map(([text,url])=>link(text,url)).join('')}
+    </div>
+    </div>
+    <div class="turn">
+    <button id="continue" aria-controls="continuation"><span></span>${icon('right')}</button>
     <button class="circle glass" aria-label="Previous reading" id="back">${icon('left')}</button>
-    <button class="pill gold" id="forward">Next scene ${icon('arrow')}</button>
+    <button class="circle glass" aria-label="Next reading" id="forward">${icon('right')}</button>
     </div>`
 }
 const xy=(x,z,offset=0)=>`left:${(x+155)*100/190}%;top:calc(${(z+13.75)*100/157.5}% + ${offset}px)`
 export function atlas(id,position){
   return `<div class="split"><div class="eyebrow">Theban necropolis <b class="diamond"></b> Egypt</div>${close}</div>
-  <h2 id="dialog-title">Valley map</h2>
+  <div class="split map-heading"><h2 id="dialog-title">Valley map</h2>
+    <button id="entrance" class="pill glass">${icon('walk')} Desert entrance</button></div>
   <div class="choices">
     <div id="terrain">
       <span class="north">N</span>
@@ -66,10 +83,10 @@ export function atlas(id,position){
   </div>`
 }
 
-export function help(enhanced,air,reduced){
+export function help(enhanced,air,reduced,showPins){
   return `<div class="split"><span class="eyebrow">Visitor guide</span>${close}</div>
     <h2 id="dialog-title">Valley of the Kings</h2>
-    <p>Look for gold diamonds on the paintings. Select one or press <b>Explain</b> to read a name, phrase or symbol and see how it fits the scene. Choose <b>Stories</b> to jump to any detail in the tomb. Drag, pinch or zoom on the painting while you read. Tap the zoom level to reframe it.</p>
+    <p>Look for gold diamonds on the paintings. Select one or press <b>Explain</b> to read a name, phrase or symbol and see how it fits the scene. Tap <b>Read on</b> for the full story and inscription. Choose <b>Stories</b> to search the tomb or find details you haven’t visited yet. Drag, pinch or zoom on the painting while you read. Tap the zoom level to reframe it. When you zoom in while walking, a title tells you which story is in view or nearby. Use the sun button to compare warm light, daylight and a torch you can aim at a mark. Each story links to its sources and other objects, photographs or accounts. Tap an object photograph to open a larger view, then pinch or scroll to look closer.</p>
     <div class="controls">
       <div><b>Drag</b> Look around</div>
       <div><b>WASD / ↑ ↓ ← →</b> Walk</div>
@@ -80,10 +97,11 @@ export function help(enhanced,air,reduced){
       <div><b>R</b> Reset the view</div>
       <div><b>Esc</b> Close a panel</div>
     </div>
-    <p>Start at the overlook on the valley map to walk the paths. Three entrances lead to reconstructed sections of the tombs. Select a tomb directly on the map to skip the walk.</p>
+    <p>Start on the path above KV 9. Walk down the stairs or select Enter tomb to follow the path automatically. The open gate leads straight to Chamber E, skipping the upper corridors. Use the map to reach the overlook or jump to a tomb.</p>
     <h3>Picture settings</h3>
+    <label class="setting"><input type="checkbox" id="pins" ${showPins?'checked':''}> Show story markers on the walls</label>
     <label class="setting"><input type="checkbox" id="enhance" ${enhanced?'checked':''}> Enhanced close-ups</label>
-    <p>Neural upscaling estimates fine detail from photographs. Switch it off to check the original texture before interpreting a mark.</p>
+    <p>Close-ups combine higher-resolution photographs with neural upscaling. Switch them off to see the standard textures. Some fine detail is estimated. Check the linked records before identifying a letter or sign.</p>
     <label class="setting"><input type="checkbox" id="air" ${air?'checked':''} ${reduced?'disabled':''}> Drifting dust ${reduced?'(off for reduced motion)':''}</label>
     <h3>About the reconstruction</h3>
     <p>The East Valley combines Copernicus GLO-30 elevation data with OpenStreetMap routes and entrances. Local cliffs, stairs, visitor shelters and lighting are interpretations. Bearings are approximate. The rooms use measured plans and photographs, with some damaged or unseen surfaces filled in or repeated. The readings cover selected details, with interpretation in the accompanying text.</p>

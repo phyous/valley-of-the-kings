@@ -79,197 +79,313 @@ function visible(point,camera) {
   return true
 }
 
-const file = n => 'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_'+n+'.jpg'
-const archive = (card,number) => ({
-  source:'Griffith Institute · Carter '+(number || card.split('-')[0]),
-  url:'https://www.griffith.ox.ac.uk/gri/carter/'+card+'.html'
-})
-const diary = (season,date,day) => ({
-  source:'Carter’s journal · '+day,
-  url:'https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-'+season+'/journal.html#entry-of-'+date
-})
 const points = [
   {
     title:'The funeral procession', label:'East wall · Royal sledge', kind:'Scene',
     at:[3.17,2.42,1.30], focus:[3.17,2.27,0.12], view:[-2.9,1.6,1.8],
-    translation:'Twelve men pull one man west.',
-    story:'Count the eyes in the crowd. Some of these men share almost the same outline, but each has his own eye and white headband. Follow the rope in their hands to the curved red runner. Under a canopy fringed with cobras, the king lies on his back. This is the only royal tomb in the valley where the painters let us join the funeral procession.',
-    source:'Diego Delso · East wall', url:file(77)
+    translation:'Twelve mourners pull Tutankhamun’s coffin toward the western cemetery.',
+    story:'Tutankhamun was still in his teens when he died, more than 3,300 years ago. In this painting his funeral is under way. Start on the right, under the rows of tiny cobras. The king lies inside a shrine on a wooden sledge. The curved red runner below him leads to a rope in the hands of twelve men.\n\nTry counting them. The painter squeezed several men into the space of one, giving each a separate eye and a white band around his forehead. Together they pull the king west, toward the setting sun and the tombs on the far bank of the Nile.\n\nA wealthy Egyptian might have just such a scene painted in a family tomb. Here in the Valley of the Kings, Tutankhamun is the only ruler whose tomb shows us the people who brought him to his grave.',
+    source:'The funeral on the east wall, photographed by Diego Delso',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_77.jpg',
+    related:[
+      ['See a collar made of real flowers from the king’s funeral','https://www.metmuseum.org/art/collection/search/548832'],
+      ['Follow an Egyptian funeral from the procession to the feast','https://www.spurlock.illinois.edu/exhibits/online/mummification/rituals2.html']
+    ]
   },
   {
     title:'A name you can read', label:'East wall · Above the bearers', kind:'Royal name',
     at:[3.17,3.24,-.96], focus:[3.17,3.05,-.99], view:[1.32,1.6,-1.16],
     translation:'Nebkheperure means “Lord of the manifestations of Re.”',
-    story:'You can pick out the same name twice inside two upright ovals. Start at the bottom with the basket, neb. Above it comes the scarab, kheper, with three strokes marking a plural. Save the sun disk for last. It stands for Re. The painter gave the god pride of place at the top, even though you say his name last.',
-    source:'Diego Delso · The two cartouches', url:file(77)
+    story:'The people walking in this procession knew their king by a name most of us have never heard. When he took the throne, Tutankhamun also became Nebkheperure.\n\nAbove the mourners, two upright ovals enclose that name. An oval around a royal name is called a cartouche. Start at the bottom of either one. The basket reads neb, “lord.” The beetle stands for kheper, a form or manifestation, and three strokes make it plural. The circle is Re, the sun god. His name comes last when spoken, but the scribe put it first out of respect.\n\nA gold ring at the Met bears the same name. Its surface shows the wear of someone pressing it into seals again and again.',
+    source:'Close view of the royal names above the mourners',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_77.jpg',
+    related:[
+      ['Find the same name on a gold signet ring at the Met','https://www.metmuseum.org/art/collection/search/549200'],
+      ['Compare a seal impression bearing Tutankhamun’s name','https://www.metmuseum.org/art/collection/search/567747']
+    ]
   },
   {
     title:'Opening of the Mouth', label:'North wall · The curved adze', kind:'Ritual',
     at:[1.91,3.40,-1.97], focus:[1.92,2.62,-1.97], view:[1.80,1.6,.94],
-    translation:'Tutankhamun means “living image of Amun.”',
-    story:'On the little table lies an adze with a crooked black handle. Raise your eyes to the king’s mouth and there is another, poised at his lips. In a carpenter’s hand it shapes wood. In this ceremony it gives a dead man back his senses. All the food placed in the tomb depended on that small gesture. What use was a feast to a king who could no longer eat?',
-    source:'Diego Delso · North wall', url:file(75)
+    translation:'Tutankhamun means “living image of Amun,” a god worshipped at Thebes.',
+    story:'The funeral party has brought Tutankhamun to his tomb. Here he stands upright, wrapped from his shoulders to his feet. His hands hold the emblems of a king, but he still needs help to do something as ordinary as take a drink.\n\nOn the table below his beard is a tool with a crooked black handle. It is an adze, the kind of blade a carpenter used to shape wood. Ay, the new king, wears the leopard skin of a priest. He raises a second adze toward Tutankhamun’s lips.\n\nEgyptians called this ceremony the Opening of the Mouth. They believed that touching the body with ritual tools could restore the senses lost at death. Now the king could breathe, hear prayers spoken on his behalf and taste the food his people brought him.',
+    source:'The Opening of the Mouth on the north wall',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_75.jpg',
+    related:[
+      ['Examine a real set of miniature tools made for this rite','https://www.metmuseum.org/art/collection/search/543920'],
+      ['Learn when the priest performed the ceremony','https://www.spurlock.illinois.edu/exhibits/online/mummification/rituals2.html']
+    ]
   },
   {
     title:'Who wears the crown?', label:'North wall · The man in leopard skin', kind:'Royal name',
     at:[2.52,2.34,-1.97], focus:[2.47,2.69,-1.97], view:[2.35,1.6,-0.54],
-    translation:'The ovals above the priest give the royal names of Ay.',
-    story:'A spotted pelt marks the man on the right as a priest. Its head dangles just below his arm. Now follow the slope of his forehead up to the blue crown. He is already dressed as pharaoh. By showing Ay tending to his predecessor at the very moment of burial, this painting quietly makes his claim to the throne.',
-    source:'Ay · Succession and the tomb painting', url:'https://en.wikipedia.org/wiki/Ay_(pharaoh)'
+    translation:'One oval names “Ay, Father of the God.” The other gives his throne name, Kheperkheperure.',
+    story:'Beneath the man’s raised arm dangles the head of a leopard. The spotted skin marks him as a priest. He is lifting a ritual blade to the lips of the dead Tutankhamun to give him back his senses. But the priest himself wears the blue crown of a pharaoh.\n\nThis is Ay, a senior official who succeeded Tutankhamun. In an Egyptian story, the god Horus performed this service for his dead father Osiris and inherited his kingdom. By taking the devoted son’s part at the funeral, Ay could show why he deserved to rule.\n\nTwo ovals above the blue crown give Ay’s royal names. The two beetles help spell his throne name. In Ay’s own tomb across the hills someone later erased his names, but here you can still read them.',
+    source:'Theban Mapping Project on Ay’s role at the funeral',
+    url:'https://thebanmappingproject.com/tombs/kv-62-tutankhamen#chamber--6040',
+    related:[
+      ['Visit Ay’s burial chamber and see where his names were erased','https://thebanmappingproject.com/tombs/kv-23-ay#chamber--6092'],
+      ['Read the story of Horus and his father Osiris','https://www.spurlock.illinois.edu/exhibits/online/mummification/rituals.html']
+    ]
   },
   {
     title:'A welcome from Nut', label:'North wall · The open palms', kind:'Translation',
     at:[-0.35,3.45,-1.97], focus:[0,2.55,-1.97], view:[0.26,1.843,1.27],
     translation:'“Words spoken by Nut, mistress of the sky …”',
-    story:'A moment ago, at the right end of this wall, Tutankhamun was wrapped up to the chin. Here he walks, carries a staff and has a free hand for the sign of life. The sky goddess Nut holds out both palms. The little black zigzags above them are water, painted in midair. The king has arrived for his purification.',
-    source:'Diego Delso · Nut and the king', url:file(75)
+    story:'At the right end of this wall, Tutankhamun stands bound in the white wrappings of a mummy. Follow him a few steps to the left. Here he can walk again. He holds a staff in one hand and the looped sign for life in the other.\n\nA woman in white welcomes him. The writing above her gives her a voice and a name, Nut, goddess of the sky. The little ripples above her palms stand for water. She offers the king a ritual washing as he enters the world of the gods.\n\nEgyptians believed Nut made a fresh start possible every morning. She swallowed the sun at dusk, carried it through the night and gave birth to it at dawn. Now the king, too, could begin again.',
+    source:'Nut and the king on the north wall',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_75.jpg',
+    related:[
+      ['Meet the sky goddess who gave birth to the morning sun','https://thebanmappingproject.com/glossary/nut'],
+      ['See Nut stretched across the ceiling in the tomb of Ramesses VI','https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi#chamber--5404']
+    ]
   },
   {
     title:'The embrace of Osiris', label:'North wall · The white crown', kind:'Scene',
     at:[-2.48,2.45,-1.97], focus:[-2.18,2.54,-1.97], view:[-2.26,1.6,.80],
-    translation:'Osiris, ruler of the dead, receives the king.',
-    story:'The white crown should look familiar. Tutankhamun wore one just like it when he stood wrapped as a mummy at the far end of this wall. Now he wears a striped headdress and the crown belongs to the green-faced god in his arms. The painters have let us see the king in two roles, first in the likeness of Osiris, then meeting him face to face.',
-    source:'Diego Delso · The two white crowns', url:file(75)
+    translation:'Osiris, ruler of the dead, welcomes Tutankhamun.',
+    story:'There was a king in Egypt’s stories whose family had every reason to think they had lost him forever. His brother Seth killed him and cut his body apart. His wife Isis gathered the pieces together, and with the help of their son Horus, Osiris lived again. His new kingdom was the world of the dead.\n\nThat story gave Tutankhamun’s mourners grounds for hope. At the far right of this wall, they dressed their dead king in the tall white crown and wrappings of Osiris. Here on the left you can see what they hoped would happen next.\n\nThe man in the striped headdress has recovered the use of his arms. He reaches out to embrace the very god whose crown he wore at his funeral.',
+    source:'Compare the matching crowns in the north wall painting',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_75.jpg',
+    related:[
+      ['Read the Osiris story that shaped Egyptian burials','https://www.spurlock.illinois.edu/exhibits/online/mummification/rituals.html'],
+      ['Recognize Osiris by his feathered crown','https://thebanmappingproject.com/glossary/osiris']
+    ]
   },
   {
     title:'His own companion', label:'North wall · Behind the king', kind:'Symbol',
     at:[-1.29,3.39,-1.97], focus:[-1.43,2.85,-1.97], view:[-1.95,1.6,0.94],
-    translation:'Two raised arms spell ka, the life force.',
-    story:'The young man following Tutankhamun has the king’s face. A tiny falcon perches above his dark wig, over a bull framed by two upraised arms. Those arms give him away. This is the king’s own ka. The artist had to show something invisible, the part of a person that could go on receiving offerings after death. He gave it a body of its own.',
-    source:'Diego Delso · Detail above the ka', url:file(75)
+    translation:'The two upraised arms read ka, the life force of a person.',
+    story:'Even as Tutankhamun embraces the god Osiris, another young man reaches out to touch him from behind. He has the king’s profile. The clue to his identity sits on his wig. Beneath a tiny falcon, a pair of arms rises around the image of a bull.\n\nThose raised arms write the word ka. Egyptians believed that each person came into the world with a life force that survived the body. Faced with the problem of painting something nobody could see, the artist gave Tutankhamun’s ka a face and let it walk alongside him.\n\nThis belief gave the living a way to keep caring for someone they had lost. Food and drink offered at a tomb could nourish that person’s ka long after the funeral.',
+    source:'The king and his ka in the north wall painting',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_75.jpg',
+    related:[
+      ['See a stone dish carved in the shape of the ka and life signs','https://www.metmuseum.org/art/collection/search/543866'],
+      ['Learn how the ka received offerings at a tomb','https://thebanmappingproject.com/glossary/ka']
+    ]
   },
   {
     title:'A face left uncovered', label:'North wall · Beside Osiris', kind:'Excavation find',
     at:[-2.98,1.56,-1.97], focus:[-2.82,1.69,-1.97], view:[-2.51,1.60,-.73],
-    translation:'A wooden figure stood inside this recess.',
-    story:'At the feet of Osiris the yellow paint gives way to a little square of shadow. Behind two slivers of limestone the excavators found a figure only thirteen centimetres tall. Someone had wound fine linen round its body, taking care to leave the face free. Its hands and face were painted lemon yellow. The builders sealed the recess and painted over the join.',
-    ...archive('259-c259')
+    translation:'A wooden guardian stood here, facing south toward the king.',
+    story:'At the feet of Osiris, a small recess interrupts the yellow paint. The people who buried Tutankhamun took pains to hide what lay inside. Two slivers of limestone closed the hole, and the painters carried the colour straight across the join.\n\nWhen the excavation team opened it, they found a wooden figure standing on a clay brick. Its maker had painted the hands and face lemon yellow and picked out the eyes in black. Fine linen covered the little body but left the face free.\n\nThe Book of the Dead, a collection of spells to help people after death, calls for a guardian exactly seven finger widths tall, facing south from the north wall. The little man faced the right way. He measured just over thirteen centimetres, almost exactly seven ancient Egyptian finger widths.',
+    source:'Carter’s measurements beside the instructions in the spell',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/259-c259.html',
+    related:[
+      ['See Harry Burton’s photograph of the figure inside the wall','https://www.griffith.ox.ac.uk/gri/carter/259-p0884b.html'],
+      ['Explore the four guardians placed around an Egyptian coffin','https://thebanmappingproject.com/articles/funerary-equipment']
+    ]
   },
   {
     title:'The first hour of night', label:'West wall · The solar boat', kind:'Symbol',
     at:[-3.17,3.21,1.04], focus:[-3.17,2.37,.12], view:[1.90,2.32,1.80],
-    translation:'The scarab reads kheper, “to become.”',
-    story:'Why put a sign of sunrise on the wall where the sun sets? High in the boat a black beetle stands between two kneeling figures. This is Khepri, the sun in its morning form. The twelve baboons below belong to a scene from the first hour of the Amduat, a guide to the sun’s passage underground. Here at dusk the painters have already put dawn aboard.',
-    source:'Diego Delso · West wall', url:file(76)
+    translation:'Kheper, the beetle sign, means “to become.” Here it shows the sun taking a new form.',
+    story:'Each evening the sun disappeared behind the western hills, on the same side of the Nile where Egyptians had buried their king. Both the sun and Tutankhamun now faced a journey through the dark.\n\nOn this west wall the painters borrowed a scene from a book called the Amduat, “What is in the underworld.” It follows the sun god by boat through twelve hours of night. The twelve baboons in their tidy rows all belong to the opening hour of the voyage.\n\nBetween the two kneeling figures in the boat sits a black beetle. This is Khepri, the form the sun takes when it rises. The first scene already shows the ending the king’s family wanted for him, a safe return to life at dawn.',
+    source:'The solar boat and its twelve baboons on the west wall',
+    url:'https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_76.jpg',
+    related:[
+      ['See two baboons bringing gifts to the beetle god at the Met','https://www.metmuseum.org/art/collection/search/549700'],
+      ['Explore the Egyptian books that mapped a night underground','https://thebanmappingproject.com/articles/funerary-compositions']
+    ]
   },
   {
     title:'The jackal in the wall', label:'West wall · Bottom row', kind:'Excavation find',
     at:[-3.17,1.53,.16], focus:[-3.17,1.59,0.41], view:[-1.99,1.6,0.65],
-    translation:'This hidden guardian was small enough to rest in one hand.',
-    story:'Beside the second baboon from the left, the empty pocket once held a jackal made of unbaked clay. Its eyes and eyebrows were picked out in yellow. Then someone wound linen over the entire animal and hid it behind three pieces of limestone. The god Anubis faced north in the dark, guarding the head of the king’s sarcophagus.',
-    ...archive('258-c258-1')
+    translation:'A clay figure of Anubis guarded the head of the king’s stone coffin.',
+    story:'The little opening in the bottom row of baboons held a jackal with a surprisingly troublesome tail. The animal was a figure of Anubis, the god who watched over cemeteries and the people who prepared bodies for burial.\n\nThe maker modelled five toes on each front paw and four on each hind paw, touched the eyebrows with yellow paint, then wrapped the whole animal in linen. The excavation team found it perched on a stack of clay. They thought the extra height kept its long tail clear of the floor.\n\nAn Egyptian spell specifies where a guardian like this should sit. It calls for an east wall and a jackal facing west. Here he was in the west wall facing north. Even a royal burial could depart from the written instructions.',
+    source:'The excavation record of the clay jackal and its pedestal',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/258-c258-1.html',
+    related:[
+      ['Compare the instructions for placing Anubis in the wall','https://www.griffith.ox.ac.uk/gri/carter/258-c258-2.html'],
+      ['See the linen around the jackal in Harry Burton’s photograph','https://www.griffith.ox.ac.uk/gri/carter/258-p0884.html']
+    ]
   },
   {
     title:'The breath of life', label:'South wall · Modern facsimile', kind:'Translation',
     at:[-2.16,3.38,1.97], focus:[-2.06,2.53,1.97], view:[-2.09,1.60,-1.32],
-    translation:'Ankh means “life.”',
-    story:'There are three looped crosses in this painted copy. Anubis carries one low at his side. Hathor lets a second hang from her fingers. What matters is the third. She turns it sideways and lifts the loop to the king’s nostrils, close enough for him to draw breath. In the space between two faces, a written word becomes an action.',
-    source:'Sat Ra · South wall reconstruction', url:'https://commons.wikimedia.org/wiki/File:Replikat_der_Südwand_der_Grabkammer_Tutanchamuns_(KV62)_(repairandskew)_(cropped).jpg'
+    translation:'Ankh means “life.” Hathor offers the king the breath of life.',
+    story:'An Egyptian artist could write a word and have a god hand it to someone. In this modern copy of the south wall, the word appears three times. It looks like a cross with a loop at the top.\n\nOn the left, the jackal god Anubis rests a hand on Tutankhamun’s shoulder. An ankh hangs from his other hand. Across from him, the goddess Hathor carries another at her side.\n\nFor the third one, follow the king’s gaze. Hathor has turned the sign on its side and brought the loop up to the king’s nose. Egyptians could think of Hathor as a divine mother to their pharaoh. By holding the word for life to her son’s nostrils she gives him his first breath in the next world.',
+    source:'The complete modern reconstruction of the south wall',
+    url:'https://commons.wikimedia.org/wiki/File:Replikat_der_Südwand_der_Grabkammer_Tutanchamuns_(KV62)_(repairandskew)_(cropped).jpg',
+    related:[
+      ['Compare a falcon god offering the same sign to an earlier king','https://www.metmuseum.org/art/collection/search/544141'],
+      ['Learn why Hathor was a mother to pharaohs','https://thebanmappingproject.com/glossary/hathor']
+    ]
   },
   {
     title:'The missing goddess', label:'South wall · Edge of the opening', kind:'Lost painting',
     image:'kv62-isis', caption:'Reconstruction with Isis on the missing partition',
     at:[-.47,2.23,1.97], focus:[-0.44,2.39,1.97], view:[-0.72,1.6,-1.65],
-    translation:'Isis once stood across the way out.',
-    story:'Follow the painted wall past the jackal’s ears. You reach an opening where the scene once continued across a plastered partition. The goddess Isis stood there with three seated figures behind her. To take the great burial shrines out of this room, the excavation team dismantled the partition. The very space you walk through to see the paintings cost part of a painting.',
-    source:'KV62 · Decoration and the lost partition', url:'https://en.wikipedia.org/wiki/Tomb_of_Tutankhamun#Decoration'
+    translation:'Isis and three seated gods once occupied the space now open to visitors.',
+    story:'When Tutankhamun’s burial was complete, a wall closed the way back into this chamber. On its inner face the painters added the goddess Isis and three seated gods to the scene beside Anubis. The picture here reconstructs that painted wall. Isis is the woman just behind the jackal god.\n\nBy December 1923 the excavation team faced a problem. Four wooden shrines surrounded the king’s stone coffin. Their panels were so large that the team needed to take down the wall to get them out.\n\nHoward Carter’s journal records a wooden screen to protect the shrine and a tray of soft bran to receive pieces of painted plaster. The figures came down in fragments. Today you can walk through the opening where Isis once stood guard.',
+    source:'Carter’s account of dismantling the wall in December 1923',
+    url:'https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-2/journal.html#entry-of-1-12-1923',
+    related:[
+      ['Trace the lost figures in the Theban Mapping Project’s chamber survey','https://thebanmappingproject.com/tombs/kv-62-tutankhamen#chamber--6040'],
+      ['View the entire reconstructed painting at full size','https://commons.wikimedia.org/wiki/File:Replikat_der_Südwand_der_Grabkammer_Tutanchamuns_(KV62)_(repairandskew)_(cropped).jpg']
+    ]
   },
   {
     title:'A crack across the lid', label:'Sarcophagus · Granite lid', kind:'Excavation record',
     at:[-0.32,1.606,0.035], focus:[-0.3,1.606,0.03], view:[.23,2.50,2.14],
-    translation:'The granite was already in two pieces.',
-    story:'That line across the lid was there when the last wooden shrine came apart on 3 February 1924. Howard Carter admired the workmanship of the yellow stone chest. The granite lid disappointed him. He wondered if it was a last-minute substitute. Three days later he was taking measurements for the lifting tackle. How do you hoist two pieces of granite over the very thing you came to save?',
-    ...diary(2,'3-2-1924','3 February 1924')
+    translation:'The granite lid had cracked in two before the excavators raised it.',
+    story:'When the last wooden shrine came apart in February 1924, the excavators could finally see all of Tutankhamun’s sarcophagus, the stone chest protecting his coffins. A crack ran across the granite lid. The team had to lift both pieces together without dropping either one onto the coffin below.\n\nOn 12 February, four workmen and the engineer Arthur Callender took their places at the two hoists. Harry Burton set up his movie camera on the steps. The chains tightened. The men raised the lid a little, stopped to balance it, then lifted again.\n\nAll they could see at first was cloth. Two fine linen sheets covered the outer coffin almost completely. Small chips of granite from the fracture had fallen onto the very fabric the team was about to roll back.',
+    source:'Arthur Mace’s eyewitness account of raising the lid',
+    url:'https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-2/mace.html#entry-of-12-2-1924',
+    related:[
+      ['Inspect the crack in Burton’s photograph from above','https://www.griffith.ox.ac.uk/gri/carter/240-p0647.html'],
+      ['Read Carter’s first impressions of the granite lid','https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-2/journal.html#entry-of-3-2-1924']
+    ]
   },
   {
     title:'An embrace in stone', label:'Sarcophagus · Corner guardians', kind:'Carved protection',
     at:[0.885,1.04,0.435], focus:[0.86,0.91,0.43], view:[2.5,2.05,1.5],
-    translation:'Isis, Nephthys, Neith and Selket protect the four corners.',
-    story:'Stand at a corner and the reason for putting a goddess there becomes clear. She can spread one wing along the side of the chest and the other across the end. Four figures can wrap the whole stone box in their arms. The carving here is simplified. Harry Burton’s excavation photograph shows the fine overlapping rows of feathers on the original.',
-    source:'Griffith Institute · Burton photograph 0646f', url:'https://www.griffith.ox.ac.uk/gri/carter/240-p0646f.html'
+    translation:'Isis, Nephthys, Neith and Selket protect the king from all four sides.',
+    story:'The sculptor who carved this goddess put her right on the corner of the stone chest that held Tutankhamun’s coffins. From here you can see how one wing stretches along the side while the other folds around the end. Four figures, each placed on a corner, could shelter the king’s whole body.\n\nThe sculptors gave two sisters the place at his head. In Egyptian stories, Isis and Nephthys had mourned the dead god Osiris and helped restore him to life. Here the sisters could give Tutankhamun the same care while two other goddesses, Neith and Selket, kept watch at his feet.\n\nIn this model the carving is simplified. Harry Burton’s photograph lets you follow the rows of individual feathers right around the corner, from one face of the stone to the next.',
+    source:'Burton’s photograph of the original corner carvings',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/240-p0646f.html',
+    related:[
+      ['Study the sculptor’s individual feathers in close detail','https://www.griffith.ox.ac.uk/gri/carter/240-p0646a.html'],
+      ['Read Arthur Mace’s notes on which goddess stood where','https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-2/mace.html#entry-of-2-2-1924']
+    ]
   },
   {
     title:'The spots that stayed', label:'East wall · Painted plaster', kind:'Conservation',
     at:[3.17,2.76,.28], focus:[3.17,2.68,0.24], view:[2.19,1.6,-0.16],
-    translation:'The dark speckles reach into the paint itself.',
-    story:'The patch of yellow between the mourners and the shrine is dotted with brown flecks. Were visitors’ breaths feeding a growth on the walls? Conservators compared photographs taken in the 1920s with new ones. The spots had stayed put. DNA and chemical tests showed that the microbes were dead. Cleaning away the marks would have taken some of the ancient paint with them.',
-    source:'Getty Conservation Institute · Wall studies', url:'https://www.getty.edu/news/getty-conservation-institute-completes-work-at-tomb-king-tutankhamen-egypt'
+    translation:'Tests found the microbes were dead. Removing the marks would damage the paint.',
+    story:'Between the men pulling the funeral sledge and the shrine behind them, brown flecks cover the yellow plaster. When large numbers of visitors began bringing moisture into the tomb with every breath, Egyptian officials had a worrying question. Could that damp air be helping the spots spread?\n\nThe conservation team had a record stretching back nearly a century. Harry Burton had photographed the walls during the excavation in the 1920s. When the team compared the old photographs with new ones, the spots were the same size. Chemical tests and DNA analysis confirmed that the tiny organisms that made them had died.\n\nThe stains reach into the paint itself. To save the paintings, the team left the spots in place and installed ventilation to help control the dust and humidity visitors bring in.',
+    source:'Getty’s report on the tests and treatment of the wall paintings',
+    url:'https://www.getty.edu/news/getty-conservation-institute-completes-work-at-tomb-king-tutankhamen-egypt/',
+    related:[
+      ['Watch the conservators explain their decisions inside the tomb','https://www.getty.edu/news/video-saving-tutankhamen-tomb/'],
+      ['Explore the Egyptian and Getty conservation project','https://www.getty.edu/projects/conservation-management-tomb-tutankhamen/']
+    ]
   },
   {
     title:'A flame at the threshold', label:'Treasury entrance · Recorded find', kind:'Translated excerpt',
     image:'kv62-threshold', caption:'Anubis in the treasury during excavation',
     at:[3.85,0.018,-1.14], focus:[3.9,0.023,-1.11], view:[1.63,1.6,-0.45],
     translation:'“I keep the sand from choking the secret chamber.”',
-    story:'Just inside this low opening, excavators found a little reed torch fixed to a mud brick scarcely longer than a finger. Someone had squeezed five lines of hieroglyphs onto the clay. The voice of the spell promises to confuse an intruder’s path. One detail in the catalogue brings the whole thing down to earth. A few grains of charcoal lay beside it.',
-    ...diary(5,'29-10-1926','29 October 1926')
+    story:'A black jackal on a gilded shrine guarded the doorway to Tutankhamun’s treasury. In the excavation photograph you can see two wooden poles running along the floor toward you. Between those carrying poles sat a second guardian small enough to miss.\n\nA reed torch with a gilded tip stood in a brick of dried mud just eight centimetres long. Whoever scratched five lines of hieroglyphs into the clay wrote in the first person. In the spell, the little guardian promises to keep sand out of the chamber and lead anyone who threatens the burial astray.\n\nThe excavators recorded even the few grains of charcoal on the floor beside the torch. Whether anyone had lit it during the funeral, we cannot tell.',
+    source:'Carter’s translation of the protective spell in his journal',
+    url:'https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-5/journal.html#entry-of-29-10-1926',
+    related:[
+      ['See the torch and its brick photographed side by side','https://www.griffith.ox.ac.uk/gri/carter/263-p1088.html'],
+      ['Find the brick between the carrying poles in the excavation photograph','https://www.griffith.ox.ac.uk/gri/carter/263-p1087.html']
+    ]
   },
   {
     title:'Eyes of black glass', label:'Treasury · Looking back to the door', kind:'Excavation find',
     image:'kv62-anubis', caption:'The jackal on the gilded shrine',
     at:[4.09,0.02,-1.34], focus:[3.735,0.76,-1.75], view:[6.97,1.6,-1.81],
-    translation:'Anubis faced the king across this doorway.',
-    story:'A black jackal on a gilded shrine once blocked part of this opening. Its carrying poles reached right into the burial chamber. The sculptor gave Anubis silver claws, pupils of volcanic glass and a touch of red in the corners of his eyes. Between the front paws lay an ivory writing palette. The whole animal slid out with the lid of the shrine.',
-    ...archive('261-c261-2')
+    translation:'Anubis, guardian of the dead, faced the burial chamber through this doorway.',
+    story:'From this side of the treasury door you are looking in the same direction as the jackal god Anubis. His shrine stood so close to the opening that the ends of its carrying poles stuck through into the next room, where Tutankhamun lay.\n\nIn the photograph, the black wooden animal looks alert enough to hear you coming. The sculptor set pupils of obsidian, a black volcanic glass, into eyes of pale stone and added a hint of red in the corners. Each claw was silver.\n\nAnubis had treasures under his paws. His feet were pegged to a board that slid back to open the shrine. Inside, the excavators found four small compartments for ritual objects. A fifth held jewellery wrapped in linen. Ancient thieves had already disturbed it.',
+    source:'Carter’s description of the jackal’s eyes, claws and sliding lid',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/261-c261-2.html',
+    related:[
+      ['See Anubis still draped in linen during the excavation','https://www.griffith.ox.ac.uk/gri/carter/261-p1111.html'],
+      ['Read what the team found inside the five compartments','https://www.griffith.ox.ac.uk/gri/carter/261-c261-5.html']
+    ]
   },
   {
     title:'Four more burials', label:'Treasury · East wall', kind:'Excavation find',
     image:'kv62-coffin', caption:'A stopper and a miniature gold coffin',
     at:[7.47,1.01,-0.41], focus:[7.47,0.55,-0.25], view:[3.06,1.06857,-0.95],
-    translation:'Four gold coffins held the king’s internal organs.',
-    story:'Against this wall stood a canopy on a sledge. Under it, four goddesses guarded a stone box with four hollows. Each held a tiny gold coffin. One was just thirty-nine centimetres long, its neck and ankles tied with twisted linen. The figure on the lid wears a king’s headdress and carries his sceptres. Even a single part of Tutankhamun had been laid to rest as a pharaoh.',
-    ...archive('266-c266-01','266')
+    translation:'Four miniature coffins protected the king’s internal organs.',
+    story:'To preserve a body in Egypt’s heat, the people who prepared it for burial removed organs that would quickly decay. They treated the liver, lungs, stomach and intestines separately. The king would need his body in the next life, so those parts deserved protection too.\n\nAgainst this wall of the treasury, four wooden goddesses stood around a shrine. Inside was a canopic chest, a stone box made to hold these organs in four separate hollows. A carved head like the one in the picture closed each opening. Beneath each head stood a tiny coffin of gold.\n\nOne coffin was only thirty-nine centimetres long. The figure on its lid wore a royal headdress and held the king’s emblems of power. Someone had tied the little coffin shut with twisted linen at the neck and ankles, then wrapped it for burial.',
+    source:'The excavation record for the chest and four coffins',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/266-c266-01.html',
+    related:[
+      ['Examine the headdress and sceptres on a miniature gold coffin','https://www.griffith.ox.ac.uk/gri/carter/266g-p1165.html'],
+      ['Read how the excavators found the linen tied around it','https://www.griffith.ox.ac.uk/gri/carter/266g-c266g-2.html']
+    ]
   },
   {
     title:'A plait of hair', label:'Treasury · Northeast corner', kind:'Excavation find',
     at:[6.79,0.285,-2.81], focus:[6.94,0.85,-2.81], view:[4.39,1.6,0.85],
-    translation:'Twelve centimetres of hair lay inside four coffins.',
-    story:'On top of a group of small shrines in this corner lay a coffin just seventy-eight centimetres long. Three smaller coffins lay inside it, one within another. At the heart of the set was a plait of hair wrapped in linen and soaked in ointment. An inscription suggested it belonged to Queen Tiye, probably Tutankhamun’s grandmother. We have no record of who chose to send it with him.',
-    ...archive('320e-c320e','320e')
+    translation:'A lock of hair may have belonged to Queen Tiye, probably Tutankhamun’s grandmother.',
+    story:'A little wooden coffin lay on top of a group of shrines in this corner. When the excavators opened it, they found a second coffin stuck fast in black resin. The lid came off. Inside lay a third coffin and a gold pendant in the shape of an earlier king, Amenhotep III.\n\nThe third coffin contained a fourth, barely thirteen centimetres long. Someone had tied a band of tiny blue, gold and red beads around its chest. Inside was a single plait of hair, wrapped in linen and soaked in ointment.\n\nAn inscription suggested the hair belonged to Queen Tiye, the wife of the man on the pendant. If the identification is right, someone had found a way to send the king’s grandparents with him to his grave.',
+    source:'The excavation note identifying the plait and its possible owner',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/320e-c320e.html',
+    related:[
+      ['See the plait beside its tiny wooden coffin','https://www.griffith.ox.ac.uk/gri/carter/320e-p1066.html'],
+      ['Examine the gold figure found beside the third coffin','https://www.griffith.ox.ac.uk/gri/carter/320c-p1072.html']
+    ]
   },
   {
     title:'Where did the room go?', label:'Antechamber · Looking into the burial chamber', kind:'Reconstruction',
     image:'kv62-shrines', caption:'Replicas of four shrines and the sarcophagus',
     at:[1.64,3.49,2.68], focus:[0.38,2.42,-1.97], view:[1.35,2.5,7],
-    translation:'The outer shrine left less than forty centimetres to spare.',
-    story:'Picture a gilded wooden building so large that its roof almost brushes both long walls. The room is four metres across. The projecting rim of the shrine measured 3.63 metres. That left thirty-seven centimetres between the two sides combined. Inside it were three more shrines. From this threshold, almost everything you can see of the king’s stone chest would have been hidden.',
-    ...archive('207-c207-01','207')
+    translation:'Four wooden shrines fitted one inside another around the stone coffin.',
+    story:'When the archaeologists broke a small hole through this doorway in February 1923, an electric torch picked out a surface covered in gold. Arthur Mace climbed up to help widen the opening. A single stone falling inwards could have damaged the thin layer of gold just behind the wall.\n\nThe gold covered the side of a wooden shrine. The rim of its roof spanned 3.63 metres in a room just over four metres across. Inside it stood three more shrines, one around the next. The ancient carpenters had brought the largest one down in twenty sections and fitted it together here.\n\nThe carpenters seem to have struggled to fit the roof in that cramped space. As Mace watched it come apart months later, he discovered that some joints had been cut down to fit. He could still see hammer marks in the gold.',
+    source:'Carter’s measurements and inventory of the twenty sections',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/207-c207-01.html',
+    related:[
+      ['Read Mace’s notes on the roof panels that would not fit','https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-2/mace.html#entry-of-27-12-1923'],
+      ['See how tightly the outer shrine fitted against the walls','https://www.griffith.ox.ac.uk/gri/carter/207-p0603.html']
+    ]
   },
   {
     title:'A throne under a couch', label:'Antechamber · Southwest corner', kind:'Excavation find',
     image:'kv62-throne', caption:'The throne and footstool on display',
     at:[-.37,1.48,8.87], focus:[-.36,1.72,8.86], view:[2.66,2.5,6.51],
-    translation:'The king’s footstool occupied his seat.',
-    story:'Under the head of an animal-shaped couch, the excavators found a gold-covered throne tipped backwards. Someone had put its footstool on the seat. On the back right leg two patches of gold had been torn away. Beside the bare patches were black ink marks and notes in red. Three thousand years before Carter sat down to record the damage, someone else had taken stock.',
-    ...archive('091-c091-02','91')
+    translation:'The throne was found tipped back with its footstool on the seat.',
+    story:'The photograph shows Tutankhamun’s throne set up for display. Here in the antechamber the excavators found it tilted backwards under the head of a huge animal-shaped couch. Its footstool had been stacked on the seat.\n\nOn the backrest, Queen Ankhesenamun reaches toward her young husband with one hand while holding a little cup in the other. The king leans back under the rays of the sun. The gold and coloured inlays preserve a rare glimpse of how the couple wanted to be seen together.\n\nOne of the back legs tells a different story. Two patches of gold had been torn away. Beside the damage were marks in black ink and notes in red hieratic, a quick handwritten form of Egyptian. Someone in ancient Egypt had inspected this chair closely enough to record exactly where the gold was missing.',
+    source:'The excavators’ notes on the throne and its missing gold',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/091-c091-02.html',
+    related:[
+      ['Zoom in on the queen tending to Tutankhamun on the backrest','https://www.griffith.ox.ac.uk/gri/carter/091-p0163.html'],
+      ['See the crowded furniture in the antechamber before clearance','https://www.griffith.ox.ac.uk/gri/carter/091-p0009.html']
+    ]
   },
   {
     title:'Thirty-three seals', label:'Annex · Low doorway', kind:'Evidence of entry',
     at:[-0.373,2.173,9.8], focus:[-1.035,0.928,9.75], view:[2.81,2.5,9.68],
-    translation:'The top of the doorway was still sealed. The bottom was open.',
-    story:'Carter and Lord Carnarvon had to crawl under a gilded couch to see into this room. Ancient intruders had smashed through the lower part of the blocking. Above the hole, thirty-three seal impressions survived. Beyond it, the very stones knocked in by the break-in still lay on top of the things they had crushed.',
-    ...archive('171-c171-1','171')
+    translation:'Thirty-three impressions from four different seals survived above a break in the doorway.',
+    story:'On 27 November 1922, the day after they first saw inside the tomb, archaeologist Howard Carter and his sponsor Lord Carnarvon crawled under a gilded couch. From there they could see a low doorway leading to a smaller storeroom called the annex.\n\nThe burial party had blocked the entrance with stones and spread plaster across them. While it was still soft, officials pressed seals into the surface. Anyone breaking in would leave evidence.\n\nHere the intruders had smashed through the bottom. Thirty-three clear impressions survived overhead, but down on the other side the damage was plain. The very stones forced in through the opening still lay on top of the belongings they had crushed. The excavators could see just where the intruders had come through.',
+    source:'Carter’s account of crawling under the couch to reach the annex',
+    url:'https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-1/journal.html#entry-of-27-11-1922',
+    related:[
+      ['Examine the seals still visible above the breach','https://www.griffith.ox.ac.uk/gri/carter/171-p0296.html'],
+      ['See how the excavators counted four different seal designs','https://www.griffith.ox.ac.uk/gri/carter/171-c171-1.html']
+    ]
   },
   {
     title:'A bed with eight legs', label:'Annex · South end', kind:'Excavation find',
     at:[-1.72,0.51,10.49], focus:[-1.055,0.9,10.33], view:[-4.39,1.6,8.31],
-    translation:'The bed folded into thirds.',
-    story:'Getting a full-length bed through that little door sounds like a puzzle. One bed found at this end of the annex came with an ingenious solution. Four extra legs took the strain off the joints in its frame. Two of those legs would have fouled the frame as it folded, so the maker fitted hinges to the legs themselves.',
-    ...archive('586-c586-2','586')
+    translation:'Eight legs supported a bed that folded into thirds.',
+    story:'Imagine carrying a bed down a flight of stone steps, along a sloping tunnel and through the low opening at the top of these steps. The people who furnished Tutankhamun’s tomb could bring one bed in as a compact bundle. The excavators found it here at the south end of this storeroom.\n\nA layer of tightly woven linen cord stretched across a low wooden frame. To pack the bed away, its owner could fold the frame in three. That put a lot of strain on the hinges when a person lay down, so the carpenter added four extra legs to support the joints.\n\nTwo of those extra legs would hit the frame as it closed. The carpenter fitted each one with its own hinge so it could swing out of the way. Harry Burton photographed it both ways, ready for sleep and ready to carry.',
+    source:'The excavation team’s account of how the folding bed worked',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/586-c586-2.html',
+    related:[
+      ['See the whole bed opened out for sleeping','https://www.griffith.ox.ac.uk/gri/carter/586-p1287.html'],
+      ['Compare the same bed folded up for carrying','https://www.griffith.ox.ac.uk/gri/carter/586-p1479.html']
+    ]
   },
   {
     title:'A flicker in the dark', label:'Entrance passage · The inner doorway', kind:'26 November 1922',
     image:'kv62-antechamber', caption:'The antechamber before clearance in 1922',
     at:[3.315,2.916,5.822], focus:[-0.15,2.3,-1.97], view:[3.68,2.6128,7.14],
-    translation:'A testing rod reached empty space.',
-    story:'At this end of the passage, the team made a hole near the top of a sealed door. Carter tried a rod through it, then a candle to test the air. Hot air from inside set the flame dancing. Only as his eyes adjusted could he make out two black figures of the king, each wearing gold sandals. They stood guard over yet another sealed door.',
-    ...diary(1,'26-11-1922','26 November 1922')
+    translation:'An iron testing rod told the team there was open space beyond this door.',
+    story:'On the afternoon of 26 November 1922, the excavation team reached the end of this passage. A wall of plastered stones blocked their way. They made a small hole near the top. An iron rod passed through into empty space. Howard Carter still thought there might be another flight of stairs beyond it.\n\nLord Carnarvon, who financed the dig, waited with his daughter Evelyn, the engineer Arthur Callender and the Egyptian foremen. Carter held up a candle to test the air. Warm air escaping through the hole made the flame flicker.\n\nOnce Carter had widened the opening, a second candle and an electric torch picked out two life-size black figures of a king in gold sandals. Between them was another sealed door. The room in the photograph was only the first room they had found.',
+    source:'Howard Carter’s journal for the afternoon of the discovery',
+    url:'https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-1/journal.html#entry-of-26-11-1922',
+    related:[
+      ['Read the private letter Carnarvon sent two days later','https://blog.griffith.ox.ac.uk/my-dear-gardiner/'],
+      ['See a guardian statue standing in the crowded antechamber','https://www.griffith.ox.ac.uk/gri/carter/022-p0007.html']
+    ]
   },
   {
     title:'A tunnel inside a tunnel', label:'Entrance passage · Looking uphill', kind:'Evidence of entry',
     at:[8.3,3.84,5.819], focus:[11.065,4.11,6.63], view:[4.63,2.83605,7.19],
-    translation:'Two colours of stone betrayed an earlier visit.',
-    story:'This passage was packed to the ceiling when the excavation team arrived. Most of the fill was white stone chippings. High along one side, a darker streak of flint and chert ran through it. Someone had tunnelled through the pale rubble. Someone else had filled the hole again. A day before Carter could peer into the tomb, these stones had already given away the robbery.',
-    ...diary(1,'25-11-1922','25 November 1922')
+    translation:'A patch of darker rubble showed where someone had tunnelled through the passage.',
+    story:'Imagine this passage filled with stones almost to the ceiling. On 25 November 1922 the excavation team started clearing it from the top of the slope. Most of the rubble was pale limestone. High up along one side ran a band of much darker stone.\n\nSomeone had dug a way through the pale filling. Later, whoever repaired the damage had packed the tunnel with darker stones, including pieces of flint. As the workers cleared the passage they found broken jars, clay seals and animal skins flattened under the weight of the rubble.\n\nAt the outer door the plaster preserved evidence of two separate repairs. Long before Howard Carter’s team arrived, people had entered the king’s tomb, stolen from it and left others to close it up again.',
+    source:'Carter’s first description of the two colours of rubble',
+    url:'https://www.griffith.ox.ac.uk/discoveringTut/journals-and-diaries/season-1/journal.html#entry-of-25-11-1922',
+    related:[
+      ['Read how the seals revealed two repairs to the outer door','https://www.griffith.ox.ac.uk/gri/carter/004-c004-2.html'],
+      ['Explore a nearby pit linked to the king’s funeral and the robbery','https://thebanmappingproject.com/tombs/kv-54-tutankhamen-cache']
+    ]
   }
 ]
 
@@ -341,8 +457,9 @@ const fragmentShader = `
     float sand=texture2D(grit,uv*.42).r;
     vec3 base=texture2D(pigment,st).rgb*tint;
     if(kind==1.){
-      base*=.82+.15*weather+.20*grain;
-      if(p.z>1.96)base*=.74+wear*.49;
+      // Preserve the speckling captured by the wall photographs.
+      base*=.97+.06*weather;
+      if(p.z>1.96)base*=.94+wear*.12;
       base*=.69+.79*smoothstep(1.62,3.1,p.y);
     } else if(kind==2.){
       base*=.46+.45*weather+.23*grain+.15*sand;

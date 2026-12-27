@@ -1,4 +1,6 @@
 const shapes={
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  torch:'<path d="M6 3h12v4l-3 5v9H9v-9L6 7zM6 7h12m-9 5h6m-3 3v1"/>',
   book:'<path d="M12 6C8 3 5 3 2 4v14c3-1 6-1 10 2 4-3 7-3 10-2V4c-3-1-6-1-10 2v14" />',
   plus:'<path d="M5 12h14M12 5v14"/>',
   minus:'<path d="M5 12h14"/>',

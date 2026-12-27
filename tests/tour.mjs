@@ -4,19 +4,19 @@ import {preview} from 'vite'
 const local=process.env.SITE?null:await preview({preview:{port:4187,host:'127.0.0.1'}})
 const url=process.env.SITE || local.resolvedUrls.local[0]
 const engine=process.env.ENGINE==='webkit'?webkit:chromium
-const browser=await engine.launch(engine===chromium?{args:['--enable-unsafe-swiftshader']}:{})
+const browser=await engine.launch(engine===chromium?{args:process.platform==='darwin'&&!process.env.SOFTWARE?['--use-angle=metal','--enable-gpu']:['--enable-unsafe-swiftshader']}:{})
 
 async function tour(mobile) {
   const problems=[]
   const page=await browser.newPage({hasTouch:mobile,isMobile:mobile,
     viewport:mobile?{width:390,height:844}:{width:1366,height:768}})
-  page.on('pageerror',e=>problems.push(e.message))
+  page.on('pageerror',e=>{console.log(e.message);problems.push(e.message)})
   page.on('console',e=>{if(e.type()==='error')problems.push(e.text().slice(0,200))})
   page.on('response',r=>{if(r.status()>=400)problems.push([r.status(),r.url()])})
   const press=async locator=>mobile?locator.tap():locator.click()
   const click=async sel=>press(page.locator(sel))
   const ready=async title=>{
-    await page.waitForFunction(t=>document.querySelector('#load.off')&&document.querySelector('h1').textContent.includes(t),title)
+    await page.waitForFunction(t=>document.querySelector('#load.off')&&document.querySelector('h1').textContent.includes(t),title,{timeout:95000})
     await page.locator('#load').waitFor({state:'hidden'})
     await page.locator('.mark.active:visible').first().waitFor()
     console.log(mobile?'Touch':'Desktop',title)
@@ -27,7 +27,25 @@ async function tour(mobile) {
     await ready(title)
   }
   await page.goto(url,{waitUntil:'domcontentloaded'})
-  await ready('Ramesses')
+  await ready('Valley')
+  await page.waitForFunction(()=>document.querySelector('#area').textContent==='Entrance to KV 9')
+  if(mobile&&engine===chromium){
+    const cdp=await page.context().newCDPSession(page)
+    const pad=await page.locator('#pad').boundingBox()
+    const x=pad.x+pad.width/2,y=pad.y+pad.height/2
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]})
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-44}]})
+    await ready('Ramesses')
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  }else if(mobile){
+    await click('#explain')
+    await ready('Ramesses')
+  }else{
+    await page.keyboard.down('w')
+    await ready('Ramesses')
+    await page.keyboard.up('w')
+  }
+  await page.keyboard.press('r')
   const initial=await page.locator('#tape').getAttribute('style')
   await page.mouse.move(177,270)
   await page.mouse.down()
@@ -40,17 +58,33 @@ async function tour(mobile) {
   await click('#enhance')
   assert.equal(await page.locator('#world').getAttribute('data-detail'),'')
   await click('#enhance')
+  await click('#pins')
+  await click('#modal .close')
+  assert.equal(await page.locator('.mark:visible').count(),0)
+  await click('#info')
+  await click('#pins')
   await click('#modal .close')
   await click('#audio')
   assert.equal(await page.locator('#audio').getAttribute('aria-pressed'),'true')
   await click('#audio')
   for (const [id,title,n] of [['kv9','Ramesses',32],['kv17','Seti I',23],['kv62','Tutankhamun',25]]) {
     if(id!=='kv9')await destination(id,title)
+    assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:46,kv17:20,kv62:7})[id])
+    assert(await page.locator('.mark:visible').count()<=(mobile?1:2))
     await click('#explain')
+    assert(!await page.locator('#continuation').isVisible())
+    await click('#continue')
+    assert(await page.locator('#continuation').isVisible())
+    await click('#continue')
     await click('#contents')
     const list=page.locator('[data-story]')
     assert.equal(await list.count(),n)
     assert.match(await page.locator('#modal .eyebrow').textContent(),/1 of /)
+    await click('#unread')
+    assert.equal(await page.locator('[data-story]:visible').count(),n-1)
+    await click('#unread')
+    await page.fill('#searchStories',await list.first().locator('strong').innerText())
+    assert.equal(await page.locator('[data-story]:visible').count(),1)
     await press(list.first())
     await click('#zoomIn')
     const scale=async()=>parseFloat(await page.locator('#reframe').innerText())
@@ -82,6 +116,7 @@ async function tour(mobile) {
       assert.equal(await scale(),4)
       await click('#reframe')
     }
+    await click('#continue')
     const titles=new Set(),links=new Set()
     for(let i=0;i<n;i++){
       const heading=await page.locator('#reading h2').innerText()
@@ -90,14 +125,28 @@ async function tour(mobile) {
       links.add(page.url())
       assert(page.url().includes('#'+id+'/'))
       const story=(await page.locator('#reading .story').allTextContents()).join(' ')
-      assert(story.length>120,heading)
+      assert(story.length>350,heading)
+      assert.equal(await page.locator('#reading .story').count(),3,heading)
       if(await page.locator('#enlarge').count()){
         await click('#enlarge')
         await page.waitForFunction(()=>document.querySelector('#photo img').naturalWidth>0)
+        assert.match(await page.locator('#photo img').getAttribute('src'),/objects\//)
+        await click('#photo .more')
+        assert.equal(await page.locator('#photo .scale').innerText(),'1.5×')
         await click('#photo .close')
       }
       assert((await page.locator('#reading .translation p').textContent()).length>=6)
-      assert.match(await page.locator('#reading a').getAttribute('href'),/^https:\/\//)
+      if(i===0){
+        for(const mode of ['Daylight','Torch','Warm']){
+          await click('#lightMode')
+          assert.equal((await page.locator('#lightMode').innerText()).trim(),mode)
+        }
+        await click('#sources')
+        await page.waitForFunction(()=>document.activeElement.id==='references')
+      }
+      const urls=await page.locator('#references a').evaluateAll(els=>els.map(el=>el.href))
+      assert(new Set(urls).size>=3,heading)
+      urls.forEach(url=>assert.match(url,/^https:\/\//))
       const dims=await page.locator('aside').evaluate(el=>[el.clientWidth,el.scrollWidth])
       assert.equal(...dims)
       await click('#forward')
@@ -119,10 +168,15 @@ async function tour(mobile) {
   await page.waitForFunction(()=>document.getElementById('reading').hidden===false)
   assert.equal(await page.locator('#reading h2').innerText(),'A breath underwater')
   await click('#reading .close')
+  await page.goto(url+'#kv9/a-doctor-with-a-torch')
+  await page.waitForFunction(()=>document.querySelector('#reading h2')?.innerText==='The visitor in red ink')
+  assert.match(await page.locator('#reading aside').innerText(),/Pamonthes/)
+  await click('#reading .close')
   await destination('valley','Valley')
   await click('#next')
   await click('#explain')
   await ready('Ramesses')
+  await page.keyboard.press('r')
   if(mobile && engine===chromium){
     const cdp=await page.context().newCDPSession(page)
     const pad=await page.locator('#pad').boundingBox()

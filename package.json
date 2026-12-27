@@ -5,7 +5,7 @@
   "scripts": {
     "test": "npm run build && node tests/tour.mjs",
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "node tests/textures.mjs && vite build",
     "preview": "vite preview"
   },
   "repository": {

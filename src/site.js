@@ -14,7 +14,7 @@ const C=(r,g=r,b=r)=>new T.Color(r,g,b)
 const cream=C(1.08,1.08,1.105), coping=C(1.23,1.25,1.3), wood=C(.53,.417,.34), iron=C(.23,.235,.23), shadow=C(.077,.06,.052)
 export function buildSite(scene,ground,path,props,rocks){
   const random=randomSequence(), statics=[], barriers=[], points=[]
-  let X,Z,Y,dx,dz
+  let X,Z,Y,dx,dz,gate
   function frame(x,z,a,b){
     X=x;Z=z;Y=ground(x,z);dx=a;dz=b
   }
@@ -69,7 +69,7 @@ export function buildSite(scene,ground,path,props,rocks){
   for(const [key,k,x,z,a,b,l,w] of entries){
     frame(x,z,a,b)
     const covered=k===62
-    if(key) points.push({key,at:local(0,covered?3.3:1.9,l*.66),focus:local(0,-.68,l*.71),view:local(0,1.67,-6.2)})
+    if(key) points.push({key,at:local(0,covered?3.3:1.9,l*.66),focus:local(0,-.68,l*.71),view:local(0,1.69,key==='kv9'?-4.8:-6.2)})
     const half=w/2
     const depth=3.16
     const slope=Math.atan(depth/l)
@@ -94,9 +94,23 @@ export function buildSite(scene,ground,path,props,rocks){
       box(side*(doorW/2+.08),1.24,l-.5,.24,3.1,.21,coping)
     }
     box(0,doorH+.36,l,w+.3,.78,1.11,coping)
-    box(0,1.2,l+.15,doorW+.25,3.24,.16,shadow,true)
+    if(key==='kv9'){
+      const origin=local(0,doorH/2+.14,l-.68)
+      gate={origin,width:doorW-.06,height:doorH,yaw:Math.atan2(-a,-b)}
+      // Leave both iron leaves open against the stone returns.
+      for(const s of [-1,1]){
+        const offset=(doorW*.5-.07)*s
+        for(let i=0;i<9;i++)box(offset,1.48,l-.7-i*.17,.033,2.64,.036,iron)
+        for(const y of [.2,1.3,2.76])box(offset,y,l-1.4,.054,.067,1.46,iron)
+        box(offset,1.47,l-.65,.12,2.92,.16,wood)
+      }
+      box(0,doorH+.18,l-.66,doorW+.18,.17,.16,wood)
+      box(0,.08,l-.8,doorW+.04,.15,.54,wood)
+    }else{
+      box(0,1.2,l+.15,doorW+.25,3.24,.16,shadow,true)
     for(let i=0;i<6;i++)box(0,.17+i*.463,l-.04,doorW,.047,.04,iron)
     for(let i=0;i<=13;i++)box(doorW*(i/13-.5),1.27,l-.09,.034,2.81,.046,iron)
+    }
     Y+=depth
     sign(k,w)
     if(covered)shade(w+1.35,l+.65)
@@ -152,9 +166,17 @@ export function buildSite(scene,ground,path,props,rocks){
       else if(valid(ox,z,ox,oz))x=ox
       else {x=ox;z=oz}
     }
+    const rx=x-gate.origin[0],rz=z-gate.origin[2]
+    const side=rx*Math.cos(gate.yaw)-rz*Math.sin(gate.yaw)
+    const depth=rx*Math.sin(gate.yaw)+rz*Math.cos(gate.yaw)
+    if(Math.abs(side)<1.94&&depth>-.44&&depth<11.78){
+      const lip=gate.origin[1]-gate.height/2-.14
+      const floor=lip+.11+(depth+.68)*3.16/12.4
+      return [x,floor+1.64,z]
+    }
     return [x,ground(x,z)+1.66,z]
   }
-  return {points,move}
+  return {points,move,gate}
 }
 
 // Fractured outcrops, loose scree and individual path-edge chips.

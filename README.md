@@ -2,9 +2,9 @@
 
 [Open the tour](https://phyous.github.io/valley-of-the-kings/) · [East Valley overlook](https://phyous.github.io/valley-of-the-kings/#valley)
 
-[![The painted pillars of KV9](public/preview.jpg)](https://phyous.github.io/valley-of-the-kings/)
+[![The open gate to KV9 in the East Valley](public/preview.jpg)](https://phyous.github.io/valley-of-the-kings/)
 
-A first-person WebGL 2 reconstruction of part of the royal necropolis west of Luxor. It opens between the painted pillars in KV9. Select **Valley map** to walk outdoors or jump to another tomb.
+A first-person WebGL 2 reconstruction of part of the royal necropolis west of Luxor. You start in daylight above the steps to KV9. Walk down to the open gate or choose **Enter tomb** to follow the path automatically. The gate leads directly to chamber E, skipping the upper corridors. Use **Valley map** to return to the desert entrance, go up to the overlook or visit another tomb.
 
 | Location | Walkable areas | Readings |
 | --- | --- | ---: |
@@ -12,9 +12,11 @@ A first-person WebGL 2 reconstruction of part of the royal necropolis west of Lu
 | [KV17 · Seti I](https://phyous.github.io/valley-of-the-kings/#kv17) | Pillared chamber F, including the Book of Gates wall | 23 |
 | [KV62 · Tutankhamun](https://phyous.github.io/valley-of-the-kings/#kv62) | Burial chamber, treasury, antechamber, annex and part of the entrance passage | 25 |
 
-Start with [the swimmers who need a breath](https://phyous.github.io/valley-of-the-kings/#kv9/a-breath-underwater), [a bed with twenty-four legs](https://phyous.github.io/valley-of-the-kings/#kv17/the-bed-with-twenty-four-legs) or [the jackal that guarded a doorway](https://phyous.github.io/valley-of-the-kings/#kv62/eyes-of-black-glass). The **Stories** button in each tomb opens its index. Visited stories and picture settings are stored in the current browser. Copy the address while reading to share a scene.
+A traveller signed his name twice below the feet of the gods. How do we know when he came, if he left no date? See [the visitor in red ink](https://phyous.github.io/valley-of-the-kings/#kv9/a-doctor-with-a-torch) and compare the letters with Jules Baillet’s photograph from a century ago. The **Sources** button on each reading leads to the evidence and related material.
 
-Drag to look around. Use WASD, the arrow keys or the touchscreen thumbstick to walk. Shift increases walking speed. Pinch or scroll to zoom. Select a gold diamond or press **Explain** (E) for a close view of a scene. The two arrows move between details. Drag the exposed wall, pinch, scroll or use the + and − buttons to examine a painting up to 4×. Tap the zoom level to reframe it. In Tutankhamun’s tomb, tap a photograph to enlarge it. B opens the story index. M opens the map, R resets the current view, and Escape returns from a panel. Sound is opt-in.
+Other starting points include [the swimmers who need a breath](https://phyous.github.io/valley-of-the-kings/#kv9/a-breath-underwater), [a bed with twenty-four legs](https://phyous.github.io/valley-of-the-kings/#kv17/the-bed-with-twenty-four-legs) or [the jackal that guarded a doorway](https://phyous.github.io/valley-of-the-kings/#kv62/eyes-of-black-glass). The **Stories** button in each tomb opens a searchable index. Filter by **Unvisited** to see what is still waiting in that tomb. A short opening leaves most of the wall visible. Choose **Read on** for the full account and the reading of the inscription or symbol. Visited stories and picture settings are stored in the current browser. Copy the address while reading to share a scene.
+
+Drag to look around. Use WASD, the arrow keys or the touchscreen thumbstick to walk. Shift increases walking speed. Pinch or scroll to zoom. Select a gold diamond or press **Explain** (E) for a close view of a scene. The two arrows move between details. Drag the exposed wall, pinch, scroll or use the + and − buttons to examine a painting up to 4×. Tap the zoom level to reframe it. Switch between **Warm**, **Daylight** and **Torch** with the light button or L. Aim the torch by tapping or moving the pointer over the painting. In Tutankhamun’s tomb, tap a photograph to open it, then pinch, scroll or use the zoom controls. Drag to pan. B opens the story index. M opens the map, R resets the current view, and Escape returns from a panel. Sound is opt-in.
 
 ## What was reconstructed
 
@@ -28,7 +30,9 @@ The three interiors use published plans and photographic surfaces. Some painting
 
 The information button opens **Picture settings**. Switch off **Enhanced close-ups** to compare the regular texture at the same magnification. Dust gathers in the light above visitor lamps and travels low across the valley floor. It fades with zoom and stops during readings. You can turn it off here. The tour also respects reduced motion.
 
-The optional close-up layer covers 66 wall, pillar and ceiling textures. Neural upscaling doubles each dimension, estimating fine detail from existing imagery. It cannot recover missing writing. A shader adjusts local contrast and models fine plaster grain. Refer to the credited photographs and scholarly records when identifying a sign. The seven additional KV62 photographs, including archival views and reconstructions, are identified in the [KV62 notes](notes/kv62.md).
+The three tombs use 76 surface textures. The 73 photographic textures include floors, ceilings, passageways and pillars. Full-resolution views are split into 882 tiles, with 1.24 billion pixels before padding. A further 218 intermediate tiles keep the wider views of large surfaces within the same memory budget. The three other maps describe stone and relief on Tutankhamun’s sarcophagus. These stay resident at twice their former width and height. The seven [photographs and reconstructions in the KV62 stories](notes/kv62.md#photographs-in-the-stories) also have separate full-size views.
+
+The red-ink scene illustrates the difference between camera detail and display resolution. Its former 1,060 × 720 texture was a small crop. The new version projects the relevant part of a 5,712 × 4,284 photograph onto the same wall. The resulting 9,328 × 6,336 surface includes interpolated and machine-estimated detail. Look for scratches crossing the ink, then check the linked original and early photograph. Upsampling cannot recover missing letters, prove a reading or remove the effects of age and damage.
 
 ## Sources
 
@@ -37,7 +41,7 @@ The field notes document dimensions, reading references, individual photographs,
 - [KV9 notes and image credits](notes/kv9.md) include the Theban Mapping Project’s measured sections and photographs by Tim Adams, R Prazeres and Chabe01.
 - [KV17 notes and image credits](notes/kv17.md) include Lepsius’s plate 96 and photographs by Carole Raddato, Luigi Rosa and Leon petrosyan.
 - [KV62 notes and image credits](notes/kv62.md) include the Carter archive and photographs by Diego Delso, Romagy and Sat Ra.
-- Super-resolution uses Philip Hofmann’s [2xNomosUni_span_multijpg](https://huggingface.co/Phips/2xNomosUni_span_multijpg) SPAN model ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The files in `public/detail` are upscaled, blended and compressed versions of the corresponding attributed plates. Each filename retains its source key.
+- Super-resolution uses Philip Hofmann’s [2xNomosUni_span_multijpg](https://huggingface.co/Phips/2xNomosUni_span_multijpg) SPAN model ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Each directory under `public/close` uses the same source key as the corresponding photograph or composite in the notes. The [source index](tools/originals.json) lists the additional image inputs. The [crop coordinates](tools/rectangles.json) record 60 perspective corrections.
 - Adapted tomb photography, including the enhanced close-ups, assembled tomb views, thumbnails, the screenshot in `public/preview.jpg` and the KV9 preview sheet in `public/hall.webp` are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The preview sheet contains resized versions of the 46 KV9 surface images listed in the field notes.
 - [Copernicus DEM GLO-30](https://copernicus-dem-30m.s3.amazonaws.com/readme.html), tile [N25 E032](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N25_00_E032_00_DEM/Copernicus_DSM_COG_10_N25_00_E032_00_DEM.tif). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
 - Routes and entrances © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Map area](https://www.openstreetmap.org/#map=18/25.74024/32.60162). The extracted and adjusted coordinates in [paths.json](public/valley/paths.json) and [entries.json](src/entries.json) are available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/). Coordinates are metres east and south of 25.74083° N, 32.60222° E.
@@ -50,7 +54,9 @@ Use Node 22.12 or later. Run `npm ci` and `npm run dev`. A production build with
 
 For a local browser walkthrough, install browsers with `npx playwright install chromium webkit` and run `npm test`. To use WebKit run `ENGINE=webkit node tests/tour.mjs`. Set `SITE` to check a published URL.
 
-The runtime uses Three.js, site-specific shaders, precomputed light on room surfaces, a soft inspection light on selected details, a fixed directional shadow map outside, adaptive resolution and a thin layer of drifting dust. The opening hall loads a small texture sheet before higher-resolution photographs arrive. Once the view settles, the renderer returns to the device’s still-image resolution budget. Rays through the visible part of the view select up to two plates for refinement. The additional texture cache holds at most five plates, up to 13 megapixels on compact devices or 34 megapixels on desktop. The browser can fall back to the base texture if an enhanced image fails. Only the selected location is rendered. Optional wind and footfalls are synthesized with Web Audio. This approach draws on [Building Afterlight with Astra](https://developers.openai.com/blog/building-afterlight-with-astra).
+The build checks all surface keys, WebP dimensions and tile counts. After building, run `node tests/zoom.mjs` for a separate 4× walkthrough of all 80 readings. Set `MOBILE_ONLY=1` to run it at a phone viewport and 2× pixel density. The two readings on the stone chest can fill the view with resident relief maps.
+
+Three.js renders a second view through the open gate using an off-axis projection into the actual interior. A small texture sheet covers KV9 until the full photographs arrive. The renderer adjusts resolution during movement and increases it once the camera settles. A depth-tested 64 × 48 render identifies which image tiles are visible, giving priority to the centre of the unobstructed view. The cache holds up to 16.5 megapixels on compact devices or 35.5 megapixels on desktop. A missing tile leaves the underlying photograph in place. Web Audio synthesizes optional wind and footfalls. The project draws on [Building Afterlight with Astra](https://developers.openai.com/blog/building-afterlight-with-astra).
 
 ### Data preparation
 
@@ -60,12 +66,20 @@ Committed assets are sufficient to build the site. To regenerate the valley, put
 
 ### Regenerating close-ups
 
-The build uses committed textures. The optional offline process uses ImageMagick 7, Python 3.12, PyTorch and Spandrel. It works on overlapping tiles with a 32-pixel margin, averages four mirrored predictions, limits changes against a bicubic baseline and stores WebP textures. The script verifies the model checksum. The model weights stay out of the deployed site.
+The offline process is optional. To rebuild it, place the photographs from [the source index](tools/originals.json) under `work/` using the paths in its keys. Credit and licensing details are in the field notes. The tools correct perspective, match local exposure to the room, check alignment and reduce compression noise. Two overlapping photographs supply the Caverns wall. Two pillar paintings use higher-resolution central figures. For other composites and material samples without a registered original, the starting point is the assembled texture in `public/`.
+
+The model runs on overlapping patches with a 32-pixel margin. The pipeline limits its change from bicubic interpolation to about 15 out of 255 per colour channel before WebP encoding. Each output tile carries 12 pixels of neighbouring image on all four sides for filtering. The script verifies the model checksum and keeps the model outside the site.
 
 ```sh
 mkdir -p work/sr
 uv venv --python 3.12 work/sr/env
-uv pip install --python work/sr/env/bin/python torch torchvision numpy spandrel==0.4.2 safetensors
+uv pip install --python work/sr/env/bin/python torch torchvision numpy spandrel==0.4.2 safetensors opencv-python-headless
 curl -fL https://huggingface.co/Phips/2xNomosUni_span_multijpg/resolve/main/2xNomosUni_span_multijpg.safetensors -o work/sr/2xNomosUni_span_multijpg.safetensors
 work/sr/env/bin/python tools/upscale.py --force
+work/sr/env/bin/python -B tools/overview.py
+work/sr/env/bin/python -B tools/finds.py
+node tests/textures.mjs
 ```
+
+
+For a single wall, pass a surface key such as `kv9/boats` in place of `--force` and rerun `tools/overview.py` to refresh the intermediate tiles. To regenerate the two relief maps, install Sharp with `npm install --no-save sharp` and run `node tools/relief.mjs`. The grey material map uses `magick Rock034_2K-JPG_Color.jpg -colorspace gray -level '4%,47%' -resize 2560x2560 -quality 88 public/kv62/rock.webp` with the [Rock 034](https://ambientcg.com/view?id=Rock034) colour sample.

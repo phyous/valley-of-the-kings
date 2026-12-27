@@ -84,9 +84,12 @@ vec3 atmosphere(vec3 c){
   vec3 d=wp-cameraPosition;
   float ds=length(d);
   float light=pow(max(dot(sun,d/ds),0.),8.);
-  vec3 fog=mix(vec3(.90,.78,.65),vec3(1.08,.85,.59),light);
+  vec3 fog=mix(vec3(.91,.836,.743),vec3(1.08,.87,.64),light);
   c=mix(c,fog,1.-exp(-ds*(.0018+light*.0013)));
-  return c+vec3(.3,.16,.062)*pow(light,4.)*min(ds*.019,1.);
+  c*=vec3(1.14,1.17,1.21);
+  c+=vec3(.015,.026,.044)*(1.-smoothstep(.18,.65,c.g));
+  c=min(c,vec3(.72))+.28*(1.-exp(-max(c-.72,0.)/.28));
+  return c+vec3(.32,.18,.082)*pow(light,4.)*min(ds*.019,1.);
 }
 `
 const groundFS=shared+`
@@ -172,7 +175,7 @@ export async function createValley(renderer) {
   const {ground,path}=groundData(grid)
   const propMat=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:propFS,vertexColors:true})
   const rubbleMat=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:propFS,defines:{ROCK:1}})
-  const {points,move}=buildSite(scene,ground,path,propMat,rubbleMat)
+  const {points,move,gate}=buildSite(scene,ground,path,propMat,rubbleMat)
   const skyGeo=new T.SphereGeometry(1600,40,22)
   const dome=new T.Mesh(skyGeo,new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 d;
@@ -183,7 +186,8 @@ export async function createValley(renderer) {
         float u=atan(v.z,v.x)/6.283185-.415+.59;
         vec3 c=textureLod(sky,vec2(u,clamp(asin(v.y)*.57+.055,.015,.999)),0.).rgb;
         float s=max(dot(sun,v),0.);
-        c=mix(c,vec3(.99,.848,.67),.54*exp(-v.y*4.));
+        c=mix(c,vec3(1.,.865,.68),.43*exp(-max(0.,v.y)*5.));
+        c=mix(c,vec3(.23,.55,.87),.42*smoothstep(.06,.52,v.y));
         c+=vec3(.32,.19,.06)*pow(s,8.)+vec3(.93,.64,.26)*pow(s,190.)+vec3(1.)*smoothstep(.99991,.99998,s);
         gl_FragColor=vec4(c,1.);
       }`}))
@@ -201,6 +205,6 @@ export async function createValley(renderer) {
   scene.add(dome)
   bake()
   const spawn=[-4,ground(-4,24)+17,24]
-  return {area:'East Valley',scene,spawn,points,move,ground,yaw:2.23,pitch:-.145,bake,dispose:()=>depth.dispose(),
+  return {area:'East Valley',gate,scene,spawn,points,move,ground,yaw:2.23,pitch:-.145,bake,dispose:()=>depth.dispose(),
     walk:[-53,ground(-53,34)+1.64,34]}
 }

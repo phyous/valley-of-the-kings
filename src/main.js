@@ -2,6 +2,8 @@ import * as T from 'three'
 import { icon, icons } from './icons.js'
 import { stops, atlas, help, reading, stories } from './guide.js'
 import { soundscape } from './sound.js'
+import { objectView } from './object-view.js'
+import { threshold } from './threshold.js'
 import { detailLayer } from './detail.js'
 import { dust } from './particles.js'
 import { readingLight } from './reading-light.js'
@@ -13,13 +15,15 @@ const camera=new T.PerspectiveCamera(65,1,.035,2400)
 camera.rotation.order='YXZ'
 const renderer=initRenderer()
 const sound=soundscape()
+const showObject=objectView($('#photo'))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const touch=matchMedia('(pointer:coarse)').matches
 const compact=touch||navigator.deviceMemory<=4
 const seen=new Set()
-let enhanced=true,air=!reduced
+let enhanced=true,air=!reduced,lightMode=0,showPins=true
 try{
   for(const key of JSON.parse(localStorage.getItem('kings-stories')||'[]'))seen.add(key)
+  showPins=localStorage.getItem('kings-pins')!=='off'
   enhanced=localStorage.getItem('kings-enhance')!=='off'
   air=!reduced&&localStorage.getItem('kings-air')!=='off'
 }catch{}
@@ -32,7 +36,7 @@ const vec=new T.Vector3(), screen=new T.Vector3()
 const baseFov=()=>innerHeight>innerWidth*1.2?82:65
 const isOutside=()=>id==='valley'
 const locked=()=>loading || !modal.hidden || !panel.hidden
-const home='kv9'
+const home='valley'
 const loaders={
   kv9:()=>import('./kv9.js'),kv62:()=>import('./kv62.js'),kv17:()=>import('./kv17.js'),
   valley:()=>import('./valley.js')
@@ -41,6 +45,7 @@ let id='',room,loading=true,markers=[],selected=0,readIndex=0,returnView=null, p
 let yaw=0,pitch=0,zoom=1,floorY=0,travel=0,walking=0
 let motionRatio=1,restRatio=1,inspected=false,pixelRatio=1,lastFrame=0,totalTime=0,slowCount=0,fastCount=0,changed=0,noticeTimeout
 let activeTouch, dragDistance=0, focusOverride=-1, interest=-1
+let guided=false,inView=false
 let hidden=false, lookChanged=true, viewKey='', cameraStationary=0
 
 function initRenderer(){
@@ -79,6 +84,19 @@ function adaptiveResolution(dt){
     if(pixelRatio<limit-.05){pixelRatio=Math.min(limit,pixelRatio*1.12);changeResolution()}
   }
 }
+function fitIntro(aside){
+  if(aside.classList.contains('expanded'))return
+  const lead=aside.querySelector('.story')
+  if(!lead)return
+  lead.classList.remove('clamped')
+  const over=aside.scrollHeight-aside.clientHeight
+  if(over>1){
+    const height=parseFloat(getComputedStyle(lead).lineHeight)
+    const lines=Math.max(1,Math.floor((lead.offsetHeight-over)/height))
+    lead.style.setProperty('--lines',lines)
+    lead.classList.add('clamped')
+  }
+}
 function project(){
   const w=innerWidth,h=innerHeight
   inspected=false
@@ -88,19 +106,23 @@ function project(){
   camera.aspect=w/h
   camera.fov=baseFov()/zoom
   if(!panel.hidden){
-    const rect=$('#reading aside').getBoundingClientRect()
+    const aside=$('#reading aside')
+    const rect=aside.getBoundingClientRect()
     // Preserve the target in the unobscured part of the view.
     if(rect.width>w*.72) camera.setViewOffset(w,h,0,(h-rect.top)*.5,w,h)
     else camera.setViewOffset(w,h,(w-rect.left)*.49,0,w,h)
   }
   camera.updateProjectionMatrix()
+  if(!panel.hidden)aimLight()
   lookChanged=true
 }
 function resize(){
+  if(!panel.hidden)fitIntro(panel.querySelector('aside'))
   resetResolution()
   project()
 }
 window.addEventListener('resize',resize)
+document.fonts.addEventListener('loadingdone',()=>{if(!panel.hidden)fitIntro(panel.querySelector('aside'))})
 new ResizeObserver(()=>{if(!panel.hidden)project()}).observe($('#reading aside'))
 function say(text){
   const notice=$('#notice')
@@ -110,6 +132,7 @@ function say(text){
   noticeTimeout=setTimeout(()=>{notice.hidden=true},2800)
 }
 function clearInput(){
+  guided=false
   held.clear();pointers.clear();activeTouch=undefined
   velocity.set(0,0);joystick(0,0);walking=0
 }
@@ -142,7 +165,11 @@ function face(from,at,mag){
   setView(from,Math.atan2(-d.x,-d.z),Math.asin(d.y),mag)
 }
 function resetView(){
-  setView(room.spawn,room.yaw,room.pitch)
+  guided=false
+  if(room.entrance){
+    const p=room.points.find(p=>p.key==='kv9')
+    setView(p.view,Math.atan2(p.view[0]-p.focus[0],p.view[2]-p.focus[2]),-.064)
+  }else setView(room.spawn,room.yaw,room.pitch)
   focusOverride=room.points.findIndex(p=>p.preferred);selected=0
   updateScene()
   if(!loading){
@@ -153,16 +180,17 @@ function resetView(){
 function updateScene(){
   const stop=stops[id]
   body.classList.toggle('exterior',isOutside())
+  body.classList.toggle('hide-pins',!showPins)
   $('#period').innerHTML=stop.code+'<b class="diamond"></b>'+stop.time
   $('#place').textContent=stop.title
   $('#area').textContent=room.area
   $('#stories').hidden=isOutside()
-  $('#stories').innerHTML=icon('book')+room.points.length+' stories'
+  $('#stories').innerHTML=icon('book')+'Stories'
   $('#explain').innerHTML=icon(isOutside()?'walk':'eye')+(isOutside()?' Enter tomb':' Explain')+'<kbd>E</kbd>'
   $('#hints').style.opacity=1
 }
 function slug(p){
-  return p.title.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
+  return p.slug||p.title.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
 }
 function openLink(name){
   if(!name||isOutside())return
@@ -186,24 +214,39 @@ function setLink(hash,push=false){
 function followLink(){
   clearTimeout(linkTimer)
   const [key,name]=location.hash.slice(1).split('/')
-  visit(Object.hasOwn(loaders,key)?key:home,true,name)
+  visit(Object.hasOwn(loaders,key)?key:home,true,key?name:'entrance')
 }
 async function visit(key,fromHistory=false,name){
   if(!Object.hasOwn(loaders,key))return
   if(!panel.hidden)closeReading(!fromHistory)
   if(!modal.hidden)hideModal()
-  if(id===key&&room){resetView();openLink(name);return}
+  const entrance=key==='valley'&&name==='entrance'
+  if(id===key&&room){
+    room.entrance=entrance
+    if(!fromHistory)setLink('#'+key+(entrance?'/entrance':''),true)
+    resetView();openLink(name);return
+  }
+  const crossing=key==='kv9'&&name==='walk'&&room?.door
+  const entering=!!crossing
+  const local=crossing?.local?.(camera.position)
+  const angle=entering?yaw-crossing.yaw:0
+  const tilt=pitch
   loading=true
-  veil.classList.remove('off')
-  clearInput()
+  guided=false
+  if(!entering){
+    veil.classList.remove('off')
+    clearInput()
+  }
   try{
     const mod=await loaders[key]()
-    const target=key==='valley'?await mod.createValley(renderer):await mod.createRoom()
+    const nearby=key==='kv9'&&room?.door?await room.door.take():null
+    const target=nearby||(key==='valley'?await mod.createValley(renderer):await mod.createRoom())
     dispose(room)
-    id=key;room=target
+    id=key;room=target;room.entrance=entrance
     camera.far=isOutside()?2450:92
     travel=0
-    if(!isOutside())room.illuminate=readingLight(room.scene)
+    if(isOutside())room.door=threshold(room,renderer,loaders.kv9,dispose)
+    else room.illuminate=readingLight(room.scene)
     canvas.dataset.detail=''
     if(!isOutside()){
       room.detail=detailLayer(room,id,renderer,compact)
@@ -212,11 +255,17 @@ async function visit(key,fromHistory=false,name){
     room.dust=dust(room,id)
     resetResolution()
     resetView()
+    if(entering){
+      setView([clamp(local.x,-.79,.79),1.9,5.22],angle,tilt)
+      focusOverride=-1
+      $('#area').textContent=room.where(0,5.22)
+    }
     makeMarkers()
     sound.change(isOutside())
     document.title=stops[id].title+(isOutside()?' · Luxor, Egypt':' · Valley of the Kings')
-    if(!fromHistory)setLink('#'+id,true)
+    if(!fromHistory)setLink('#'+id+(entrance?'/entrance':''),true)
     if(fromHistory && !location.hash && id!==home) setLink('#'+id)
+    room.door?.render(camera)
     renderer.render(room.scene,camera)
     lastFrame=performance.now();loading=false
     veil.classList.add('off')
@@ -261,6 +310,8 @@ function placeMarkers(){
   // marker seen in a different chamber.
   let nearest=selected, minScore=Infinity
   const gaze=camera.getWorldDirection(vec)
+  const doorView=room.door?.local(camera.position)
+  const descending=doorView&&Math.abs(doorView.x)<2.2&&doorView.z>0&&doorView.z<11.8
   const direction=new T.Vector3()
   for(const marker of markers){
     const {el,point,at}=marker
@@ -270,35 +321,42 @@ function placeMarkers(){
     if(proximity<minScore){nearest=marker.index; minScore=proximity}
     screen.copy(at).project(camera)
     const x=screen.x*w*.5+w*.5,y=h*.5-screen.y*h*.5
-    if(screen.z>1||screen.z<0||x<23||x>w-23||y<(h<500?62:90)||y>h-(h<500?105:narrow?248:150)
+    // Smaller details come into consideration as you approach or zoom.
+    const distant=point.secondary&&marker.index!==focusOverride&&distance>3.3*zoom
+    if(descending||distant||screen.z>1||screen.z<0||x<23||x>w-23||y<(h<500?62:90)||y>h-(h<500?105:narrow?248:150)
       ||(room.visible&&!room.visible(point,camera))){
       el.hidden=true
       el.classList.remove("active")
       continue
     }
     const score=Math.hypot(screen.x*.84,screen.y)+Math.min(.28,distance/(isOutside()?390:30))
-    Object.assign(marker,{x,y,score})
+    Object.assign(marker,{x,y,score:score+(point.secondary&&zoom<1.4 ? .08 : 0)})
     candidates.push(marker)
   }
   candidates.sort((a,b)=>a.score-b.score)
   const has=(i)=>candidates.some(m=>m.index===i)
   const key=has(interest)?interest:has(focusOverride)?focusOverride:candidates[0]?.index
-  selected=key??nearest
+  selected=descending?room.points.findIndex(p=>p.key==='kv9'):key??nearest
+  inView=key!=null&&!isOutside()&&candidates.find(m=>m.index===key).score<.76
+  if(zoom>=1.85&&!isOutside()){
+    const nearby=$('#nearby')
+    const label=inView?'In view':'Nearby story'
+    if(nearby.firstChild.textContent!==label)nearby.firstChild.textContent=label
+    const title=room.points[selected].title
+    if(nearby.lastChild.textContent!==title)nearby.lastChild.textContent=title
+  }
   const used=[]
   // Exterior marker offsets must stay fixed while hovering a destination.
   // Interior popovers reserve enough room to avoid obscuring another button.
   const order=isOutside()?candidates.sort((a,b)=>a.index-b.index)
     :candidates.sort((a,b)=>Number(b.index===selected)-Number(a.index===selected))
-  let labelBounds
   for(const marker of order){
     const {el,index,x,y}=marker
     const active=index===selected
     el.classList.toggle('active',active)
     el.classList.toggle('flipped',x>w*.56)
     const collision=used.some(other=>Math.abs(other.x-x)<(isOutside()?117:68)&&Math.abs(other.y-y)<53)
-    const behindLabel=labelBounds && x>labelBounds.left-23 && x<labelBounds.right+23
-      && y>labelBounds.top-23 && y<labelBounds.bottom+23
-    el.hidden=(!active&&(collision||behindLabel)) || (!active&&used.length>=(isOutside()?3:narrow?2:3))
+    el.hidden=!active&&(collision||used.length>=(isOutside()?3:narrow?1:2))
     if(isOutside()&&collision){
       // The KV9 and KV62 entrances are only a short walk apart.
       const flip=y>h*.48
@@ -320,7 +378,6 @@ function placeMarkers(){
         const half=tag.offsetWidth/2+9
         tag.style.setProperty('--shift',(clamp(x,half,w-half)-x)+'px')
       }
-      if(active&&!isOutside())labelBounds=tag.getBoundingClientRect()
     }
   }
 }
@@ -329,17 +386,26 @@ function interact(i=selected){
   if(isOutside()){
     const p=room.points[i]
     if(!p)return
+    const local=room.door.local(camera.position)
+    if(!guided&&p.key==='kv9'&&!reduced&&Math.abs(local.x)<1.6&&local.z>.3&&local.z<19){
+      clearInput()
+      guided=true
+      focusOverride=i
+      zoom=1;project()
+      return
+    }
     visit(p.key)
-  }else openReading(i)
+  }else openReading(i,zoom>=1.85&&inView&&i===selected)
 }
 function step(dir){
   const n=room.points.length
   selected=(selected+dir+n)%n
   const p=room.points[selected]
+  guided=false
   focusOverride=selected
   face(p.view,p.focus??p.at,isOutside()?1:1.03)
 }
-function openReading(i){
+function openReading(i,keepZoom=false){
   clearInput()
   readIndex=(i+room.points.length)%room.points.length
   const p=room.points[readIndex]
@@ -348,30 +414,63 @@ function openReading(i){
     previousFocus=document.activeElement
   }
   setLink('#'+id+'/'+slug(p))
-  seen.add(id+p.title)
-  store('stories',JSON.stringify([...seen]))
+  if(!seen.has(id+p.title)){
+    seen.add(id+p.title)
+    store('stories',JSON.stringify([...seen]))
+  }
   const aside=panel.querySelector('aside')
+  const continued=!panel.hidden&&aside.classList.contains('expanded')
   panel.hidden=false
   body.classList.add('reading')
   aside.innerHTML=reading(room,id,readIndex)
-  aside.scrollTop=0
+  function expand(full){
+    aside.classList.toggle('expanded',full)
+    $('#continuation').hidden=!full
+    $('#continue').setAttribute('aria-expanded',String(full))
+    $('#continue span').textContent=full?'Show less':'Read on'
+    aside.scrollTop=0
+    if(!full)fitIntro(aside)
+    project()
+  }
+  expand(continued)
+  $('#continue').onclick=()=>expand(!aside.classList.contains('expanded'))
   if(p.image){
-    const dialog=$('#photo')
     const button=$('#enlarge')
-    button.onclick=()=>{
-      dialog.querySelector('img').src=button.querySelector('img').src
-      dialog.querySelector('img').alt=p.caption
-      dialog.querySelector('p').textContent=p.caption
-      dialog.showModal()
-    }
+    button.onclick=()=>showObject(p,button.querySelector('img').src)
   }
   aside.querySelector('.close').onclick=closeReading
+  $('#sources').onclick=()=>{
+    expand(true)
+    const references=$('#references')
+    aside.scrollTo({top:aside.scrollTop+references.getBoundingClientRect().top-aside.getBoundingClientRect().top-78,behavior:reduced?'instant':'smooth'})
+    references.focus({preventScroll:true})
+  }
   $('#contents').onclick=()=>{closeReading();showModal('stories')}
   $('#back').onclick=()=>openReading(readIndex-1)
   $('#forward').onclick=()=>openReading(readIndex+1)
-  aside.querySelector('.close').focus({preventScroll:true})
-  room.illuminate(p)
-  reframe()
+  aside.tabIndex=-1
+  aside.focus({preventScroll:true})
+  $('#notice').hidden=true
+  room.illuminate.point(p)
+  setLight(lightMode)
+  if(keepZoom)face(camera.position.toArray(),p.at,zoom)
+  else reframe()
+}
+function aimLight(event){
+  const m=camera.projectionMatrix.elements
+  const x=event?event.clientX/innerWidth:.5-.5*m[8]
+  const y=event?event.clientY/innerHeight:.5+.5*m[9]
+  room.illuminate.aim(x,y)
+  lookChanged=true
+}
+function setLight(n){
+  lightMode=n
+  const names=['Warm','Daylight','Torch']
+  const b=$('#lightMode')
+  b.innerHTML=icon(n===2?'torch':'sun')+names[n]
+  b.setAttribute('aria-label',names[n]+' lighting. Switch to '+names[(n+1)%3])
+  room.illuminate.setMode(n)
+  aimLight()
 }
 function reframe(){
   const p=room.points[readIndex]
@@ -388,7 +487,8 @@ function closeReading(updateLink=true){
   clearInput()
   panel.hidden=true
   body.classList.remove('reading')
-  room.illuminate(null)
+  $('#notice').hidden=true
+  room.illuminate.point(null)
   const v=returnView
   setView(v.at,v.yaw,v.pitch,v.zoom)
   selected=v.selected
@@ -402,8 +502,36 @@ function showModal(kind){
   modal.hidden=false
   section.className=kind
   section.innerHTML=kind==='atlas'?atlas(id,camera.position)
-    :kind==='stories'?stories(room,id,seen):help(enhanced,air,reduced)
+    :kind==='stories'?stories(room,id,seen):help(enhanced,air,reduced,showPins)
+  if(kind==='atlas')$('#entrance').onclick=()=>visit('valley',false,'entrance')
+  if(kind==='stories'){
+    const search=$('#searchStories'),unread=$('#unread')
+    const fold=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'')
+    const index=room.points.map(p=>fold([p.label,p.title,p.translation,p.story].join(' ')))
+    const buttons=section.querySelectorAll('[data-story]')
+    function filter(){
+      const terms=fold(search.value.trim()).split(/\s+/)
+      const fresh=unread.getAttribute('aria-pressed')==='true'
+      let count=0
+      buttons.forEach((b,i)=>{
+        b.hidden=(fresh&&seen.has(id+room.points[i].title))||!terms.every(term=>index[i].includes(term))
+        if(!b.hidden)count++
+      })
+      $('#noResults').hidden=count>0
+    }
+    search.oninput=filter
+    unread.onclick=()=>{
+      unread.setAttribute('aria-pressed',String(unread.getAttribute('aria-pressed')!=='true'))
+      filter()
+    }
+  }
   if(kind==='help'){
+    $('#pins').onchange=e=>{
+      showPins=e.target.checked
+      store('pins',showPins?'on':'off')
+      body.classList.toggle('hide-pins',!showPins)
+      lookChanged=true
+    }
     $('#enhance').onchange=e=>{
       enhanced=e.target.checked
       store('enhance',enhanced?'on':'off')
@@ -440,8 +568,11 @@ function compass(){
   }
 }
 function controls(){
-  $('#photo').onclick=e=>{
-    if(!e.target.closest('img'))$('#photo').close()
+  $('#nearby').onclick=()=>interact()
+  $('#lightMode').onclick=()=>{
+    setLight((lightMode+1)%3)
+    if(lightMode===2)say(touch?'Tap the wall to aim the torch':'Move your pointer to aim the torch')
+    else $('#notice').hidden=true
   }
   $('#reframe').onclick=reframe
   $('#zoomIn').onclick=()=>magnify(1.36)
@@ -475,6 +606,7 @@ function controls(){
   addEventListener('keydown',e=>{
     if(e.altKey||e.metaKey||e.ctrlKey||loading||$('#photo').open)return
     const k=e.key.toLowerCase()
+    if(e.target.matches?.('input[type="search"]')&&k!=='escape'&&k!=='tab')return
     if(modal.hidden&&['-','+','='].includes(k)){
       e.preventDefault();magnify(k==='-'?1/1.2:1.2);return
     }
@@ -484,10 +616,11 @@ function controls(){
       }else if(!panel.hidden&&k==='arrowright')openReading(readIndex+1)
       else if(!panel.hidden&&k==='arrowleft')openReading(readIndex-1)
       else if(!panel.hidden&&k==='r')reframe()
+      else if(!panel.hidden&&k==='l'&&!e.repeat)$('#lightMode').click()
       else if(k==='tab'){
         const parent=modal.hidden?panel:modal
-        const els=parent.querySelectorAll('a,button')
-        if((e.shiftKey&&document.activeElement===els[0])||(!e.shiftKey&&document.activeElement===els[els.length-1])){
+        const els=[...parent.querySelectorAll('a,button,input')].filter(el=>el.getClientRects().length)
+        if((e.shiftKey&&(document.activeElement===els[0]||document.activeElement.tagName==='ASIDE'))||(!e.shiftKey&&document.activeElement===els[els.length-1])){
           e.preventDefault();els[e.shiftKey?els.length-1:0].focus()
         }
       }
@@ -515,11 +648,14 @@ function controls(){
   })
   canvas.onpointerdown=e=>{
     if(loading||!modal.hidden)return
+    guided=false
+    if(!panel.hidden&&lightMode===2)aimLight(e)
     canvas.setPointerCapture(e.pointerId)
     dragDistance=0
     pointers.set(e.pointerId,new T.Vector2(e.clientX,e.clientY))
   }
   canvas.onpointermove=e=>{
+    if(!panel.hidden&&lightMode===2&&e.pointerType==='mouse')aimLight(e)
     const prev=pointers.get(e.pointerId)
     if(!prev||loading||!modal.hidden)return
     const dx=e.clientX-prev.x,dy=e.clientY-prev.y
@@ -560,9 +696,21 @@ function joystick(x,y){
   $('#stick').style.transform='translate('+stick.x*73+'%,'+stick.y*73+'%)'
 }
 function walk(dt){
-  const right=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft'))+stick.x
-  const fwd=Number(held.has('w')||held.has('arrowup'))-Number(held.has('s')||held.has('arrowdown'))-stick.y
-  const speed=(isOutside()?4.7:1.67)*(held.has('shift')?1.8:1)/Math.max(1,Math.hypot(right,fwd))
+  let right=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft'))+stick.x
+  let fwd=Number(held.has('w')||held.has('arrowup'))-Number(held.has('s')||held.has('arrowdown'))-stick.y
+  const stair=room.door?.local(camera.position)
+  const near=stair&&Math.abs(stair.x)<2.05&&stair.z<13&&stair.z>-.4
+  if(guided){
+    if(right||fwd||!stair)guided=false
+    else{
+      const d=room.door.yaw-yaw
+      yaw+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*9))
+      pitch=T.MathUtils.damp(pitch,-.075-.16*T.MathUtils.smoothstep(stair.z,1,6),5,dt)
+      fwd=1
+      right=clamp(-stair.x*.76,-.3,.3)
+    }
+  }
+  const speed=(isOutside()?(near?2.94:4.7):1.67)*(held.has('shift')?1.8:1)/Math.max(1,Math.hypot(right,fwd))
   const targetX=(right*Math.cos(yaw)-fwd*Math.sin(yaw))*speed
   const targetZ=(-right*Math.sin(yaw)-fwd*Math.cos(yaw))*speed
   velocity.x=T.MathUtils.damp(velocity.x,targetX,17,dt)
@@ -580,15 +728,19 @@ function walk(dt){
     travel+=dist
     sound.foot(dist)
     if(isOutside()&&dist>0){
+      const next=room.door.local(c)
+      if(next.z<.17&&next.z>-.5&&Math.abs(next.x)<1.34){
+        visit('kv9',false,'walk');return
+      }
       for(const p of room.points){
-        if(Math.hypot(c.x-p.at[0],c.z-p.at[2])<1.28){visit(p.key);return}
+        if(p.key!=='kv9'&&Math.hypot(c.x-p.at[0],c.z-p.at[2])<1.28){visit(p.key);return}
       }
     }
     if(travel>1)$('#hints').style.opacity=0
   }
   walking=T.MathUtils.damp(walking,Math.min(1,dist/dt),12,dt)
   const bob=reduced?0:Math.sin(travel*8)*.013*walking
-  c.y=T.MathUtils.damp(c.y,floorY+bob,isOutside()?3.4:20,dt)
+  c.y=T.MathUtils.damp(c.y,floorY+bob,isOutside()&&!near?5.5:20,dt)
   if(Math.abs(c.y-floorY)<.0001&&walking<.001)c.y=floorY
 }
 function animate(now){
@@ -597,7 +749,7 @@ function animate(now){
   if(!lastFrame)lastFrame=now-16
   const delta=(now-lastFrame)/1000
   if(delta<.001)return
-  const dt=Math.min(delta,.066)
+  const dt=Math.min(delta,.10)
   lastFrame=now;totalTime+=dt
   if(panel.hidden)walk(dt)
   if(loading)return
@@ -616,7 +768,9 @@ function animate(now){
     if(panel.hidden){
       const bearing=((stops[id].bearing-radToDeg(yaw))%360+360)%360
       $('#tape').style.transform='translateX('+(-bearing*2.2)+'px)'
-      const area=room.where?.(x,z)||room.area
+      const outside=room.door?.local(camera.position)
+      const area=outside&&Math.abs(outside.x)<2.5&&outside.z>0&&outside.z<18
+        ? 'Entrance to KV 9' : room.where?.(x,z)||room.area
       if($('#area').textContent!==area)$('#area').textContent=area
       placeMarkers()
     }
@@ -625,13 +779,16 @@ function animate(now){
   // resolution and only pay for the sharpest frame while looking closely.
   if(!inspected&&cameraStationary>.23){
     inspected=true
-    room.detail?.inspect(camera,!panel.hidden||zoom>1.14)
+    const cover=panel.hidden?null:panel.querySelector('aside').getBoundingClientRect()
+    room.detail?.inspect(camera,!panel.hidden||zoom>1.14,cover,zoom)
   }
   const still=cameraStationary>.4
   const animated=air&&panel.hidden&&zoom<1.8
   if(still&&pixelRatio!==restRatio){pixelRatio=restRatio;changeResolution()}
   if(!lookChanged&&still&&(!animated||now-(room.lastDraw||0)<39))return
   if(!still){adaptiveResolution(delta);motionRatio=pixelRatio}
+  room.door?.render(camera)
+  room.illuminate?.resize(renderer)
   room.update?.(totalTime,camera)
   room.dust(totalTime,pixelRatio,zoom,animated)
   renderer.render(room.scene,camera)

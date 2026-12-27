@@ -1,61 +1,195 @@
-"""Bake the optional close-up texture level. Requires ImageMagick 7, torch,
-numpy, spandrel and the CC BY 4.0 2xNomosUni_span_multijpg weights (README).
-Run from the repository root. Pass --force to regenerate existing plates.
+"""Build registered, padded close-up tiles for the WebGL tour.
+
+The original photograph, when available, supplies spatial information.
+The existing UV plate supplies local colour and framing. See README for
+input layout. SPAN is only used on photographic textures, never data maps.
 """
 import hashlib
 import json
-import subprocess
+import math
 import sys
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 
+import cv2 as cv
+import numpy as np
 import spandrel
 import torch
 import torch.nn.functional as F
 
-WEIGHTS = Path("work/sr/2xNomosUni_span_multijpg.safetensors")
-assert hashlib.sha256(WEIGHTS.read_bytes()).hexdigest() == "bee2a9c082f2b8f6e7f5db504b36593c24a1a959511f587114c399ca58b9c92c"
-DEVICE = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
-DTYPE = torch.float32 if DEVICE == "cpu" else torch.float16
-model = spandrel.ModelLoader().load_from_file(str(WEIGHTS)).eval().to(device=DEVICE, dtype=DTYPE)
-tile, border = 640, 32
+cv.setNumThreads(5)
+ROOT = Path('public/close')
+CROPS = json.loads(Path('tools/rectangles.json').read_text())
+WEIGHTS = Path('work/sr/2xNomosUni_span_multijpg.safetensors')
+if hashlib.sha256(WEIGHTS.read_bytes()).hexdigest() != 'bee2a9c082f2b8f6e7f5db504b36593c24a1a959511f587114c399ca58b9c92c':
+    raise ValueError('Unexpected model file')
+DEVICE = 'mps' if torch.backends.mps.is_available() else ('cuda' if torch.cuda.is_available() else 'cpu')
+DTYPE = torch.float32 if DEVICE == 'cpu' else torch.float16
+MODEL = spandrel.ModelLoader().load_from_file(str(WEIGHTS)).eval().to(device=DEVICE, dtype=DTYPE)
+STEP, BORDER = 704, 32
+MAX_TILE, PAD = 1408, 12
+POOL = ThreadPoolExecutor(5)
+
+
+def original(room, index):
+    filename = Path('work', room, 'full'+str(index)+('' if room=='kv62' else '.jpg'))
+    if not filename.exists():
+        filename = filename.with_name('big'+str(index)+'.jpg')
+    photo = cv.imread(str(filename))
+    if photo is None:
+        raise FileNotFoundError(filename)
+    return photo
+
+
+def warp(room, spec, w, h):
+    index, scale, corners, *crop = spec
+    photo = original(room, index)
+    factor = max(photo.shape)/scale if scale else 1
+    quad = np.float32(corners).reshape(4,2)*factor
+    if crop:
+        x,y,r,b,s,t = crop[0]
+        quad = cv.perspectiveTransform(np.float32([[[x,y],[r,y],[r,b],[x,b]]]),
+            cv.getPerspectiveTransform(np.float32([[0,0],[s,0],[s,t],[0,t]]),quad))[0]
+    # The same UV endpoints as the room authoring pass.
+    dst = np.float32([[0,0],[w-1,0],[w-1,h-1],[0,h-1]])
+    transform = cv.getPerspectiveTransform(quad,dst)
+    return cv.warpPerspective(photo,transform,(w,h),flags=cv.INTER_CUBIC,borderMode=cv.BORDER_REPLICATE)
+
+
+def tone_match(photo, base):
+    # Match slow changes of white balance and exposure. Do not copy the
+    # compression artefacts or the painted edges of the low-resolution image.
+    h,w=photo.shape[:2]
+    def mean(img):
+        tiny=cv.resize(img,(max(w//20,4),max(h//20,4)),interpolation=cv.INTER_AREA)
+        return cv.GaussianBlur(tiny.astype(np.float32),(0,0),1.5)
+    ratio = np.clip((mean(base)+14)/(mean(photo)+14),.35,2.8)
+    balanced=(photo.astype(np.float32)+14)*cv.resize(ratio,(w,h),interpolation=cv.INTER_CUBIC)-14
+    return np.clip(balanced,0,255).astype(np.uint8)
+
+
+def align(key, base):
+    h,w=base.shape[:2]
+    room,name=key.split('/')
+    # Nominal scale at the input of the 2x network. Reserve most of the
+    # sample budget for broad walls and detailed painted ceilings.
+    factor=1.55
+    if room=='kv9':
+        factor=2.1
+        if name in ['boats','rites','passage','columns','guardians','amduat','spell','words','sun-disc','crossing','g-sky','h-sky','daylight','frontal']:
+            factor=3.1
+        if name in ['cedar','planks','coils','cobra','osiris','vulture','nut','gates','caverns']:
+            factor=1.65
+        if name=='boats': factor=4.4
+    if key in ['kv17/people','kv17/measures','kv62/north']: factor=1.23
+    if key in ['kv62/east','kv62/west','kv17/offering','kv17/white','kv17/jackal']: factor=1.85
+    if name in ['floor','limestone','wood','rock']:factor=1.1
+    if key=="kv9/rock":factor=2.4
+    W,H=round(w*factor),round(h*factor)
+    if key in CROPS:
+        image=warp(room,CROPS[key],W,H)
+        if key=='kv9/planks':
+            image=cv.addWeighted(image,1,cv.GaussianBlur(image,(0,0),25),-1,104)
+    elif key=='kv9/caverns':
+        x=round(937*factor)
+        right=round(1325*factor)
+        a=warp(room,[52,900,[86,88,478,72,479,662,5,678]],x,H)
+        b=warp(room,[53,900,[247,97,798,96,887,669,210,673]],right,H)
+        overlap=x+right-W
+        d=np.linspace(0,1,overlap,dtype=np.float32)[None,:,None]
+        a[:,-overlap:]=a[:,-overlap:]*(1-d)+b[:,:overlap]*d
+        image=np.hstack([a,b[:,overlap:]])
+    elif key in ['kv17/white','kv17/jackal']:
+        image=cv.resize(base,(W,H),interpolation=cv.INTER_CUBIC)
+        if name=='white':
+            spec=[79,850,[118,41,482,25,506,836,99,835]]
+            top=round(H*.09)
+        else:
+            spec=[111,540,[18,4,391,4,399,498,19,498]]
+            top=round(H*.225)
+        bottom=round(H*.813)
+        image[top:bottom]=warp(room,spec,W,bottom-top)
+    else:
+        image=cv.resize(base,(W,H),interpolation=cv.INTER_CUBIC)
+    calibrated=tone_match(image,base)
+    def gray(a):
+        return cv.GaussianBlur(cv.cvtColor(cv.resize(a,(270,270),interpolation=cv.INTER_AREA),cv.COLOR_BGR2GRAY),(0,0),1.25)
+    registration=np.corrcoef(gray(calibrated).flatten(),gray(base).flatten())[0,1]
+    if registration<.80:
+        raise ValueError(f'{key} registration failed ({registration:.3f})')
+    # Suppress low-amplitude JPEG grit without smoothing across dark ink.
+    smooth=cv.bilateralFilter(calibrated,5,26,2)
+    return cv.addWeighted(smooth,.78,calibrated,.22,0),registration
 
 
 @torch.inference_mode()
-def enhance(source, width, height, out):
-    raw = subprocess.check_output(["magick", source, "-depth", "8", "rgb:-"])
-    img = torch.frombuffer(bytearray(raw), dtype=torch.uint8).reshape(height, width, 3)
-    result = torch.empty((height*2, width*2, 3), dtype=torch.uint8)
-    for y in range(0, height, tile):
-        for x in range(0, width, tile):
-            # Discard the overlap so the edges of tiles never form a grid.
-            top, left = max(0, y-border), max(0, x-border)
-            patch = img[top:y+tile+border, left:x+tile+border]
-            p = patch.permute(2, 0, 1)[None].contiguous().to(DEVICE, DTYPE) / 255
-            # Average mirrored estimates. Bound local changes against cubic
-            # interpolation to limit invented detail on damaged plaster.
-            prediction = sum(model(p.flip(axes)).flip(axes).float()
-                             for axes in ([], [2], [3], [2, 3])) * .25
-            base = F.interpolate(p.float(), scale_factor=2, mode="bicubic", align_corners=False)
-            mixed = base + .82 * (prediction - base).clamp(-.16, .16)
-            i, j = 2*(y-top), 2*(x-left)
-            pixels = mixed[0, :, i:i+tile*2, j:j+tile*2].permute(1, 2, 0)
-            result[2*y:2*(y+tile), 2*x:2*(x+tile)] = (pixels.clamp(0, 1)*255).round().byte().cpu()
-    subprocess.run(["magick", "-size", f"{width*2}x{height*2}", "-depth", "8", "rgb:-",
-                    "-quality", "87", "-define", "webp:method=5", out],
-                   input=result.numpy().tobytes(), check=True)
+def enhance(photo):
+    height,width=photo.shape[:2]
+    img=torch.from_numpy(cv.cvtColor(photo,cv.COLOR_BGR2RGB))
+    result=torch.empty((height*2,width*2,3),dtype=torch.uint8)
+    for y in range(0,height,STEP):
+        for x in range(0,width,STEP):
+            top,left=max(0,y-BORDER),max(0,x-BORDER)
+            patch=img[top:y+STEP+BORDER,left:x+STEP+BORDER]
+            p=patch.permute(2,0,1)[None].contiguous().to(DEVICE,DTYPE)/255
+            prediction=MODEL(p).float()
+            base=F.interpolate(p.float(),scale_factor=2,mode='bicubic',align_corners=False)
+            # Limit the network to a small residual in the original colour space.
+            mixed=base+.68*(prediction-base).clamp(-.088,.088)
+            i,j=2*(y-top),2*(x-left)
+            pixels=mixed[0,:,i:i+STEP*2,j:j+STEP*2].permute(1,2,0)
+            result[2*y:2*(y+STEP),2*x:2*(x+STEP)]=(pixels.clamp(0,1)*255).round().byte().cpu()
+    return cv.cvtColor(result.numpy(),cv.COLOR_RGB2BGR)
 
 
-manifest = {}
-for room in ("kv9", "kv17", "kv62"):
-    for source in sorted(Path("public", room).glob("*.webp")):
-        if source.stem in ("thumb", "rock", "cedar", "planks", "floor", "wood", "end", "front", "limestone"):
-            continue
-        key = f"{room}/{source.stem}"
-        out = Path("public/detail", key+".webp")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        w, h = map(int, subprocess.check_output(["magick", "identify", "-ping", "-format", "%w %h", source]).split())
-        if not out.exists() or "--force" in sys.argv:
-            enhance(source, w, h, out)
-        manifest[key] = [w*2, h*2]
-        print(key, w*2, h*2, out.stat().st_size, flush=True)
-Path("src/detail.json").write_text(json.dumps(manifest, separators=(",", ":"))+"\n")
+def encode(path,block):
+    if not cv.imwrite(str(path),block,[cv.IMWRITE_WEBP_QUALITY,90]):
+        raise OSError(path)
+    return path.stat().st_size
+
+
+def bake(key):
+    directory=ROOT/key
+    directory.mkdir(parents=True,exist_ok=True)
+    base=cv.imread('public/'+key+'.webp')
+    image,registration=align(key,base)
+    hi=enhance(image)
+    h,w=hi.shape[:2]
+    cols,rows=math.ceil(w/MAX_TILE),math.ceil(h/MAX_TILE)
+    a,b=math.ceil(w/cols),math.ceil(h/rows)
+    # Constant tile dimensions within a plate. Padding gives the GPU valid
+    # neighbours across tile edges and through the useful mip levels.
+    padded=cv.copyMakeBorder(hi,PAD,PAD+b*rows-h,PAD,PAD+a*cols-w,cv.BORDER_REPLICATE)
+    jobs=[]
+    for j in range(rows):
+        for i in range(cols):
+            block=padded[j*b:(j+1)*b+PAD*2,i*a:(i+1)*a+PAD*2]
+            jobs.append(POOL.submit(encode,directory/f'{j*cols+i}.webp',block))
+    size=sum(job.result() for job in jobs)
+    record=[w,h,a,b]
+    print(key,record,f'{registration:.3f}',size,flush=True)
+    return record
+
+
+if __name__=='__main__':
+    path=Path('src/detail.json')
+    manifest=json.loads(path.read_text()) if path.is_file() else {}
+    plates=[str(p.relative_to('public').with_suffix('')) for p in sorted(Path('public').glob('kv*/*.webp'))
+            if p.stem not in ('thumb','front','end') and str(p)!='public/kv62/rock.webp']
+    order=['kv9/boats','kv9/king','kv17/nephthys','kv62/north']
+    force='--force' in sys.argv
+    selected=set(sys.argv[1:])-{'--force'}
+    if selected.difference(plates):raise ValueError(f'Unknown keys: {selected.difference(plates)}')
+    failures=[]
+    for key in dict.fromkeys(order+plates):
+        if selected and key not in selected:continue
+        if not force and not selected and len(manifest.get(key,[]))==4:
+            w,h,a,b=manifest[key]
+            if all((ROOT/key/f'{i}.webp').exists() for i in range(math.ceil(w/a)*math.ceil(h/b))):continue
+        try:
+            manifest[key]=bake(key)
+            path.write_text(json.dumps(dict(sorted(manifest.items())),indent=None)+'\n')
+        except Exception as error:
+            failures.append(key)
+            print('ERROR',key,error,flush=True)
+    if failures:raise RuntimeError(failures)

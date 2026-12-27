@@ -44,12 +44,17 @@ export async function plates(scene){
       }
     }
   }
-  function finish(){
+  function finish(preview){
     image?.dispose()
     const rank=({key})=>priority.includes(key)?priority.indexOf(key):50
     queue.sort((a,b)=>rank(a)-rank(b))
-    const ready=Promise.all(Array.from({length:6},worker))
-    return {ready,dispose(){disposed=true}}
+    let loading
+    function upgrade(){
+      if(!loading)loading=Promise.all(Array.from({length:4},worker))
+      return loading
+    }
+    if(!preview)upgrade()
+    return {upgrade,get ready(){return loading},dispose(){disposed=true}}
   }
   return {create,defer,finish}
 }
