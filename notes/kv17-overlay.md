@@ -2,7 +2,7 @@
 
 The overlay locates 239 groups on the 17 painted plates and the star ceiling in [the reconstruction](kv17.md). Coordinates are fractions of the upright WebP in `public/kv17`, measured from the top left. Each entry gives the plate name without its extension, left, top, right, bottom, category, short reading, explanation and source. The rectangles were checked against the images. They mark points of interest, sometimes inside a longer inscription.
 
-The number counts locations. Parts of the photographic plates repeat, particularly the bands in `people`, the royal header in `back` and `jackal`, and several pillar faces. A repeated cartouche does not supply independent evidence for its reading.
+The count refers to locations. The revised [photographic assembly](kv17-audit.md) gives every reading one placement. Similar cartouches and inscription formulas recur in the actual paintings.
 
 ## How to read the labels
 

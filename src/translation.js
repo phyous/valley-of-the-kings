@@ -12,7 +12,7 @@ export function translator(camera,refresh,frame){
   const button=$('#translate'),layer=$('#lettering'),card=$('#english')
   const aim=$('#aim'),more=$('#readingMore'),detail=$('#readingDetail')
   const back=$('#prevPhrase'),next=$('#nextPhrase'),source=$('#readingSource'),panel=$('#reading')
-  const pins=Array.from({length:7},()=>{
+  const pins=Array.from({length:5},()=>{
     const el=document.createElement('button')
     el.className='phrase'
     el.hidden=true
@@ -21,7 +21,7 @@ export function translator(camera,refresh,frame){
     return el
   })
   let room,key,active=false,pinned,current,dirty=true,rayAt=null,last='',ancient=false
-  let options=[],elapsed=0,failed=false,followPassage=false
+  let options=[],settleAt=0,failed=false,followPassage=false
   const allowed=row=>!ancient||!late(row)
   const selected=()=>room?.letters
   const requested=()=>new URL(location.href).searchParams.get('translate')==='1'
@@ -39,6 +39,10 @@ export function translator(camera,refresh,frame){
     panel.querySelector('aside').inert=on
     layer.hidden=!on
     pinned=current=rayAt=null
+    last=''
+    settleAt=0
+    layer.classList.remove('in-motion')
+    for(const el of pins)el.hidden=true
     followPassage=false
     selected()?.mark(null)
     dirty=true
@@ -165,14 +169,29 @@ export function translator(camera,refresh,frame){
   function update(now,view){
     if(!active)return
     const past=document.body.classList.contains('ancient')
+    // Never cycle a fixed pool of visible buttons through different
+    // inscriptions while the camera moves. A single reticle stays centred.
+    if(last&&last!==view){
+      settleAt=now+135
+      if(!layer.classList.contains('in-motion')){
+        layer.classList.add('in-motion')
+        selected()?.mark(null)
+        aim.classList.remove('found')
+        aim.style.left=aim.style.top='50%'
+        options=[]
+        current=null
+        explain(false)
+        for(const el of pins)el.hidden=true
+      }
+    }
     if(last!==view||past!==ancient){
       last=view
       ancient=past
       pinned=rayAt=null
       dirty=true
     }
-    if(!dirty||now-elapsed<55)return
-    elapsed=now;dirty=false
+    if(!dirty||now<settleAt)return
+    dirty=false
     const w=innerWidth,h=innerHeight
     const cx=w*.5,cy=h*.5
     const x=rayAt?.x??cx,y=rayAt?.y??cy
@@ -195,7 +214,7 @@ export function translator(camera,refresh,frame){
         near.push({...candidate,x:u,y:v,gap,score:gap+6*dist})
       }
       for(const o of near.sort((a,b)=>a.score-b.score).slice(0,23)){
-        if(options.some(k=>Math.hypot(o.x-k.x,o.y-k.y)<30))continue
+        if(options.some(k=>Math.hypot(o.x-k.x,o.y-k.y)<43))continue
         if(!book.visible(camera.position,o))continue
         options.push(o)
         if(options.length===pins.length)break
@@ -212,12 +231,15 @@ export function translator(camera,refresh,frame){
       el.setAttribute('aria-label',labels[item.row[5]]+' · '+item.row[6])
       el.style.transform='translate('+item.x.toFixed(1)+'px,'+item.y.toFixed(1)+'px)'
     }
-    const ax=match?.x??(match?x:cx),ay=match?.y??(match?y:cy)
+    // Auto discovery may select the closest word, but must never pull
+    // the crosshair sideways as a new candidate comes into range.
+    const ax=pinned?.x??(rayAt?x:cx),ay=pinned?.y??(rayAt?y:cy)
     aim.style.left=ax+'px';aim.style.top=ay+'px'
     card.style.setProperty('--aim-y',ay+'px')
     card.classList.toggle('above',ay>h*.53)
     card.classList.toggle('left',ax>w*.5+1)
     display(match)
+    layer.classList.remove('in-motion')
     room.scene.userData.refresh=true
     refresh()
   }
@@ -238,7 +260,7 @@ export function translator(camera,refresh,frame){
     },
     tap(x,y){
       if(!active)return
-      pinned=null;rayAt={x,y}
+      settleAt=0; pinned=null;rayAt={x,y}
       dirty=true;refresh()
     }
   }

@@ -1,6 +1,7 @@
 // Reconstructed around the modern visitor path, in metres. See notes/kv9.md for
 // the measured sections, photographic plates, and limits of the reconstruction.
 import * as T from 'three'
+import { entranceUV } from './entrance.js'
 import { plates } from './plates.js'
 
 const { abs, max, min, exp, cos, ceil } = Math
@@ -23,7 +24,9 @@ function upperFloor(z) {
 }
 const floor = z => z > 5.7 ? upperFloor(z) : z > 0 ? min(.2,z*.06) :
   z > -F ? z*2.72/F : z > -G ? -2.72+(z+F)*.51/(G-F) :
-  z > -16.35 ? -3.23 : z > -28.8 ? -3.23+(z+16.35)*2.22/12.45 : -5.45
+  z > -16.35 ? -3.23 : z > -28.8 ? -3.23+(z+16.35)*2.22/12.45 :
+  z > -31.50 ? -5.45+(z+28.8)*.10/2.70 :
+  z > -doorJ ? -5.55+(z+31.50)*.08/1.79 : -5.63+(z+doorJ)*.03/.54
 const eye = z => 1.7 + floor(z)
 // In walking order from corridor B to the threshold of the burial chamber.
 // Comparisons with other copies of a funerary book are identified in the story.
@@ -60,7 +63,7 @@ const points = [
     at:[-2.14,3.12,26.63], view:[.64,eye(26.57),26.57], zoom:1.29,
     label:'Corridor C · high recess', title:'Writing around a corner',
     kind:'Architecture', translation:'The fourth hour of the Book of Gates continues into the south recess.',
-    story:'Above head height the wall suddenly retreats by more than half a metre. Stand in the middle of the passage and there is a matching opening across from you. What went on these high shelves?\n\nWe know much more about what the painters put inside them. On this side they carried the story of the fourth hour of night into the recess. Across the passage they were working on another account of the underworld called the Book of Caverns.\n\nAcross an uninterrupted surface you can follow a row of figures as easily as a line in a picture book. Here the upper row disappears behind the corner while the stories underneath can continue across the face of the rock.\n\nThe lettering here comes from another photographed stretch of wall. We can use the survey to recover something of the experience of following the original. A reader walking down the passage would have to stop, move closer and peer inside.\n\nAmong the pictures made for this very hour is a serpent swallowing the hours themselves. The drawing in the survey shows how the artists managed to give a stretch of time a body small enough to fit into a mouth.',
+    story:'Above head height the wall suddenly retreats by more than half a metre. Stand in the middle of the passage and there is a matching opening across from you. What went on these high shelves?\n\nWe know much more about what the painters put inside them. On this side they carried the story of the fourth hour of night into the recess. Across the passage they were working on another account of the underworld called the Book of Caverns.\n\nAcross an uninterrupted surface you can follow a row of figures as easily as a line in a picture book. Here the upper row disappears behind the corner while the stories underneath can continue across the face of the rock.\n\nThe camera caught the writing deep in shadow. We can see the columns more easily than we can read the individual signs. We can use the survey to recover something of the experience of following the original. A reader walking down the passage would have to stop, move closer and peer inside.\n\nAmong the pictures made for this very hour is a serpent swallowing the hours themselves. The drawing in the survey shows how the artists managed to give a stretch of time a body small enough to fit into a mouth.',
     source:'Read the survey of corridor C and its two recesses', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
     related:[
       ['Compare the recess on the opposite wall',gallery('19172jpg')],
@@ -115,7 +118,7 @@ const points = [
     at:[-2.19,1.41,7.13], view:[.48,eye(7.18),7.18], zoom:1.96,
     label:'Corridor D · low recess', title:'The beer that saved humanity',
     kind:'Recorded text', translation:'The Book of the Heavenly Cow tells how Re withdrew to the sky.',
-    story:'You could walk straight past this little recess near the floor and miss the story of how the human race nearly came to an end. The survey records part of the Book of the Heavenly Cow here. The writing in this reconstruction comes from elsewhere in the tomb.\n\nIn the story, people rebel against the sun god Re. He sends his own eye to punish them. It takes the form of a ferocious goddess called Sekhmet, who comes close to killing everyone.\n\nSending an eye on an errand sounds strange until you picture how the sun operates. Re can stay in the sky while his burning rays reach people far below. In Egyptian stories that power could have a mind of its own. The Eye could act as Re’s daughter.\n\nThe gods find a way to save the survivors. They dye a lake of beer red as blood. Sekhmet drinks her fill and her fury subsides. Humanity survives, but Re leaves the earth to live in the sky.\n\nIn the tale, the sky that carries Re away takes the shape of an enormous cow. The story explains something a visitor to this tomb could see every day outside. The sun still lights the world of human beings from an immense distance.',
+    story:'You could walk straight past this little recess near the floor and miss the story of how the human race nearly came to an end. The survey records part of the Book of the Heavenly Cow here. Here the railing blocks the bottom of the recess in the photograph. Only the upper fragment is shown.\n\nIn the story, people rebel against the sun god Re. He sends his own eye to punish them. It takes the form of a ferocious goddess called Sekhmet, who comes close to killing everyone.\n\nSending an eye on an errand sounds strange until you picture how the sun operates. Re can stay in the sky while his burning rays reach people far below. In Egyptian stories that power could have a mind of its own. The Eye could act as Re’s daughter.\n\nThe gods find a way to save the survivors. They dye a lake of beer red as blood. Sekhmet drinks her fill and her fury subsides. Humanity survives, but Re leaves the earth to live in the sky.\n\nIn the tale, the sky that carries Re away takes the shape of an enormous cow. The story explains something a visitor to this tomb could see every day outside. The sun still lights the world of human beings from an immense distance.',
     source:'Find the Book of the Heavenly Cow in the survey of corridor D', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
     related:[
       ['Read the story of the goddess and the red beer at UCL',ucl('religion/deitiescreation.html')],
@@ -134,7 +137,7 @@ const points = [
     ],
   },
   {
-    at:[2.07,2.59,3.83], view:[.59,eye(3.81),3.81], zoom:1.56, secondary:true,
+    at:[2.07,2.59,3.94], view:[.59,eye(3.94),3.94], zoom:1.56, secondary:true,
     label:'Chamber E · Book of Caverns', title:'Who should guard a grave?',
     kind:'Comparison', translation:'Anubis · A god of embalming and a guardian of graves.',
     story:'An animal that dug into a shallow grave could undo a family’s careful work in a single night. Why would anyone put a jackal in charge of the cemetery?\n\nThe long muzzle and pointed ears here belong to a figure bending towards a row of tightly wrapped bodies. Several Egyptian gods took this form. The best known, Anubis, watched over the work of the embalmers who prepared a body for burial.\n\nThere is a way to be more certain when a name survives. On a coffin found at Sedment a scribe wrote three signs for the sounds of the god’s Egyptian name. Then he drew a tiny jackal lying on a shrine.\n\nThat last sign was silent. It told a reader how to understand the sounds just before it. Without an equally clear label in this scene, we can recognise a guardian and leave his precise identity open.\n\nOne explanation for the choice of animal is that the Egyptians wanted its particular skills on their side. A creature that could find the most carefully hidden grave would make an excellent guard.',
@@ -156,7 +159,7 @@ const points = [
     ],
   },
   {
-    at:[2.07,1.97,2.19], view:[.59,eye(2.21),2.21], zoom:1.35,
+    at:[2.07,2.04,2.19], view:[.59,eye(2.21),2.21], zoom:1.35,
     label:'Chamber E · Book of Caverns', title:'The cauldron',
     kind:'Scene', translation:'Fifth division · The enemies of Re, guarded by two cobras.',
     story:'Egyptian embalmers went to great trouble to keep a dead person’s body together. They dried it, wrapped it in layers of linen and placed it inside a coffin. The body had to survive because parts of the person could return to it after death.\n\nEven the coverings could give the person back a recognisable form. Craftsmen shaped coffin lids like human figures and painted faces on them. A family might also provide a mask to fit over the wrapped head.\n\nHere the painters have carefully undone all that work. Four men hang upside down over a cauldron. Their feet line up along its rim and their bodies end at the neck. A cobra guards each side.\n\nTurn the scene around in your mind. Even if the men could stand again, they would still lack the mouths with which the blessed dead ate and spoke, the noses through which they could draw breath and the eyes with which they greeted the sun.\n\nIn the Book of Caverns these are enemies of Re, the sun god. Other scenes show the destruction of their heads and hearts. The punishment makes sense of the care taken with a burial. What these men have lost is the chance to live again.',
@@ -167,7 +170,7 @@ const points = [
     ],
   },
   {
-    at:[2.07,1.93,3.29], view:[.68,eye(3.29),3.29], zoom:1.96, secondary:true,
+    at:[2.07,1.87,3.46], view:[.68,eye(3.46),3.46], zoom:1.96, secondary:true,
     label:'Chamber E · Book of Caverns', title:'A witness under your ribs',
     kind:'Parallel text', translation:'“Do not stand against me as witness” · Book of the Dead, chapter 30A.',
     story:'An Egyptian woman named Hatnefer went to her grave with a gold chain. Hanging from it was a stone beetle engraved with a request that her own heart keep quiet.\n\nThe archaeologists who opened her tomb in 1936 found a chain made from fine gold wires plaited together. The beetle has a secret you can see only by turning it over. In the first line of the inscription a craftsman cut Hatnefer’s name across a patch where earlier writing had been erased.\n\nThe Egyptians believed the heart remembered what a person had done. When the gods judged Hatnefer it could testify against her. The spell on the beetle asked it to spare her.\n\nWe have no record of who was meant to wear it first. Whoever arranged Hatnefer’s burial made sure that when the spell was read, it was her heart that would hear the appeal.\n\nHere four dark red hearts hang below four heads in a bowl. They belong to enemies of the sun god, condemned to destruction. Hundreds of years before this wall was painted, Hatnefer had taken out the precaution of preparing her most important witness.',
@@ -300,10 +303,10 @@ const points = [
     ],
   },
   {
-    at:[-1.55,3.32,-2.44], view:[-.35,eye(-2.27),-2.27], zoom:2.62, secondary:true,
-    label:'First left pillar · painted band', title:'The tallest headdress',
+    at:[1.55,3.39,-2], view:[.35,eye(-2.16),-2.16], zoom:2.62, secondary:true,
+    label:'First right pillar · painted band', title:'The tallest headdress',
     kind:'Comparison', translation:'Amun · “The hidden one,” a god closely associated with Thebes.',
-    story:'The painter had very little room above the king’s head. Yet the dark figure in the gold kilt wears two tall plumes that take up almost a third of the available height.\n\nThose feathers recall the distinctive crown of Amun. His name means “the hidden one.” To a family living in Thebes, the city across the river, he was the great god of their own community. Over the centuries kings had built him an enormous temple complex at Karnak.\n\nYou can sometimes trace the religious map of Egypt through the names parents gave their children. A list of workers written on papyrus centuries before this tomb was cut preserves names linked to the gods of their home towns. A child near Koptos, north of Thebes, might be called Minhotep, meaning Min is content.\n\nEven this king carried the name of a god with him. Part of his throne name, Meryamun, means beloved of Amun. The same association could be proclaimed on a monument or heard in a person’s name.\n\nTwo plumes alone cannot settle the identity of every small figure in this procession. They do show how a painter worked at such a tiny scale. You can pick out that familiar headdress long before you could read a name.',
+    story:'Above the striped roof of Ptah’s shrine a procession of small gods crosses the pillar. The dark figure in the gold kilt wears two tall plumes that take up almost a third of the available height.\n\nThose feathers recall the distinctive crown of Amun. His name means “the hidden one.” To a family living in Thebes, the city across the river, he was the great god of their own community. Over the centuries kings had built him an enormous temple complex at Karnak.\n\nYou can sometimes trace the religious map of Egypt through the names parents gave their children. A list of workers written on papyrus centuries before this tomb was cut preserves names linked to the gods of their home towns. A child near Koptos, north of Thebes, might be called Minhotep, meaning Min is content.\n\nEven this king carried the name of a god with him. Part of his throne name, Meryamun, means beloved of Amun. The same association could be proclaimed on a monument or heard in a person’s name.\n\nTwo plumes alone cannot settle the identity of every small figure in this procession. They do show how a painter worked at such a tiny scale. You can pick out that familiar headdress long before you could read a name.',
     source:'Chabe01 · Photograph of the band of gods on the pillars', url:'https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_46.jpg',
     related:[
       ['Meet the gods worshipped in different Egyptian towns',ucl('religion/deitiesplaces.html')],
@@ -499,7 +502,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-.07,-11.86], view:[.34,eye(-11.89),-11.89], zoom:1.63,
+    at:[-1.55,-.07,-12.56], view:[.34,eye(-12.605),-12.605], zoom:1.63,
     label:'Corridor G · second hour of the Amduat', title:'The grain god’s boat',
     kind:'Parallel text', translation:'“The boat that carries Neper.”',
     story:'An Egyptian farmer sowing grain after the Nile flood had to part with food the family could have eaten. For a while there would be nothing to show for it but a patch of dark earth. Then the first green shoots would appear.\n\nBringing in the harvest took a whole team. Then someone had to separate the grain and grind it into flour. A little limestone worker in New York is still bent over a grinding stone. Someone in Egypt had that model made more than a thousand years before the painting of this boat.\n\nA pair of plants grows out of this boat, one at either end. Two figures stand on deck with a third kneeling between them. Another copy of the Amduat, the account of the sun’s night journey, tells us whose boat it is. It carries Neper. Egyptians gave the grain that fed them the identity of a god.\n\nThere is a lovely reversal here. In the valley a boat might take sacks of harvested grain on board for delivery. In the illustrated account, the stalks themselves have taken root on deck.\n\nIn the second hour of night his boat sails ahead of the sun. For anyone wondering how life could begin again underground, a field of grain offered a familiar answer.',
@@ -510,7 +513,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-.97,-12.33], view:[-.31,eye(-12.32),-12.32], zoom:1.69, secondary:true,
+    at:[-1.55,-.97,-13.265], view:[-.31,eye(-13.25),-13.25], zoom:1.69, secondary:true,
     label:'Corridor G · second hour', title:'Two rivals in one kilt',
     kind:'Interpretation', translation:'A two-headed god, sometimes identified with Horus and Seth.',
     story:'At first it looks as if two men have bumped into each other in the procession. Follow their shoulders down and the two heads share one gold shirt, one white kilt and a single pair of legs.\n\nAmong the gods of the second hour of night in a book called the Amduat, an early translator found a figure with just such a pair of heads. He put a question mark beside his identification. It is worth keeping that small piece of punctuation in mind as we try his idea out.\n\nOne suggestion is that these faces belong to Horus and Seth. If so, the two have come a long way. In Egyptian stories Seth killed his brother Osiris and took the throne. Osiris’s son Horus grew up to challenge his uncle in combat and in court.\n\nHorus won. Some accounts of the settlement gave Seth authority over the deserts. Even after a dispute that nearly tore the family apart, the two rivals each had a place in the world they had fought over.\n\nThe identification remains uncertain. But the artist has made the practical difficulty wonderfully clear. They can look in opposite directions. They have to walk together.',
@@ -521,7 +524,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-.13,-13.03], view:[.06,eye(-12.98),-12.98], zoom:1.56,
+    at:[-1.55,-.13,-14.315], view:[.06,eye(-14.24),-14.24], zoom:1.56,
     label:'Corridor G · second hour', title:'A passenger without a body',
     kind:'Interpretation', translation:'The head of Osiris and the White Crown, as identified in a parallel copy.',
     story:'A crocodile has taken over an entire boat. Its long tail rests against one end and its snout nearly touches the other. Just behind the front legs a human head seems to rise out of its back. A tall white crown grows beside it on a thin stalk.\n\nWe have several Egyptian copies of this voyage through the second hour of night. An early translator, E. A. Wallis Budge, thought the head belonged to Osiris, a king whose brother killed him and scattered his body. His wife Isis gathered the pieces so he could live again as ruler of the dead.\n\nIn Budge’s drawing the tall crown stands on its own. Another pair of crowns occupies the two ends of the boat. A vessel crowded with the emblems of kingship carries just a fragment of a king.\n\nThe belly and tail are more difficult to read than the crown. Budge called the creature a lizard. The team that surveyed this tomb saw a crocodile.\n\nHow much of an animal would you need to recognise it with certainty? Here a single head and a crown have given us a better chance of identifying the passenger than the whole length of the creature carrying him.',
@@ -532,7 +535,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-1.07,-13.22], view:[-.17,eye(-13.2),-13.2], zoom:1.92, secondary:true,
+    at:[-1.55,-1.07,-14.6], view:[-.17,eye(-14.57),-14.57], zoom:1.92, secondary:true,
     label:'Corridor G · second hour', title:'Three seats beside the river',
     kind:'Parallel text', translation:'Three seated gods with the wrapped bodies of mummies.',
     story:'In the middle of a long file of people on foot, three gods have been given chairs. Their knees make square corners and the seats are picked out in red and gold. The central figure has a human face. His neighbours have animal heads.\n\nThe pointed ears on one side belong to a jackal. On the other side the artist has squeezed a pair of horns into the narrow space beneath the writing. In the account of the second hour of night, the early translator E. A. Wallis Budge gives the god in the middle a name, Akhabit.\n\nAnother copy of this scene describes the three as wrapped like mummies. Even sitting among so many lively companions, they can scarcely move.\n\nThe story gives their whole company a way to answer the approaching sun god. He speaks first. At the sound of his voice, their throats fill with breath and they can speak back to him.\n\nTheir first breath turns out to be the start of a working day. The passage goes on to tell how the company supplies the sun god’s followers with green plants from the fields and brings water to the spirits. The stillest figures on the wall belong to a busy household.',
@@ -543,7 +546,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-.15,-14.29], view:[-.08,eye(-14.21),-14.21], zoom:1.69,
+    at:[-1.55,-.15,-16.205], view:[-.08,eye(-16.085),-16.085], zoom:1.69,
     label:'Corridor G · second hour', title:'A rattle as tall as a woman',
     kind:'Symbol', translation:'Sistrum · A ritual rattle associated with Hathor.',
     story:'In an Egyptian temple, a woman could make music for the goddess Hathor by shaking a small rattle called a sistrum. Metal pieces slid along wires and struck one another as she moved her wrist. Hathor was associated with music, dancing and joy.\n\nThe instrument on this boat would take some lifting. Its handle stands on the deck between two women and its top reaches as high as their heads. The golden face with cow’s ears belongs to Hathor herself. Her face often decorated the real instruments.\n\nTo see how a maker kept the moving parts from flying off the frame, examine the surviving wires of the much later instrument in New York. At the ends they turn into little ducks’ heads. The sliding metal disks have gone, but you can still see where they ran.\n\nThis is part of the fleet that travels with the sun through the night. Alongside an instrument enlarged to the size of a person, the artist found space for a passenger so small you might miss it, a beetle beside the woman on the right.\n\nThe words above one woman in a parallel drawing describe the boats themselves sending out their voices. It would be hard to think of a more fitting cargo.',
@@ -554,7 +557,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-.8,-14.88], view:[-.2,eye(-14.91),-14.91], zoom:1.86, secondary:true,
+    at:[-1.55,-.8,-17.09], view:[-.2,eye(-17.135),-17.135], zoom:1.86, secondary:true,
     label:'Corridor G · second hour', title:'When the grain failed to arrive',
     kind:'Historical context', translation:'Three gods with ears of grain growing from their hair.',
     story:'The three men with what look like long rabbits’ ears are wearing grain in their hair. To the people who worked in these corridors, grain was also a wage.\n\nA related drawing of this night journey helps you pick out two different sets of grain bearers. Three have a pair of ears of grain each. The next three carry a stalk in the left hand. For a glimpse of what those little plants meant in a worker’s household we can turn to a quite different kind of writing.\n\nEarlier in the same dynasty, during the reign of Ramesses III, the royal tomb workers’ rations ran late. The scribe Amennakht recorded what happened next. The men walked past a guard post shouting “We are hungry!” and sat down behind a temple.\n\nThe protest lasted for days. In the account preserved in Turin the men name the other things they have run short of, including fish and greens. They ask for their words to be written down and sent right up to the king.\n\nFor the gods in this procession the fields of the afterlife supplied food in abundance. The families who made the pictures sometimes had to fight to get their share.',
@@ -565,7 +568,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-1.535,-13.56], focus:[-1.56,-1.535,-13.56], view:[.11,eye(-13.56),-13.56], zoom:1.45,
+    at:[-1.55,-1.535,-15.11], focus:[-1.56,-1.535,-15.11], view:[.11,eye(-15.11),-15.11], zoom:1.45,
     label:'Corridor G · visitors in Roman Egypt', title:'The visitor in red ink', slug:'a-doctor-with-a-torch',
     kind:'Greek inscription', translation:'Παμώνθης · Pamonthes, an Egyptian name meaning “man of Montu,” a god worshipped here at Thebes.',
     story:'Under the feet of the gods, a visitor wrote his name in red ink. You can still see it twice, once on each line. The letters are Greek. The name, Pamonthes, is Egyptian.\n\nPamonthes lived in Roman Egypt, where Greek was widely used in writing. When he walked in, this tomb was already over a thousand years old. Travellers came to see what many believed was the burial place of Memnon, a hero who fought at Troy. Hundreds left messages. Some even reviewed the paintings.\n\nCompare the names at the start of the two lines. The first reads Παμώνθης. The second, Παμώνθου, means “of Pamonthes”. Visitors often gave their own name followed by their father’s. We may be seeing the names of a father and son who were both called Pamonthes.\n\nA century ago the scholar Jules Baillet photographed the wall and spotted a clue to the date. Another visitor, Apollonios, had scratched an account of his visit into the plaster. He came in the fifteenth year of Emperor Antoninus Pius, in the middle of the second century AD. The red ink lies over his cuts. That tells us Pamonthes came later.\n\nApollonios gave his father’s name too. His father was also called Apollonios.',
@@ -577,7 +580,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-1.819,-14.07], view:[-.26,eye(-14.07),-14.07], zoom:2.41, secondary:true,
+    at:[-1.55,-1.819,-15.875], view:[-.26,eye(-15.875),-15.875], zoom:2.41, secondary:true,
     label:'Corridor G · visitors in Roman Egypt', title:'Three lines from Januarius',
     kind:'Latin inscription', translation:'Vidi et miravi locum · “I saw and marvelled at this place.”',
     story:'Above the women’s heads are faint red marks in three short lines. A century ago you could still read a visitor’s verdict on this tomb. His name was Januarius and he was impressed.\n\nMost ancient visitors who wrote here used Greek. Januarius chose Latin. Two letters after his name, PP, may even tell us his profession. Jules Baillet, who recorded the inscription, understood them as the title of a senior Roman soldier.\n\nThe next line begins VIDI, “I saw”. Then comes ET, “and”. It was the third word, MIRAVI, that made the scholar stop. A writer trained in classical Latin would have written miratus sum to express his wonder. Januarius has made the two verbs sound like a pair.\n\nHis three lines spanned just 25 centimetres. In Baillet’s photograph you can make out the last word on a line by itself, LOCVM. It means “place.” He was describing this very corridor.\n\nBaillet even found a visitor who had used the more formal expression. His name was Palladius. Between them the two men have left us a glimpse of the different kinds of Latin a traveller might have heard in Egypt.',
@@ -590,7 +593,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-2.23,-14.61], view:[-.24,eye(-14.6),-14.6], zoom:1.93, secondary:true,
+    at:[-1.55,-2.23,-16.685], view:[-.24,eye(-16.67),-16.67], zoom:1.93, secondary:true,
     label:'Corridor G · third hour', title:'A falcon among the mourners',
     kind:'Divine emblem', translation:'The falcon of Sokar on a ceremonial pole.',
     story:'A pale bird interrupts the line of people. A painter who wanted it to meet them at eye level had a simple solution. Give it a perch as tall as a man’s chest.\n\nIn the English translation of this procession the bird gets a line almost to itself. It comes after the name of one god and before two others. The translator calls its perch a standard, the kind of pole on which you could carry the emblem of a god in a procession.\n\nIn the third hour of the sun’s underground journey, this bird stands for Sokar, a god associated with the dead. In another copy of the book four women in the same group have names connected with mourning.\n\nTheir grief had a particular rhythm. The inhabitants of this region spoke words of praise when the sun god arrived. As his light moved on, they began to weep.\n\nA few lines further on, the text gives this same company a job with consequences far beyond the tomb. They help make the Nile flow. A farmer watching the river rise in the fields above would have had a great deal to thank these mourners for.',
@@ -601,7 +604,7 @@ const points = [
     ],
   },
   {
-    at:[1.55,-.01,-14.92], view:[.27,eye(-14.93),-14.93], zoom:1.65, secondary:true,
+    at:[1.55,-.01,-13.53], view:[.27,eye(-13.545),-13.545], zoom:1.65, secondary:true,
     label:'Corridor G · first hour scene', title:'When the sun needs a light',
     kind:'Parallel text', translation:'“Give me light and be my guides” · Re addresses the gods.',
     story:'Who would ever need to carry a light for the sun? In the opening hour of the Egyptian night, the sun god himself asks for help finding his way in the dark.\n\nBeside the seated singers stand women with straight arms and long pale dresses. The accompanying text in another copy names twelve goddesses whose job is to guide him.\n\nIn the illustrated account the women stand with their hands at their sides. You could walk past them without seeing anyone carry a torch. The writing supplies a distinction the pictures alone would hardly let us guess. One company of women opens gates. Another shows the way.\n\nThere is a family connection behind his request. Re tells the gods assembled here that he made them out of his own body. The creator now depends on his children to take him safely through a country they know better than he does.\n\nThe god’s hosts have a request of their own. In their answering speech they ask him to light the darkness for them. Each side of the exchange needs something the other can give.',
@@ -612,7 +615,7 @@ const points = [
     ],
   },
   {
-    at:[1.55,-.07,-16.53], view:[-.33,eye(-16.46),-16.46], focus:[1.55,-.07,-16.49], zoom:1.32,
+    at:[1.55,-.07,-15.945], view:[-.33,eye(-15.84),-15.84], focus:[1.55,-.07,-15.885], zoom:1.32,
     label:'Corridor G · first hour scene', title:'Nine voices, three faces',
     kind:'Parallel text', translation:'“The gods who praise Re.”',
     story:'When the sun god entered the land of the dead at dusk, a group of gods gathered to welcome his boat with a song of praise.\n\nThere are enough people in this part of the painting to make it easy to lose your place. Begin with the group of women standing upright with their arms at their sides. Those are the guides. For the welcoming party, move to the figures next to them whose elbows are bent.\n\nThe nine singers are here. Each holds up both hands, the gesture people used when addressing a god. At first they seem to be copies of one another. Then you notice that three have human faces, three have pointed jackal ears, and three have long crocodile jaws.\n\nIn another copy of the story each has a name. The arrangement helped a reader keep track of a whole crowd of individuals, three at a time, as the sun passed through their stretch of the night.\n\nNow compare the baboons in the nearby scene. Count them and you will find another nine, arranged in threes as well. The little squares work almost like the spaces in a seating plan. You can pick out the place of one singer without losing track of the rest of the company.',
@@ -623,7 +626,7 @@ const points = [
     ],
   },
   {
-    at:[1.55,-.78,-16.12], view:[.12,eye(-16.08),-16.08], zoom:1.24, secondary:true,
+    at:[1.55,-.78,-15.33], view:[.12,eye(-15.27),-15.27], zoom:1.24, secondary:true,
     label:'Corridor G · first hour scene', title:'Four heads above the gold',
     kind:'Divine names', translation:'Four figures linked with Re, Atum, Khepri and Osiris.',
     story:'Four dark heads poke out above four golden shapes. The faces look so much alike that the quickest way to tell one figure from another is to read the small signs beside them.\n\nThis is a useful place to begin comparing inscriptions before you know what they say. Take one little cluster of signs at a time and find out how far along the next caption you can get before the pattern changes.\n\nIn another copy of the scene, each name ends with the name of a god. Three belong to different ways of imagining the sun. Re is the sun itself, Atum the creator and Khepri the new sun coming into being.\n\nThe fourth is Osiris, ruler of the dead. In the very first hour of the night the artist has brought the sun and the god it will meet underground into the same little group.\n\nTheir position matters too. The figures belong to a procession going ahead of the sun’s boat. As the night begins, one of the names in front of the traveller already points towards the morning, when the sun will take the form of Khepri again.',
@@ -711,7 +714,7 @@ const points = [
     ],
   },
   {
-    at:[1.55,-.28,-24.32], view:[-.44,eye(-24.11),-24.11], zoom:1.7,
+    at:[-1.55,-.32,-21.77], view:[.44,eye(-21.61),-21.61], zoom:1.7,
     label:'Corridor H · tenth hour detail', title:'A child in a crown',
     kind:'Gesture', translation:'A finger to the mouth marks childhood.',
     story:'A small figure sits beside two snakes with a finger pressed to her mouth. If you saw that gesture today you might think she was asking for quiet. To someone reading an Egyptian painting, it was a clue to her age. This goddess is a child.\n\nIn another copy of the tenth hour of the sun’s night journey, a pair of young goddesses sits on either side of a red sun. One wears the tall White Crown of southern Egypt. The other wears the Red Crown of the north. Both bring a finger to the mouth.\n\nThe crowns identify the two halves of the kingdom. The gesture lets you recognise the children even when their proportions and their elaborate headgear make them look much older.\n\nOn a much later statuette of the child Horus in New York, the pointing finger has broken away. Can you still recognise a child? The sculptor gave him a plump body and little rolls of flesh at the throat. A lock of hair once hung from the crown. In a small sculpture that has taken a few knocks it helps to have more than one clue.',
@@ -757,7 +760,7 @@ const points = [
     ],
   },
   {
-    at:[-2.07,-3.39,-30.65], view:[-.29,eye(-30.62),-30.62], zoom:2.08, secondary:true,
+    at:[-2.07,-3.39,-29.49], view:[-.29,eye(-30.74),-30.74], zoom:2.08, secondary:true,
     label:'Chamber I · south wall', title:'One letter you can read',
     kind:'Sound sign', translation:'A single ripple of water writes the consonant n.',
     story:'Here is a piece of Egyptian writing you can learn in a few seconds. Find a short horizontal zigzag like the ripples on a pond. Now say the first sound in the word “Nile.”\n\nA single ripple could write that sound, n. The scribe could use it even in a word that had nothing to do with water. Scan the next few columns and see how often it turns up.\n\nAn Egyptian child learning to write had a much bigger task. Some signs stood for two consonants together and others for three. A whole picture at the end of a word might add no sound at all. It could tell the reader what sort of thing the writer was talking about.\n\nImagine writing a modern name. Nina would call for two of those little waves. You have just used an Egyptian picture twice without drawing anything to do with the person herself.\n\nOn a coffin found at Sedment you can try it with an ancient name. The ripple is the middle of three sound signs used to write the Egyptian name of Anubis. The little jackal that follows tells you the word names a god.',
@@ -768,7 +771,7 @@ const points = [
     ],
   },
   {
-    at:[2.063,-3.13,-30.51], focus:[2.063,-2.96,-30.36], view:[.2,eye(-30.28),-30.28], zoom:1.25,
+    at:[2.07,-3.097,-30.194], focus:[2.07,-2.832,-30.004], view:[.2,eye(-30.28),-30.28], zoom:1.25,
     label:'Chamber I · north wall', title:'The king in prayer',
     kind:'Royal name', translation:'“Ramesses, divine ruler of Heliopolis” · Part of his birth name and titles.',
     story:'Ramesses VI holds up both empty hands, palms out, in a gesture of prayer. Directly above them two gold ovals record his names. Part of the inscription calls him the divine ruler of a city hundreds of kilometres from here.\n\nEgyptians knew that city as Iunu. The Greeks called it Heliopolis, the city of the sun. It stood near modern Cairo and was a great centre of worship for Re, the sun god. In one account of creation the sun rose for the first time from the waters that existed before the world.\n\nThe part of the king’s name you might recognise most easily makes a similar claim. Ramesses begins with the name of the sun god. You can also spell the god’s name Ra. Taken together, the signs say that Ra brought him into the world.\n\nHere, only a few steps from the king’s burial chamber, the artist has placed a red sun above his head. His name ties him to the city where people told the story of that first sunrise.\n\nFarther up the passage you can find him bringing incense to one god and pouring a drink for another. Here you can see each of the fingers held up to the light. In those two empty hands the painter has made the act of worship visible.',
@@ -779,7 +782,7 @@ const points = [
     ],
   },
   {
-    at:[2.063,-2.84,-29.96], view:[.37,eye(-29.97),-29.97], zoom:2.06, secondary:true,
+    at:[2.07,-2.644,-29.497], view:[.37,eye(-29.97),-29.97], zoom:2.06, secondary:true,
     label:'Chamber I · royal headcloth', title:'Dressed for the job',
     kind:'Royal dress', translation:'Nemes · A headcloth worn by Egyptian kings.',
     story:'The stripes climbing over Ramesses’s forehead turn a corner behind his ear and spread out across his shoulder. This is the nemes, a folded cloth that made an Egyptian king easy to recognise.\n\nTwo centuries earlier another ruler had worn the same headcloth in a row of enormous statues near here. Each kneeling figure had the powerful shoulders of a young man, a royal kilt and a false beard.\n\nThese figures lined the route of a procession at the temple of Deir el-Bahri. Cut from granite and larger than life, even a kneeling king could tower over a passer-by. People approaching along the centre of the temple saw the same headcloth repeated to either side.\n\nRead the inscriptions and the king is a woman, Hatshepsut. Her sculptors even used feminine forms of words. Anyone who could read the statue could tell both who she was and what office she held.\n\nA detail of the jewellery makes the comparison especially revealing. A pendant hanging from a necklace on one of the kneeling figures turns up again on a statue that shows Hatshepsut with a woman’s body.',
@@ -790,7 +793,7 @@ const points = [
     ],
   },
   {
-    at:[2.063,-3.87,-31.21], view:[.4,eye(-31.09),-31.09], zoom:1.44,
+    at:[2.07,-4.252,-31.082], view:[.4,eye(-31.09),-31.09], zoom:1.44,
     label:'Chamber I · Book of the Dead', title:'Cool water or fire?',
     kind:'Parallel text', translation:'“The four baboons who sit in the prow of the barque of Re.”',
     story:'The red rectangle is a lake seen from above. Two baboons sit on the far bank. The pair nearest you are upside down. Turn the painting around and they sit upright on their own bank. All four guard the water.\n\nIn the Egyptian Book of the Dead, a collection of spells meant to help a person through the next world, spell 126 addresses four baboons like these. The traveller had to know whom to approach and what to say. The guardians could protect someone who knew the words. Someone who failed faced a lake of fire.\n\nA priest called Nesiamun had his own selection of spells written on a roll of papyrus. His surviving copy contains different chapters, including instructions to help him speak and keep his memory. Those would be precious abilities in a world where safety might depend on remembering the right address to a stranger.\n\nRamesses stands nearby with both hands raised. Giving him a picture of the danger, the names of the beings he might meet and words to speak was one way of preparing him for that encounter.\n\nThe roll made for Nesiamun has its titles picked out in red so a reader could find a passage quickly. Here the brilliant red lake tells you exactly where to stop.',
@@ -801,7 +804,7 @@ const points = [
     ],
   },
   {
-    at:[2.063,-3.61,-30.07], view:[.6,eye(-30.08),-30.08], zoom:1.96, secondary:true,
+    at:[2.07,-3.846,-29.637], view:[.6,eye(-30.08),-30.08], zoom:1.96, secondary:true,
     label:'Chamber I · royal clothing', title:'How a fold survives for centuries',
     kind:'Craft', translation:'Fine vertical lines mark the folds of the king’s kilt.',
     story:'The painter drew dozens of fine lines from the king’s belt towards his knees. A change in their direction shows where one section of cloth overlaps another.\n\nImagine trying to show the difference between a heavy slab and a piece of linen using only a shallow cut in rock. Follow one group of lines down to the hem. The small changes in the spaces between them let you see where the fabric opens out over a leg.\n\nMaking cloth that could hold such fine pleats took a great deal of work. An older tomb painting at Beni Hasan, farther down the Nile, shows women twisting linen threads together. Beside them another pair works at a loom laid flat on the ground.\n\nActual cloth survives too. Among the finds from a grave at Tarkhan was a little linen garment, complete with pleats.\n\nThe dress came close to being overlooked. The excavators packed up a bundle of dirty linen. Only in 1977, when conservators went through the bundle, did a V-shaped neck and pleated sleeves come to light.\n\nHow old could those folds be? In 2015 researchers in Oxford tested a sample weighing just over two milligrams. The linen dated to the fourth millennium BC. People in Egypt were wearing pleats nearly two thousand years before the painter drew these lines on the king’s kilt.',
@@ -813,7 +816,7 @@ const points = [
     ],
   },
   {
-    at:[.03,-2.86,-33.83], view:[.03,eye(-31.79),-31.79], front:true, zoom:1.76, secondary:true,
+    at:[.03,-2.82,-34.31], view:[.03,eye(-31.79),-31.79], front:true, zoom:1.76, secondary:true,
     label:'View into the burial chamber · ceiling', title:'A whole day above the coffin',
     kind:'Funerary books', translation:'The Book of the Day and the Book of the Night share the burial chamber ceiling.',
     story:'From the doorway you can see a band of gold figures against deep blue, high above the broken stone coffin. The opening hides most of the painting. Beyond it the roof curves over the burial place like the sky.\n\nThe artists used this great curved surface to bring two illustrated books together. One follows the sun during the hours when people on earth could see it. The other covers the journey they could only imagine.\n\nFrom the lowest part of the burial chamber the roof rises to nearly seven metres. Across the vault two long figures of Nut, goddess of the sky, lie back to back. Follow one body through the daylight hours. Turn to the other and the story can continue through the dark without a break.\n\nThe walls around the burial pit carry another text, the Book of the Earth. Imagine the view from the coffin. To either side are the mysteries of the world underground. Directly overhead the sky is wide open.\n\nThe doors of the tomb could be sealed and the last lamp carried away. Above Ramesses the painters had provided for a full day of sunlight every day.',
@@ -824,7 +827,7 @@ const points = [
     ],
   },
   {
-    at:[.01,-4.28,-33.83], focus:[.01,-4.22,-33.83], view:[0,eye(-32.08),-32.08], front:true, zoom:1.55,
+    at:[.01,-4.51,-34.31], focus:[.01,-4.44,-34.31], view:[0,eye(-32.08),-32.08], front:true, zoom:1.55,
     label:'View into the burial chamber', title:'The missing face',
     kind:'Archaeology', translation:'The inner stone coffin of Ramesses VI, reassembled in 2004.',
     story:'The face at the far end of the shattered lid looks remarkably intact. There is a reason. It is a cast. The original stone face has been in the British Museum in London since 1823.\n\nThe coffin was cut from a block of green conglomerate, a rock full of pieces of older stones cemented together by nature. Nearly three metres long, it fitted inside a much larger box of red granite. The builders had to widen the pit to get the outer box into place.\n\nAncient tomb robbers probably broke the inner coffin into hundreds of pieces. In a restoration unveiled in 2004, conservators brought together about 250 fragments. Steel rods help hold parts of the sides in place. The long gaps in the lid show how much is still missing.\n\nTen specialists from Egypt, Canada and the United States spent two years on the reconstruction. Some of the decoration is hard to see for a reason that has nothing to do with the damage. Oil once poured over the coffin has turned black, obscuring the fine lines cut into its surface.\n\nFrom the rail you can see the decision the restorers made. They let the missing stone show. But they gave the king back the one part of the coffin that would let a visitor standing here recognise a human face.',
@@ -869,10 +872,17 @@ const vertexShader = /* glsl */`
   #ifdef TRIM
     varying vec3 trimNormal;
   #endif
+  #ifdef MASONRY
+    attribute vec4 margins;
+    varying vec4 edges;
+  #endif
   attribute vec3 baked;
   void main(){
     #ifdef TRIM
       trimNormal=normal;
+    #endif
+    #ifdef MASONRY
+      edges=margins;
     #endif
     wp=position;
     tex=uv;
@@ -882,6 +892,13 @@ const vertexShader = /* glsl */`
 `
 const fragmentShader = /* glsl */`
   uniform sampler2D surface;
+  #ifdef MASONRY
+    varying vec4 edges;
+    uniform sampler2D limestone;
+  #endif
+  #ifdef REGISTERED
+    uniform sampler2D neighbour;
+  #endif
   uniform float varnish, oilLamp;
   varying vec2 tex;
   varying vec3 wp, irradiance;
@@ -894,6 +911,36 @@ const fragmentShader = /* glsl */`
       vec3 n=normalize(trimNormal);
     #else
       vec3 n=normalize(cross(dFdx(wp),dFdy(wp)));
+    #endif
+    #ifdef REGISTERED
+      // The wider shot extends beyond the joint. Ease into the sharper
+      // photograph only inside the measured overlap of the two cameras.
+      vec3 h=vec3(tex.x,1.-tex.y,1.);
+      vec2 adjacent=vec2(dot(h,vec3(.491319,-.081404,.858830)),
+                         dot(h,vec3(-.026574,.765655,.198772)))/dot(h,vec3(.037086,-.052541,1.));
+      vec3 wide=texture2D(neighbour,vec2(adjacent.x,1.-adjacent.y)).rgb;
+      c=mix(wide,c,smoothstep(.003,.109,tex.x));
+      #ifdef PAINTED_SURFACE
+        photograph=c;
+      #endif
+    #endif
+    #ifdef MASONRY
+      // Distances to the cut edges are in metres. Weathering is fixed in
+      // room coordinates so the two sides meet on exactly the same grain.
+      vec2 plane=abs(n.y)>.7?wp.xz:abs(n.x)>.7?wp.zy:wp.xy;
+      vec2 stoneUV=plane*.419;
+      vec3 broad=texture2D(limestone,stoneUV).rgb;
+      vec3 fine=texture2D(limestone,mat2(.76,.51,-.51,.76)*plane).rgb;
+      vec3 lime=(broad*.68+fine*.32)*vec3(1.12,1.10,1.04);
+      float mm=min(min(edges.x,edges.y),min(edges.z,edges.w));
+      float erosion=smoothstep(.32,.60,fine.r*.72+broad.r*.28);
+      float coverage=smoothstep(.032*erosion,.036+.158*erosion,mm);
+      c=mix(lime,c,coverage);
+      #ifdef PAINTED_SURFACE
+        photograph=c;
+        captureBalance=mix(vec3(1.),captureBalance,coverage);
+        reliefSlope*=coverage;
+      #endif
     #endif
     vec3 v=cameraPosition-wp;
     float d=length(v);
@@ -1036,6 +1083,13 @@ function light(x,y,z,type){
 // contact shadows sit on vertices so a phone can render each plate in one draw.
 async function model(scene,preview,oilLamp) {
   const atlas=plates(scene)
+  const limestone={value:new T.TextureLoader().load(import.meta.env.BASE_URL+'kv62/limestone.webp',map=>{
+    map.colorSpace=T.SRGBColorSpace
+    map.wrapS=map.wrapT=T.MirroredRepeatWrapping
+    map.anisotropy=4
+    scene.userData.refresh=true
+  })}
+  const neighbour={value:null}
   const pause=()=>new Promise(resolve=>requestAnimationFrame(resolve))
   const batches = new Map()
   let seed=107
@@ -1049,7 +1103,10 @@ async function model(scene,preview,oilLamp) {
     const nx=max(1,ceil(length*steps))
     const ny=max(1,ceil(max(abs(t0-b0),abs(t1-b1))*steps))
     const group=type==='rim'?'rim':name
-    const b=batches.get(group) || {pos:[],uv:[],rgb:[],ix:[]}
+    const b=batches.get(group) || {pos:[],uv:[],rgb:[],ix:[],margins:[]}
+    const cuts=options.cuts||''
+    const bare=name==='rock'&&type!=='floor'&&type!=='sky'
+    if(cuts||bare)b.masonry=true
     batches.set(group,b)
     const start=b.pos.length/3
     for(let iy=0;iy<=ny;iy++){
@@ -1061,7 +1118,26 @@ async function model(scene,preview,oilLamp) {
         const z=heights?along:mix(z0,z1,u)
         const y=heights?mix(heights[0],heights[1],v):along
         b.pos.push(x,y,z)
-        b.uv.push(mix(uv[0],uv[2],rotate?v:u),1-mix(uv[1],uv[3],rotate?u:v))
+        if(name==='upper-b-sun'||name==='upper-guide'){
+          const [U,V]=entranceUV(name,1-u,v)
+          b.uv.push(U,1-V)
+        }else if(name==='rock'){
+          // Continue the unfigured stone through panel and ramp boundaries.
+          b.uv.push((heights||x0!==x1?x:z)*.41,(heights?z:y)*1.59)
+        }else{
+          const t=options.clipTop
+          let down=t==null?v:(t-y)/(t-mix(b0,b1,u))
+          // Register boundaries measured at the shared vertical cut in H.
+          // Preserve both photograph edges and all three bands of figures.
+          if(name==='upper-h-boat'){
+            down=v<.295?v*.365/.295:v<.637?.365+(v-.295)*.325/.342:
+              v<.93?.69+(v-.637)*.26/.293:.95+(v-.93)*.05/.07
+          }
+          b.uv.push(mix(uv[0],uv[2],rotate?v:u),1-mix(uv[1],uv[3],rotate?u:down))
+        }
+        const height=abs(mix(t0-b0,t1-b1,u))
+        b.margins.push(bare?0:cuts.includes('a')?u*length:1,cuts.includes('b')?(1-u)*length:1,
+          cuts.includes('t')?v*height:1,cuts.includes('f')?(1-v)*height:1)
         const c=light(x,y,z,type)
         const f=base
         b.rgb.push(c[0]*f,c[1]*f,c[2]*f)
@@ -1218,27 +1294,32 @@ async function model(scene,preview,oilLamp) {
   }
 
   // Well chamber E and the winged disk of gate F.
-  wall('gates',-2.08,5.7,1.19,3.87,1.07)
-  wall('caverns',2.08,1.19,5.7,3.87,1.07)
+  wall('gates',-2.08,5.7,1.19,3.87,1.07,'wall',{cuts:'f'})
+  wall('caverns',2.08,1.19,5.7,3.87,1.07,'wall',{cuts:'f'})
   for(const s of [-1,1]){
-    wall('columns',2.08*s,5.7,1.19,1.07,.035,'wall',{uv:[0,.69,1,1]})
+    wall('rock',2.08*s,5.7,1.19,1.07,0)
     front(s<0?'jamb-l':'jamb-r',1.19,s<0?-2.08:1.34,s<0?-1.34:2.08,3.87,0)
-    front('columns',0,s<0?-1.34:4.2,s<0?-4.2:1.34,H)
-    wall('columns',1.34*s,1.19,0,3.49,-.15)
+    front('rock',0,s<0?-1.34:4.2,s<0?-4.2:1.34,H)
+    wall('rock',1.34*s,1.19,0,3.49,-.15)
   }
   front('crown',1.19,-1.34,1.34,3.87,3.49)
-  front('crown',0,1.34,-1.34,H,3.49)
-  lid('frontal',-1.34,1.34,1.19,0,3.49)
+  front('rock',0,1.34,-1.34,H,3.49)
+  lid('f-soffit',-1.34,1.34,1.19,0,3.49)
   lid('night',-2.08,2.08,5.7,1.19,3.87)
-  // The painted sky extends from the doorway to the top of the Osiris shrine.
   lid('nut',-span,span,0,-F,H)
   for(const s of [-1,1]){
-    lid('stars',s*span,s*4.2,0,-F,H,H,'ceiling',{uv:[0,0,2,3]})
-    lid('rock',s*span,s*4.2,0,-F,0,0,'floor',{uv:[0,0,2,17]})
-    front('columns',-F,s<0?-4.2:2.59,s<0?-2.59:4.2,H)
-    wall('columns',s*4.2,0,-F,H,s<0?2.07:0,'wall',{uv:[0,0,3,s<0?.45:1],base:.77})
+    if(s<0){
+      lid('stars',-4.2,-span,0,-5.97,H,H,'ceiling',{cuts:'f'})
+      lid('rock',-4.2,-span,-5.97,-F,H)
+    }
+    else lid('rock',span,4.2,0,-F,H)
+    lid('rock',s*span,s*4.2,0,-F,0,0,'floor')
+    front('rock',-F,s<0?-4.2:2.59,s<0?-2.59:4.2,H)
   }
-  wall('guardians',-4.2,0,-F,2.07,0,'wall',{uv:[0,0,2,1]})
+  wall('guardians',-4.2,0,-F,H,0)
+  wall('rock',4.2,-F,-5.44,H,0)
+  wall('columns',4.2,-5.44,-1.76,H,0,'wall',{cuts:'ab'})
+  wall('rock',4.2,-1.76,0,H,0)
   if(preview)await pause()
   // The four piers stand on rock benches along the ramp.
   for (const s of [-1,1]) for (const row of [0,1]){
@@ -1246,12 +1327,14 @@ async function model(scene,preview,oilLamp) {
     const x=s*2.1
     const a=z+.54,b=z-.54
     front((row?['praise','litany']:['king','incense'])[s<0?0:1],a,x-.54,x+.54,H,.23,'pillar')
-    front((row?['after','litany']:['rear','horus'])[s<0?0:1],b,x+.54,x-.54,H,.23,'pillar')
-    wall('columns',2.64*s,a,b,H,.23,'pillar',{base:.65})
+    front((row?['after','rock']:['rear','horus'])[s<0?0:1],b,x+.54,x-.54,H,.23,'pillar')
+    wall('rock',2.64*s,a,b,H,.23,'pillar')
     if(row){
-      wall(s<0?'back':'thoth',s*span,s<0?a:b,s<0?b:a,H,.23,'pillar')
+      wall(s<0?'rock':'thoth',s*span,s<0?a:b,s<0?b:a,H,.23,'pillar')
     } else {
-      wall('frieze',s*span,s<0?a:b,s<0?b:a,H,2.61,'pillar')
+      // The disk and plumes change order across the aisle. Each band
+      // belongs to the same face as the shrine or moon god below it.
+      wall(s<0?'frieze-l':'frieze',s*span,s<0?a:b,s<0?b:a,H,2.61,'pillar')
       wall(s<0?'blue':'ptah',s*span,s<0?a:b,s<0?b:a,2.61,.23,'pillar')
     }
     // Timber skirting with a recessed, metal-lined uplighter at each end.
@@ -1271,136 +1354,165 @@ async function model(scene,preview,oilLamp) {
   }
   front('osiris',-F,-span,span,H,.77,'end')
   front('offer',-F,-2.59,-span,H,0,'end')
-  front('libate',-F,span,2.59,H,0,'end')
+  front('libate',-F,span,2.59,H,0,'end',{uv:[.115,0,1,1]})
   for(const s of [-1,1]){
-    wall('rock',s*span,0,-F,0,[-.04,-2.78],'ramp',{uv:[0,0,2,5]})
-    const c=s*(span-.003)
-    const start=-1.11, stop=-4.73
-    wall('coils',c,start,stop,[0,-.25],[floor(start),floor(stop)],'ramp',{uv:[0,0,5,1]})
-    if(s<0)wall('cobra',c,stop,-F,[-.25,-.11],[floor(stop),floor(-F)],'ramp')
-    else wall('snake-b',c,-F,stop,[-.11,-.25],[floor(-F),floor(stop)],'ramp')
-    wall(s<0?'passage':'rites',s*span,s<0?-F:-9.83,s<0?-9.83:-F,[.77,.77],-3.26,'ramp')
-    front(s<0?'jamb-l':'jamb-r',-9.83,s*span,s*1.34,.51,-3.3,'wall',{uv:[.1,0,.48,1]})
-    front('columns',-G,s*span,s*1.34,.5,-3.3)
-    wall('columns',1.34*s,-9.83,-G,.45,-3.3)
-    wall(s<0?'boats':'rites',s*span,s<0?-G:-17.7,s<0?-17.7:-G,.5,-3.4,'wall',{uv:[0,0,1.5,1]})
+    // The serpent photographs begin low down the descent. The exposed
+    // rock and paint share edges instead of overlapping coplanar faces.
+    const stop=-4.73
+    wall('rock',s*span,0,stop,0,[0,floor(stop)],'ramp')
+    wall('rock',s*span,stop,-F,0,[-.25,-.11],'ramp')
+    wall(s<0?'cobra':'snake-b',s*span,stop,-F,[-.25,-.11],[floor(stop),floor(-F)],'ramp',{cuts:'at'})
+    wall(s<0?'passage':'upper-passengers',s*span,-F,-9.83,.77,-3.26,'ramp')
+    front('rock',-9.83,s*span,s*1.34,.51,-3.3)
+    front('rock',-G,s*span,s*1.34,.5,-3.3)
+    wall('rock',1.34*s,-9.83,-G,.45,-3.3)
+    wall(s<0?'boats':'rites',s*span,-G,-17.7,.5,-3.48)
   }
-  front('frontal',-9.83,-1.34,1.34,.51,.45)
-  front('frontal',-G,-1.34,1.34,.5,.45)
-  lid('vulture',-span,span,-F,-7.99,.77,.51,'ceiling',{uv:[0,.82,1,1]})
+  front('rock',-9.83,-1.34,1.34,.51,.45)
+  front('rock',-G,-1.34,1.34,.5,.45)
+  lid('vulture',-span,span,-F,-7.99,.77,.51,'ceiling',{uv:[1,1,0,.82]})
   lid('vulture',-span,span,-7.99,-9.83,.51,.51,'ceiling',{uv:[1,.82,0,0]})
-  lid('crown',-1.34,1.34,-9.83,-G,.45)
-  lid('g-sky',span,-span,-17.7,-G,.5)
+  lid('rock',-1.34,1.34,-9.83,-G,.45)
+  lid('g-sky',span,-span,-17.7,-G,.5,.5,'ceiling',{uv:[.061,0,.93,1]})
   if(preview)await pause()
   // The sloping ceiling of B levels out in C and D. The short ramps at the
   // ends of the corridors descend independently of the ceiling.
   const bTop=z=>mix(4.47,5.51,(z-30.74)/14.94)
-  const ceiling=z=>z>30.73?bTop(z):z>17.6?4.28:4.06
-  function gate(a,b,w,opening,wa,wb,ha,hb) {
+  function gate(a,b,w,opening,wa,wb,ha,hb,left='rock',right='rock',lintel='rock',soffit='rock') {
     const f=floor(a), y=f+opening
     for(const s of [-1,1]){
-      if(wa)front('upper-post',a,s<0?-wa:w,s<0?-w:wa,ha,f,'portal')
-      front('upper-post',b,s<0?-w:wb,s<0?-wb:w,hb,f,'portal')
-      wall('upper-cartouche',w*s,a,b,y,f,'reveal',{uv:[.33,0,.61,1]})
+      if(wa)front(s<0?left:right,a,s<0?-wa:w,s<0?-w:wa,ha,f,'portal')
+      front('rock',b,s<0?-w:wb,s<0?-wb:w,hb,f,'portal')
+      wall('rock',w*s,a,b,y,f,'reveal')
     }
-    if(wa)front('upper-lintel',a,-w,w,ha,y,'portal')
-    front('upper-lintel',b,w,-w,hb,y,'portal')
-    lid('upper-wing',-w,w,a,b,y,y,'portal')
+    if(wa)front(lintel,a,-w,w,ha,y,'portal')
+    front('rock',b,w,-w,hb,y,'portal')
+    lid(soffit,-w,w,a,b,y,y,'portal')
   }
   gate(46.42,45.68,1.38,3.60,0,1.585,0,5.51)
   gate(30.74,29.98,1.405,3.49,1.585,1.59,4.47,4.28)
-  gate(17.61,16.85,1.36,3.48,1.59,1.59,4.28,4.06)
-  gate(6.48,5.7,1.37,3.52,1.59,2.08,4.06,3.87)
+  gate(17.61,16.85,1.36,3.48,1.59,1.59,4.28,4.06,'upper-d-jamb','upper-post','upper-d-lintel','frontal')
+  gate(6.48,5.7,1.37,3.52,1.59,2.08,4.06,3.87,'rock','upper-e-jamb','upper-lintel','upper-wing')
   // Backs of the upper gate and the daylight at the head of the ramp.
   for(const s of [-1,1])wall('rock',s*1.38,46.42,49,6,1.67,'wall')
   lid('rock',-1.38,1.38,46.42,49,1.67,2,'floor')
   lid('rock',-1.38,1.38,46.42,49,5.27,6,'sky')
   front('rock',49,1.38,-1.38,6,1.67,'sky')
 
-  lid('upper-b-sky',-1.585,1.585,45.68,30.74,5.51,4.47,'ceiling',{uv:[0,0,1,4]})
-  lid('upper-c-sky',-1.59,1.59,29.98,17.61,4.28,4.28,'ceiling',{uv:[0,0,1,4]})
-  lid('upper-d-sky',-1.59,1.59,16.85,6.48,4.06,4.06,'ceiling',{uv:[0,0,1,2]})
+  lid('upper-b-sky',-1.585,1.585,45.68,30.74,5.51,4.47)
+  // The edge stripes on 133 run along the sides of the corridor.
+  // Rotate the transverse shot. It documents a fragment of the vault.
+  lid('rock',-1.59,1.59,29.98,26.98,4.28)
+  lid('upper-c-sky',-1.59,1.59,26.98,20.98,4.28,4.28,'ceiling',
+    {rotate:true,uv:[0,1,1,0],cuts:'tf'})
+  lid('rock',-1.59,1.59,20.98,17.61,4.28)
+  lid('upper-d-sky',-1.59,1.59,16.85,6.48,4.06)
 
   if(preview)await pause()
-  // Rectified fragments follow the books on the two walls. Where the
-  // photographs stop at the modern railing the lower band uses donor stone.
-  function panel(s,a,b,name,uv=[0,0,1,1],base=1){
+  // Each corridor has its own ceiling datum at both ends, including
+  // the steps between passages. The railing hides the foot of the wall
+  // in most sources. Continue one stone surface below the surviving paint.
+  function panel(s,a,b,name,uv,cuts='abf'){
     const x=s*(a>30.74?1.585:1.59)
-    const top=[ceiling(a),ceiling(b)], low=[floor(a),floor(b)]
+    const top=a>30.74?[bTop(a),bTop(b)]:Array(2).fill(a>17.61?4.28:4.06)
     const bottom=top.map(v=>v-2.89)
-    wall(name.startsWith('@')?name.slice(1):'upper-'+name,x,a,b,top,bottom,'wall',{uv,base})
-    wall('columns',x,a,b,bottom,bottom.map(v=>v-.38),'wall',{uv:[0,.77,(a-b)/2.7,.975],base:.91})
-    wall('rock',x,a,b,bottom.map(v=>v-.38),low,'wall',{uv:[0,0,(a-b)/2,1],base:.73})
+    wall('upper-'+name,x,a,b,top,bottom,'wall',{uv,cuts})
+    wall('rock',x,a,b,bottom,[floor(a)-.1,floor(b)-.1])
   }
   panel(-1,45.68,44.62,'cartouche',[.24,0,.7,1])
   panel(-1,44.62,41.88,'re')
   panel(-1,41.88,38.11,'b-wall')
   panel(-1,38.11,34.21,'sleepers')
-  panel(-1,34.21,30.74,'b-script')
-  panel(1,45.68,43.18,'guide')
-  panel(1,43.18,39.56,'b-sun')
-  panel(1,39.56,36.07,'b-script')
-  panel(1,36.07,32.02,'inset')
-  panel(1,32.02,30.74,'cartouche',[.14,0,.73,1])
-  // C has a pair of high horizontal recesses. D's narrower pair is low
-  // beside the final ramp. Return surfaces and soffits are real geometry.
-  function niche(s,a,b,lo,hi,depth,back,above,below) {
+  panel(-1,34.21,30.74,'b-damage')
+  panel(1,45.68,43.18,'guide',undefined,'af')
+  panel(1,43.18,39.01,'b-sun',undefined,'bf')
+  panel(1,39.01,34.85,'b-script')
+  panel(1,34.85,30.74,'inset')
+  // The recesses have separate reveals. Only use letters where there
+  // is a photographed fragment to support them.
+  function niche(s,a,b,lo,hi,depth,back) {
     const x=s*1.59, inner=x+s*depth
-    const low=hi<2
-    wall(above,x,a,b,[ceiling(a),ceiling(b)],hi,'wall',{uv:low?[.23,0,.42,1]:[0,0,1,.41]})
-    wall(below,x,a,b,lo,[floor(a),floor(b)],'wall',{uv:[0,.46,1,1]})
-    wall(back,inner,a,b,hi,lo,'niche',{uv:low?[.26,.24,.52,.86]:[0,.21,1,.88]})
+    wall('rock',x,a,b,hi<2?4.06:4.28,hi)
+    wall('rock',x,a,b,lo,[floor(a)-.01,floor(b)-.01])
+    if(hi>2){
+      // Only the central part is visible between the reveals in 84.
+      wall('rock',inner,a,a-.55,hi,lo,'niche')
+      wall(back,inner,a-.55,b+.55,hi,lo,'niche',{cuts:'ab'})
+      wall('rock',inner,b+.55,b,hi,lo,'niche')
+    }else wall(back,inner,a,b,hi,lo,'niche')
     for(const z of [a,b])front('rock',z,x,inner,hi,lo,'niche')
     for(const y of [lo,hi])lid('rock',x,inner,a,b,y,y,'niche')
   }
   for(const s of [-1,1]){
-    panel(s,29.98,27.83,s<0?'serpent':'b-script')
-    niche(s,27.83,25.24,2.66,3.77,.56,s<0?'upper-inset':'columns','columns','upper-b-script')
-    niche(s,7.48,6.78,.51,1.71,.61,'columns',s<0?'upper-praise':'columns','rock')
-    panel(s,6.78,6.48,'post')
+    niche(s,27.83,25.24,2.66,3.77,.56,s<0?'upper-c-names':'upper-c-alcove')
+    niche(s,7.48,6.78,.51,1.71,.61,s<0?'upper-d-recess':'rock')
+    wall('rock',s*1.59,6.78,6.48,4.06,.15)
   }
+  panel(-1,29.98,27.83,'serpent')
+  panel(1,29.98,27.83,'c-band')
   panel(-1,25.24,20.36,'court')
-  panel(-1,20.36,19.36,'cartouche',[.24,0,.7,1])
+  panel(-1,20.36,19.36,'c-east',[.671,0,.99,1])
   panel(-1,19.36,17.61,'osiris')
-  panel(1,25.24,21.71,'inset')
-  panel(1,21.71,18.61,'@columns',[0,.02,1,.81])
-  panel(1,18.61,17.61,'name',[.25,0,.76,1])
-  panel(-1,16.85,12.46,'praise')
-  panel(-1,12.46,8.48,'court',[.18,0,1,1])
+  panel(1,25.24,20.88,'c-west',[.135,0,1,1])
+  panel(1,20.88,17.61,'rod')
+  panel(-1,16.85,11.34,'praise')
+  panel(-1,11.34,8.48,'d-east')
   panel(-1,8.48,7.48,'name',[.25,0,.76,1])
-  panel(1,16.85,14.78,'rod')
-  panel(1,14.78,10.56,'captives')
-  panel(1,10.56,7.48,'@columns',[0,0,1,.78])
+  panel(1,16.85,11.51,'captives')
+  wall('rock',1.59,11.51,10.56,4.06,.36)
+  panel(1,10.56,7.48,'d-west')
   if(preview)await pause()
   // Gate H and the pitched second descent. The step in the ceiling below
   // KV12 follows the longitudinal section in sheet 1 of the TMP survey.
   front('gate-h',-hallH,-span,span,.5,.08)
-  front('crown',-18.31,span,-span,.25,.08)
-  lid('frontal',-1.34,1.34,-hallH,-18.31,.08)
+  front('rock',-18.31,span,-span,.25,.08)
+  lid('rock',-1.34,1.34,-hallH,-18.31,.08)
   lid('h-sky',-span,span,-18.31,-25.34,.25)
-  front('gate-h',-25.34,-span,span,.25,-.11)
-  lid('sun-disc',-span,span,-25.34,-hallI,-.11,-.35)
+  front('rock',-25.34,-span,span,.25,-.11)
+  lid('sun-disc',-span,span,-25.34,-hallI,-.11,-.35,'ceiling',{uv:[.05,0,.947,1]})
   front('crossing',-hallI,-span,span,-.35,-1.77)
-  lid('frontal',-1.34,1.34,-hallI,-28.8,-1.77)
-  lid('rock',-2.08,2.08,-28.8,-doorJ,-1.77,-1.77,'ceiling',{uv:[0,0,2,8]})
+  lid('rock',-1.34,1.34,-hallI,-28.8,-1.77)
+  lid('rock',-2.08,2.08,-28.8,-doorJ,-1.77)
   for(const s of [-1,1]){
-    front('columns',-hallH,s*span,s*1.34,.08,-3.59,'wall',{uv:[.17,0,.25,1]})
-    front('columns',-18.31,s*span,s*1.34,.08,-3.59,'wall',{uv:[.27,0,.35,1]})
-    wall('columns',s*1.34,-hallH,-18.31,.08,-3.68)
-    wall(s<0?'amduat':'boats',s*span,s<0?-18.31:-23,s<0?-23:-18.31,.25, s<0?[floor(-18.31),floor(-23)]:[floor(-23),floor(-18.31)],'wall')
-    wall(s<0?'rites':'amduat',s*span,s<0?-23:-hallI,s<0?-hallI:-23,.25,-5.47,'wall')
-    front('columns',-hallI,s*span,s*1.34,-1.77,-5.47,'wall',{uv:[.2,0,.28,1]})
-    wall('words',s*1.34,-hallI,-28.8,-1.77,-5.47)
-    front('columns',-28.8,s*2.08,s*1.34,-1.77,-5.47)
-    wall('words',s*2.08,-28.8,-doorJ,-1.77,-5.47,'wall',{uv:[.1,0,3,1]})
-    front('columns',-doorJ,s*2.08,s*1.31,-1.77,-5.47)
-    wall('columns',s*1.31,-doorJ,-33.84,-2.17,-5.47)
+    front('rock',-hallH,s*span,s*1.34,.08,-3.59)
+    front('rock',-18.31,s*span,s*1.34,.08,-3.59)
+    wall('rock',s*1.34,-hallH,-18.31,.08,-3.68)
+    const split=s<0?-23:-21.46
+    const name=s<0?'upper-h-descent':'upper-h-procession'
+    wall(s<0?'amduat':'upper-h-boat',s*span,-18.31,split,.25,[floor(-18.31),floor(split)],'wall',{cuts:'b'})
+    // The ceiling drops by 36 cm under KV12. Keep the same vertical
+    // registration on the two sides of the step and clip the hidden top.
+    const mid=(-25.34-split)/(-hallI-split)
+    const u=t=>s<0?t:1-t
+    wall(name,s*span,split,-25.34,.25,[floor(split),floor(-25.34)],'wall',
+      {uv:[u(0),0,u(mid),1],cuts:'a'})
+    wall(name,s*span,-25.34,-hallI,[-.11,-.35],[floor(-25.34),floor(-hallI)],'wall',
+      {uv:[u(mid),0,u(1),1],clipTop:.25})
+    front('rock',-hallI,s*span,s*1.34,-1.77,-5.47)
+    wall('rock',s*1.34,-hallI,-28.8,-1.77,-5.47)
+    front('rock',-28.8,s*2.08,s*1.34,-1.77,-5.47)
+    // The last part of I has a shallow central cutting with level shoulders.
+    lid('rock',s*1.31,s*2.08,-31.50,-doorJ,-5.541,-5.541,'floor')
+    wall('rock',s*1.31,-31.50,-doorJ,-5.541,[-5.55,-5.64])
+    front('rock',-doorJ,s*2.08,s*1.31,-1.77,-5.56)
+    wall('rock',s*1.31,-doorJ,-33.83,-2.19,-5.67)
+    front('rock',-33.83,s*1.31,s*1.49,-2,-5.82)
+    wall('rock',s*1.49,-33.83,-34.32,-2,-5.93)
   }
-  wall('spell',2.073,-31.69,-29.41,-2.28,-4.65,'wall',{base:1.31})
-  front('gate-h',-doorJ,-1.31,1.31,-1.77,-2.17)
-  lid('rock',-1.31,1.31,-doorJ,-33.84,-2.17)
+  // The former inset projected a second inscription under the king.
+  // Divide a single flush wall into non-overlapping photographs instead.
+  wall('words',-2.08,-28.8,-31.14,-1.77,-5.56,'wall',{cuts:'b'})
+  wall('upper-i-names',-2.08,-31.14,-doorJ,-1.77,-5.56,'wall',{cuts:'a'})
+  wall('spell',2.08,-31.69,-28.8,-1.77,-5.56,'wall',{cuts:'a'})
+  wall('upper-i-corner',2.08,-doorJ,-31.69,-1.77,-5.56,'wall',{cuts:'b'})
+  front('rock',-doorJ,-1.31,1.31,-1.77,-2.19)
+  lid('rock',-1.31,1.31,-doorJ,-33.83,-2.19)
+  front('rock',-33.83,-1.31,1.31,-2,-2.19)
+  lid('rock',-1.49,1.49,-33.83,-34.32,-2)
+  front('rock',-33.83,-1.31,1.31,-5.651,-5.82)
+  lid('rock',-1.49,1.49,-33.83,-34.32,-5.82,-5.92,'floor')
   // Photographic sightline beyond the end of the walkable model.
-  front('threshold',-33.84,-1.31,1.31,-2.17,-5.47,'photo',{uv:[.108,0,.892,1]})
+  front('threshold',-34.32,-1.49,1.49,-2,-5.92,'photo',{uv:[.108,0,.892,1]})
 
   if(preview)await pause()
   // Broad boards laid with a small expansion gap. Separate bevels on the
@@ -1410,7 +1522,7 @@ async function model(scene,preview,oilLamp) {
     [-.096,0,0,1,1],[-.09985,-.002,-1,0,.58],[-.09985,-.035,-1,0,.22]
   ]
   const cleat=section(.065,.032,.004,1)
-  const sections=[...approach.map(([z])=>z),0,-F,-G,-16.35,-28.8,-33.84]
+  const sections=[...approach.map(([z])=>z),0,-F,-G,-16.35,-28.8,-31.5,-doorJ,-33.83]
   for(let j=0;j<sections.length-1;j++){
     if(preview&&j%3===0)await pause()
     const start=sections[j],end=sections[j+1],length=start-end
@@ -1418,7 +1530,7 @@ async function model(scene,preview,oilLamp) {
     const y0=floor(start),y1=floor(end)
     // Run the limestone continuously beneath the removable deck.
     const level=z=>floor(z)+(z>5.7?.004:.009)
-    const side=start<=0&&start>-F?span:2.09
+    const side=start<=-31.5?1.31:start<=0&&start>-F?span:2.09
     lid('rock',-side,side,start,end,level(start),level(end),'floor',{uv:[-side*.58,-start*.65,side*.58,-end*.65]})
     for(let i=0;i<10;i++){
       const x=-.9+.2*i
@@ -1464,13 +1576,15 @@ async function model(scene,preview,oilLamp) {
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.Float32BufferAttribute(b.pos,3))
     geometry.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2))
+    if(b.masonry)geometry.setAttribute('margins',new T.Float32BufferAttribute(b.margins,4))
     geometry.setAttribute('baked',new T.Float32BufferAttribute(b.rgb,3))
     if(b.normals)geometry.setAttribute('normal',new T.Float32BufferAttribute(b.normals,3))
     geometry.setIndex(b.ix)
     const map=await textures.create(key)
+    if(batch==='upper-b-sun')neighbour.value=map
     const material=new T.ShaderMaterial({
-      defines:b.normals?(batch==='rim'?{TRIM:1,LUMINAIRE:1}:{TRIM:1,WOOD:1}):{},
-      uniforms:{surface:{value:map},oilLamp,varnish:{value:key==='cedar'?1:0}},
+      defines:b.normals?(batch==='rim'?{TRIM:1,LUMINAIRE:1}:{TRIM:1,WOOD:1}):{...(b.masonry?{MASONRY:1}:{}),...(batch==='upper-guide'?{REGISTERED:1}:{})},
+      uniforms:{surface:batch==='upper-b-sun'?neighbour:{value:map},limestone,neighbour,oilLamp,varnish:{value:key==='cedar'?1:0}},
       vertexShader,fragmentShader, side:T.DoubleSide
     })
     const mesh=new T.Mesh(geometry,material)

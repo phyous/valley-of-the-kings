@@ -45,6 +45,7 @@ try{
     console.log(id,stats)
     assert.deepEqual(stats.unreachable,[])
     assert.deepEqual(stats.nested,[])
+    assert.equal(stats.placements,stats.total,id+" should map every reading exactly once")
     await page.close()
   }
 }finally{

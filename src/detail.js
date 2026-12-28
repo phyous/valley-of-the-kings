@@ -130,7 +130,7 @@ export function detailLayer(room,id,renderer,compact){
         x<columns-1&&missing(page.number+1),y>0&&missing(page.number-columns)],page.slot*4)
       loaded++
       shown.add(key)
-      if(id!=='kv62'&&!unpainted.has(page.plate.name))loadField(page.plate,'plaster','grounds/'+key+'.webp')
+      if(id!=='kv62'&&!unpainted.has(page.plate.name))loadField(page.plate,'plaster','grounds/'+key+'.webp'+import.meta.env.VITE_DATASET)
       if(id==='kv9'&&pairs.has(page.plate.name))loadField(page.plate,'parallax','parallax/'+page.plate.name+'.png')
     }
     canvas.dataset.parallax=[...shown].filter(key=>keys.get(key).uniforms.hasParallax.value).join(' ')
@@ -158,13 +158,16 @@ export function detailLayer(room,id,renderer,compact){
     requests.set(key,request)
     let blob
     try{
-      const res=await fetch(import.meta.env.BASE_URL+'close/'+key+'.webp',{signal:request.signal})
+      const res=await fetch(import.meta.env.BASE_URL+'close/'+key+'.webp'+import.meta.env.VITE_DATASET,{signal:request.signal})
       if(!res.ok)throw Error(res.status)
       blob=URL.createObjectURL(await res.blob())
       const image=new Image()
       image.src=blob
       await image.decode()
       if(!alive||!enabled||request.signal.aborted)return
+      const size=page.plate.uniforms.plateSize.value
+      if(image.width!==size.z+24||image.height!==size.w+24)
+        throw Error('Tile dimensions do not match this photograph')
       const map=new T.Texture(image)
       map.colorSpace=T.SRGBColorSpace
       map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
@@ -294,7 +297,7 @@ export function detailLayer(room,id,renderer,compact){
         if(unpainted.has(plate.name))continue
         const recipe=id==='kv62'||plate.name==='unfinished'?2:plate.name==='boats'?3:1
         plate.uniforms.mineral.value=ancient?recipe:0
-        if(ancient)loadField(plate,'plaster','grounds/'+plate.key+'.webp')
+        if(ancient)loadField(plate,'plaster','grounds/'+plate.key+'.webp'+import.meta.env.VITE_DATASET)
       }
       scene.userData.refresh=true
     },

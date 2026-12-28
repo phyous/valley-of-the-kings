@@ -78,14 +78,20 @@ for(const [key,url] of Object.entries(archive)){
 console.log(Object.keys(archive).length,'historical images and',Object.keys(originals).length,'surface photograph records')
 
 // Fail if a deployment drops any of the binary lighting or survey data.
-for(const [id,total] of [['kv9',67],['kv17',22],['kv62',20],['kv9-ancient',64],['kv17-ancient',19],['kv62-ancient',19]]){
+for(const [id,total] of [['kv9',85],['kv17',23],['kv62',19],['kv9-ancient',82],['kv17-ancient',20],['kv62-ancient',18]]){
   const data=gunzipSync(readFileSync(root+'light/'+id+'.bin'))
   assert.equal(data.readUInt32LE(0),total,id)
   const hashes=new Set()
   let at=4
   for(let i=0;i<total;i++){
     hashes.add(data.readUInt32LE(at))
-    at+=8+8*data.readUInt32LE(at+4)
+    const end=at+8+8*data.readUInt32LE(at+4)
+    // Lighting validity is encoded in the direction, including dark
+    // vertices. Black is reserved for geometry without a baked field.
+    for(let k=at+12;k<end;k+=8){
+      if(data[k]**2+data[k+1]**2+data[k+2]**2<651)assert.fail(id+' missing light direction')
+    }
+    at=end
   }
   assert.equal(at,data.length,id)
   assert.equal(hashes.size,total,id)
@@ -99,7 +105,11 @@ for(const name of ['cliff_side','gravelly_sand','dry_ground_rocks','rock_face_03
   assert.deepEqual(dimensions('valley/'+name),[2048,2048])
   assert.deepEqual(dimensions('valley/start/'+name),[768,768])
 }
-console.log('211 light fields and 2 local 3D studies verified')
+const rubble=gunzipSync(readFileSync(root+'valley/rubble.bin'))
+assert.equal(rubble.length,4+2*(rubble.readUInt16LE(0)+1)*(rubble.readUInt16LE(2)+1))
+assert.deepEqual(dimensions('valley/approach'),[3072,2048])
+assert.deepEqual(dimensions('valley/start/approach'),[768,512])
+console.log('247 light fields and 2 local 3D studies verified')
 
 // Each reading addresses an upright source image. Count source regions
 // once, regardless of the number of times the plate appears in the model.

@@ -39,6 +39,7 @@ const stick=new T.Vector2(), velocity=new T.Vector2()
 const vec=new T.Vector3(), screen=new T.Vector3()
 const baseFov=()=>innerHeight>innerWidth*1.2?82:65
 const isOutside=()=>id==='valley'
+const zoomLimit=()=>isOutside()?4:8
 const locked=()=>loading || time.open || !modal.hidden || !panel.hidden
 const home='valley'
 const loaders={
@@ -141,7 +142,9 @@ function project(){
   room?.contact?.invalidate()
   body.classList.toggle('micro',zoom>=3.15&&!isOutside())
   body.classList.toggle('magnified',zoom>=1.85&&!isOutside())
-  $('#reframe').textContent=zoom.toFixed(1)+'×'
+  const lens=$('#reframe')
+  lens.textContent=zoom.toFixed(1)+'×'
+  lens.setAttribute('aria-label','Reset view, current zoom '+lens.textContent)
   camera.clearViewOffset()
   camera.aspect=w/h
   camera.fov=baseFov()/zoom
@@ -310,6 +313,9 @@ async function visit(key,fromHistory=false,name){
     }else if(!room.illuminate)setupTomb(room,id,lights)
     else room.detail.enable(enhanced)
     if(id==='kv9')room.outside=outward(room,renderer,loaders.valley,dispose)
+    $('#compare').before($('#lightMode'))
+    $('#lightMode').hidden=isOutside()
+    if(!isOutside())setLight(lightMode)
     english.attach(room,id)
     time.sync()
     if(!entering)resetResolution()
@@ -392,7 +398,7 @@ function placeMarkers(){
   let nearest=selected, minScore=Infinity
   const gaze=camera.getWorldDirection(vec)
   const doorView=room.door?.local(camera.position)
-  const descending=doorView&&Math.abs(doorView.x)<2.2&&doorView.z>0&&doorView.z<11.8
+  const descending=doorView&&Math.abs(doorView.x)<2.2&&doorView.z>0&&doorView.z<room.gate.length
   const direction=new T.Vector3()
   for(const marker of markers){
     const {el,point,at}=marker
@@ -527,6 +533,7 @@ function openReading(i,keepZoom=false){
   const continued=!panel.hidden&&aside.classList.contains('expanded')
   panel.hidden=false
   panel.append($('#eras'))
+  panel.querySelector('.lens').append($('#lightMode'))
   english.move()
   body.classList.add('reading')
   aside.innerHTML=reading(room,id,readIndex)
@@ -591,8 +598,12 @@ function reframe(){
   const p=room.points[readIndex]
   face(p.view,p.focus??p.at,p.zoom??(innerWidth<720?1.07:1.17))
 }
-function magnify(factor){
-  zoom=clamp(zoom*factor,.85,4)
+function magnify(factor,stepped=false){
+  // Keep 4× as a repeatable inspection stop on the buttons. Wheel and
+  // pinch stay continuous. Zoom changes projection without dollying in.
+  const requested=zoom*factor
+  const next=clamp(stepped?Math.round(requested*10)/10:requested,.85,zoomLimit())
+  zoom=stepped&&((zoom<4&&next>4)||(zoom>4&&next<4)) ? 4 : next
   if(factor>1&&english.focus)face(camera.position.toArray(),english.focus.toArray(),zoom)
   else project()
 }
@@ -603,10 +614,12 @@ function closeReading(updateLink=true){
   clearInput()
   panel.hidden=true
   panel.after($('#eras'))
+  $('#compare').before($('#lightMode'))
   english.move()
   body.classList.remove('reading')
   $('#notice').hidden=true
   room.illuminate.point(null)
+  room.illuminate.aim(.5,.5)
   const v=returnView
   setView(v.at,v.yaw,v.pitch,v.zoom)
   selected=v.selected
@@ -690,13 +703,14 @@ function controls(){
   $('#nearby').onclick=()=>interact()
   $('#lightMode').onclick=()=>{
     setLight((lightMode+1)%3)
-    if(lightMode===2)say(touch?'Tap the wall to aim the torch':'Move your pointer to aim the torch')
+    if(panel.hidden)say(['Warm light','Daylight','Torch · Look around to aim'][lightMode])
+    else if(lightMode===2)say(touch?'Tap the wall to aim the torch':'Move your pointer to aim the torch')
     else if(touch)say(lightMode===1?'Daylight':'Warm light')
     else $('#notice').hidden=true
   }
   $('#reframe').onclick=reframe
-  $('#zoomIn').onclick=()=>magnify(1.36)
-  $('#zoomOut').onclick=()=>magnify(1/1.36)
+  $('#zoomIn').onclick=()=>magnify(1.36,true)
+  $('#zoomOut').onclick=()=>magnify(1/1.36,true)
   $('#stories').onclick=()=>showModal('stories')
   $('#map').onclick=()=>showModal('atlas')
   $('#info').onclick=()=>showModal('help')
@@ -728,6 +742,7 @@ function controls(){
     if(time.open||survey.visible)return
     const k=e.key.toLowerCase()
     if(!isOutside()&&modal.hidden&&!e.repeat){
+      if(k==='l'){$('#lightMode').click();return}
       if(k==='v'||(english.active&&k==='escape')){english.toggle(!english.active);return}
     }
     if(k==='g'&&modal.hidden&&!e.repeat){survey.open();return}
@@ -742,7 +757,6 @@ function controls(){
       }else if(!panel.hidden&&k==='arrowright')openReading(readIndex+1)
       else if(!panel.hidden&&k==='arrowleft')openReading(readIndex-1)
       else if(!panel.hidden&&k==='r')reframe()
-      else if(!panel.hidden&&k==='l'&&!e.repeat)$('#lightMode').click()
       else if(k==='tab'){
         const parent=modal.hidden?panel:modal
         const els=[...parent.querySelectorAll('a,button,input')].filter(el=>el.getClientRects().length&&!el.closest('[inert]'))
@@ -830,13 +844,13 @@ function walk(dt){
   let right=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft'))+stick.x
   let fwd=Number(held.has('w')||held.has('arrowup'))-Number(held.has('s')||held.has('arrowdown'))-stick.y
   const stair=room.door?.local(camera.position)
-  const near=stair&&Math.abs(stair.x)<2.05&&stair.z<13&&stair.z>-.4
+  const near=stair&&Math.abs(stair.x)<2.05&&stair.z<room.gate.length+.6&&stair.z>-.4
   if(guided){
     if(right||fwd||!stair)guided=false
     else{
       const d=room.door.yaw-yaw
       yaw+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*9))
-      pitch=T.MathUtils.damp(pitch,-.075-.16*T.MathUtils.smoothstep(stair.z,1,6),5,dt)
+      pitch=T.MathUtils.damp(pitch,-.075-.075*T.MathUtils.smoothstep(stair.z,1,6),5,dt)
       fwd=1
       right=clamp(-stair.x*.76,-.3,.3)
     }
@@ -897,6 +911,9 @@ function animate(now){
     if(pixelRatio!==motionRatio){pixelRatio=motionRatio;changeResolution()}
   }
   else cameraStationary+=dt
+  // Keep the interior quiet during a pan. The camera still updates every
+  // marker's projection so there is no stale position on the settling frame.
+  $('#markers').classList.toggle('in-motion',!isOutside()&&cameraStationary<.13)
   if(lookChanged){
     camera.rotation.set(pitch,yaw,0,'YXZ')
     camera.updateMatrixWorld()
@@ -904,7 +921,7 @@ function animate(now){
       const bearing=((stops[id].bearing-radToDeg(yaw))%360+360)%360
       $('#tape').style.transform='translateX('+(-bearing*2.2)+'px)'
       const outside=room.door?.local(camera.position)
-      const area=outside&&Math.abs(outside.x)<2.5&&outside.z>0&&outside.z<18
+      const area=outside&&Math.abs(outside.x)<2.5&&outside.z>0&&outside.z<room.gate.length+4.7
         ? 'Entrance to KV 9' : room.where?.(x,z)||room.area
       if($('#area').textContent!==area)$('#area').textContent=area
       placeMarkers()

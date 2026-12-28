@@ -97,6 +97,7 @@ h3{font-size:28px;margin:22px 0 8px}
 .turn .pill{font-size:13px;height:42px}
 .turn .circle{height:42px;width:42px}
 .reading header,.reading #markers,.reading #hud{visibility:hidden}
+.exterior .vignette{opacity:.86}
 .reading .vignette{opacity:.27}
 #modal{display:grid;place-items:center;padding:4vh 4vw;background:#110b059e;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #modal section{width:min(610px,100%);padding:clamp(24px,3vw,42px)}
@@ -733,4 +734,27 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
   #passage{font-size:18px}
   #readingMore{padding-block:9px}
   #readingDetail{padding-top:9px}
+}
+
+/* The same lamp travels with the visitor into the story lens. */
+#eras #lightMode{padding:0 11px;gap:6px;font-size:13px}
+#eras #lightMode::before{display:none}
+#eras #lightMode svg{width:19px;height:19px}
+@media(max-width:1300px){
+  #eras #lightMode span{display:none}
+  #eras #lightMode{padding:0}
+}
+@media(max-width:390px){
+  body:not(.reading) #eras #scans{font-size:0;gap:0;min-width:39px}
+}
+@media(max-width:345px){
+  body:not(.reading) #eras #translate span{display:none}
+}
+#markers,.phrase,#english{transition:opacity .16s ease-out}
+#markers.in-motion,#lettering.in-motion :is(.phrase,#english){
+  opacity:0;transition-duration:0s
+}
+#markers.in-motion button,#lettering.in-motion :is(.phrase,#english,#english *){pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  #markers,.phrase,#english{transition:none}
 }

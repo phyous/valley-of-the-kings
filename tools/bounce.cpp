@@ -98,7 +98,7 @@ void lamp(float x,float y,float z,float power,float radius=.48f,bool up=true,V c
 void rig(string id){
  if(id=="kv9"){
   auto ground=[](float z){
-   return z>30?.63f+(z-30)*.067f:z>17?.60f:z>6?.4f:z>0?.2f:z>-7.19?z*.3783f:z>-10.46?-2.72f+(z+7.19f)*.156f:z>-16.35?-3.23f:z>-28.8?-3.23f+(z+16.35f)*.178f:-5.45f;
+   return z>30?.63f+(z-30)*.067f:z>17?.60f:z>6?.4f:z>0?.2f:z>-7.19?z*.3783f:z>-10.46?-2.72f+(z+7.19f)*.156f:z>-16.35?-3.23f:z>-28.8?-3.23f+(z+16.35f)*.178f:z>-31.5?-5.45f+(z+28.8f)*.03704f:-5.55f+(z+31.5f)*.0447f;
   };
   for(float s:{-1.f,1.f}){
    for(float z=44.63;z>-33;z-=2.42f){
@@ -118,7 +118,7 @@ void rig(string id){
   }
  }else if(id=="kv17"){
   for(float s:{-1.f,1.f}){
-   for(float x:{-.90f,1.94f})for(float z:{1.28f,-1.44f}){
+   for(float x:{-.81f,2.f})for(float z:{1.20f,-1.42f}){
     lamp(x+s*.622f,.327f,z,1.74f,.54f);
     lamp(x,.327f,z+s*.622f,1.74f,.54f);
    }
@@ -131,11 +131,11 @@ void rig(string id){
   lamp(-2.89,.136,-.77,2.7);lamp(-2.89,.136,1.07,2.6);
   lamp(2.89,.136,-.25,2.7);lamp(2.89,.136,1.12,2.7);
   lamp(-1.78,.136,1.69,2.7);
-  lamp(1.1,1.05,3.3,3.28,.68);lamp(-.14,1.05,8.12,3.1,.62);
-  lamp(6.85,.15,.9,2.1);lamp(-2.5,1.05,9.65,2.55);
+  lamp(1.1,1.089,3.72,3.28,.68);lamp(-.14,1.089,8.12,3.1,.62);
+  lamp(6.85,-.013,-.15,2.1);lamp(-2.5,.02,9.65,2.55);
   lamp(4.05,1.18,-.65,1.54,.84,false);
   lamp(2.8,2.74,6.7,2.2,.81,false);
-  lamp(10.4,4.32,6.66,6.1,.9,false,{.77f,.90f,1.f});
+  lamp(11.84,5.28,6.55,6.1,.9,false,{.77f,.90f,1.f});
  }
 }
 template<typename Fn> void parallel(Fn fn){
@@ -223,7 +223,7 @@ int main(int argc,char **argv){
   if(lights.empty())return 5;
   // Diffuse light through the open entry, with no modern fittings.
   if(id=="kv9")for(float s:{-1.f,1.f})lamp(s*.70f,3.84f,46.04f,8.4f,1.6f,false,{.84f,.93f,1.f});
-  if(id=="kv62")lamp(10.4f,4.32f,6.66f,6.1f,.9f,false,{.77f,.90f,1.f});
+  if(id=="kv62")lamp(11.84f,5.28f,6.55f,6.1f,.9f,false,{.77f,.90f,1.f});
  }else rig(id);
  for(int i=0;i<64;i++){
   float y=(i+.5f)/32-1,r=sqrtf(1-y*y),phi=i*2.39996323f;

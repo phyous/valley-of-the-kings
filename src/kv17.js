@@ -2,14 +2,17 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-// Local coordinates in metres, looking into the tomb along -Z. Dimensions
-// scaled from Lepsius I.96. See notes/kv17.md for photographic coverage.
-const X = 3.87, Z = 4.18, H = 3.12, eye = 1.57
+// Local metres, looking into the tomb along -Z. Dimensions and relative
+// levels from TMP KV17, plan and sections, sheet 2. The trapezoidal stone
+// chamber is regularized to a rectangle. See notes/kv17-verification.md.
+const X = 7.95/2, Z = 8.43/2, H = 3.16, eye = 1.57
+const stairEdge = -X+2.44, stairTop = -.26
+const fa = { x:1.34, lip:.985, start:-Z-.99, end:-Z-.99-8.62 }
 const pillars = [
-  [-.90, 1.28, ['staff', 'west', 'back', 'lost']],
-  [1.94, 1.28, ['disk', 'lost2', 'lost', 'nephthys']],
-  [-.90, -1.44, ['sun', 'isis', 'white', 'lost2']],
-  [1.94, -1.44, ['lost2', 'staff', 'jackal', 'lost']],
+  [-.81, 1.20, ['staff', 'west', 'jackal', 'white']],
+  [2.0, 1.20, ['limestone', 'limestone', 'lost', 'lost2']],
+  [-.81, -1.42, ['sun', 'isis', 'limestone', 'limestone']],
+  [2.0, -1.42, ['limestone', 'limestone', 'disk', 'nephthys']],
 ]
 const { sin, cos, exp, abs, min, max, hypot, PI } = Math
 const occluders = pillars.map(([x,z])=>new T.Box3(
@@ -20,7 +23,7 @@ function visible(point, camera) {
   // A marker beyond a doorway must be visible past both door jambs.
   if (abs(target.z)>Z) {
     const {x,z} = camera.position
-    const [centre, end, half] = target.z>0 ? [.56, Z+.78, 1.12] : [1.30, -Z-.72, .76]
+    const [centre, end, half] = target.z>0 ? [.56, Z+1.02, 1.05] : [fa.x, fa.start, .785]
     for (const edge of [Math.sign(end)*Z, end]) {
       const t = (edge-z)/(target.z-z)
       if (abs(x+t*(target.x-x)-centre)>half) return false
@@ -32,7 +35,7 @@ function visible(point, camera) {
   if (target.y<0) {
     const {x,y,z} = camera.position
     const t = y/(y-target.y)
-    if (x+t*(target.x-x)>-1.63 || z+t*(target.z-z)>.08) return false
+    if (x+t*(target.x-x)>stairEdge || z+t*(target.z-z)>stairTop) return false
   }
   // Suppress nearly edge-on panels whose lettering is unreadable.
   const axis = point.normalAxis || 'x'
@@ -42,14 +45,14 @@ function visible(point, camera) {
   return !occluders.some(box => ray.intersectBox(box,hit) &&
     hit.distanceToSquared(camera.position) < target.distanceToSquared(camera.position))
 }
-const names = 'west isis staff disk nephthys sun lost lost2 back jackal white people measures osiris offering barque unfinished stair stars floor wood'.split(' ')
+const names = 'west isis staff disk nephthys sun lost lost2 back jackal white people measures osiris offering barque unfinished stair stars floor wood limestone'.split(' ')
 
 function move(x, z, oldX, oldZ) {
   // Slide on the rails as well as the stone. The entrance, descending
   // stairwell and gate are the limits of this reconstruction.
   function clear(px, pz) {
     if (abs(px) > X-.54 || abs(pz) > Z-.54) return false
-    if (px < -1.36 && pz < .36) return false
+    if (px < stairEdge+.27 && pz < stairTop+.28) return false
     if (abs(px-.56) < 1.01 && pz > 3.08) return false
     return pillars.every(([a,b]) => hypot(max(0,abs(px-a)-.70),max(0,abs(pz-b)-.70)) >= .23)
   }
@@ -68,7 +71,7 @@ function pillarDist(x,z,r) {
 function floorLight(x,_,z) {
   const wall = min(X-abs(x),Z-abs(z))
   const p = pillarDist(x,z,.70)
-  const stair = min(hypot(max(0,x+1.6), max(0,z-.08)),hypot(max(0,abs(x-.56)-.70),max(0,3.20-z)))
+  const stair = min(hypot(max(0,x-stairEdge), max(0,z-stairTop)),hypot(max(0,abs(x-.56)-.70),max(0,3.20-z)))
   const d = max(0,min(wall-.21, p, stair))
   const spot = exp(-.65*((x-.48)**2+(z-.8)**2))
   return (.093 + .14*spot + .22*exp(-p*2.1) + .15*exp(-wall)) *
@@ -77,7 +80,9 @@ function floorLight(x,_,z) {
 function ceilingLight(x,_,z) {
   const d = pillarDist(x,z,.50)
   const wall = min(X-abs(x),Z-abs(z))
-  return (.37 + 18.6*exp(-13*d) + 13*exp(-14*wall) + 1.9*exp(-2.7*d)) * (1+.17*sin(x*5+z*3))
+  // The photographed rim of light falls off at the stone contact itself.
+  const joint=.45+.55*(1-exp(-32*min(d,max(0,wall))))
+  return (.39 + 9.3*exp(-10*d) + 7.1*exp(-11*wall) + 1.9*exp(-2.7*d)) * joint * (1+.15*sin(x*5+z*3))
 }
 function pillarLight(x,y,z,u) {
   const edge = min(u,1-u)
@@ -106,7 +111,8 @@ export async function createRoom() {
   const loader = new T.TextureLoader()
   const textures = {}
   await Promise.all(names.map(async name => {
-    const t = await loader.loadAsync(import.meta.env.BASE_URL+'kv17/'+name+'.webp')
+    const dir = name === 'limestone' ? 'kv62/' : 'kv17/'
+    const t = await loader.loadAsync(import.meta.env.BASE_URL+dir+name+'.webp'+import.meta.env.VITE_DATASET)
     // Bound decoded texture memory on phones, keeping the royal names legible.
     const {width, height} = t.image
     const scale = (window.innerWidth < 650 || navigator.deviceMemory <= 4)
@@ -123,8 +129,8 @@ export async function createRoom() {
     t.name = name
     t.colorSpace = T.SRGBColorSpace
     t.anisotropy = 8
-    if (['floor','wood','stars'].includes(name))
-      t.wrapS = t.wrapT = name === 'stars' ? T.MirroredRepeatWrapping : T.RepeatWrapping
+    if (['floor','wood','limestone'].includes(name))
+      t.wrapS = t.wrapT = T.RepeatWrapping
     textures[name] = t
   }))
 
@@ -164,7 +170,14 @@ export async function createRoom() {
         colors[3*i+1] *= f*.93
         colors[3*i+2] *= f*.58
       }
-      if (abs(face)>.5) t.setXY(i, x*.48+.22,z*.48+.39)
+      // Sample stone in metres with a slight variation across blank faces.
+      if (name==='limestone' && abs(g.attributes.normal.getY(i)) < .5) {
+        const n=g.attributes.normal
+        const horizontal=abs(n.getZ(i))>.5 ? x*n.getZ(i)+1.37*z : -z*n.getX(i)+.75*x
+        t.setXY(i, horizontal*.356+.027*sin(2.1*y+.47*horizontal),
+          y*.356+.032*sin(1.47*horizontal+.32*y)+.23*(abs(n.getZ(i))>.5 ? z : x))
+      }
+      else if (abs(face)>.5) t.setXY(i, x*.48+.22,z*.48+.39)
       else t.setXY(i, u*uv[0]+(uv[2]||0), v*uv[1]+(uv[3]||0))
     }
     g.setAttribute('color',new T.BufferAttribute(colors,3))
@@ -217,34 +230,35 @@ export async function createRoom() {
   }
 
   // Floor and ceiling. The stair opening is a cutout in the floor.
-  plane('floor',0,0,(Z+.08)/2,2*X,Z-.08,true,floorLight,[2.8,1.49,0,0])
-  plane('floor',(X-1.63)/2,0,(-Z+.08)/2,X+1.63,Z+.08,true,floorLight,[1.99,1.54,.81,1.49])
-  plane('stars',0,H,0,2*X,2*Z,false,ceilingLight,[4.26,4.78,.215,.117],pale)
+  plane('floor',0,0,(Z+stairTop)/2,2*X,Z-stairTop,true,floorLight,[2.8,1.49,0,0])
+  plane('floor',(X+stairEdge)/2,0,(-Z+stairTop)/2,X-stairEdge,Z+stairTop,true,floorLight,[1.99,1.54,.81,1.49])
+  plane('stars',0,H,0,2*X,2*Z,false,ceilingLight,undefined,pale)
   panel('measures',-X,H/2,0,2*Z,H,PI/2)
   panel('people',X,H/2,0,2*Z,H,-PI/2)
-  // Entrance (behind camera), rear gate to Fa, and dropped passage on the left.
-  // The matched solar boat photograph covers the two upper registers
-  // facing the descent. The lower strip is still comparative scenery.
-  panel('barque',-2.22,2.05,Z,3.30,2.14,PI)
-  panel('offering',-2.22,.49,Z,3.30,.98,PI,wallLight,[1,.314,0,0])
-  panel('offering',2.78,H/2,Z,2.18,H,PI)
-  panel('unfinished',.56,2.94,Z,2.26,.36,PI,wallLight,[1,.12,0,.56])
-  panel('unfinished',.56,.32,Z,2.26,.64,PI,.47,[1,.23,0,.1])
-  panel('offering',-1.09,H/2,-Z,1.16,H,0,wallLight,[.40,1,.60,0])
-  panel('osiris',.01,H/2,-Z,1.04,H,0)
-  for (const x of [-.51,.53]) box(x,H/2,-Z+.009,.026,H,.018,'',.82,iron)
-  panel('offering',2.97,H/2,-Z,1.80,H,0,wallLight,[.7,1,.3,0])
-  panel('people',1.3,2.69,-Z,1.54,.86,0,wallLight,[.21,.34,.06,.66])
-  panel('offering',-2.77,2.52,-Z,2.20,1.20,0,wallLight,[1,.385,0,.615])
-  // Jambs and receding view toward the entrance.
-  for (const [x,s] of [[-.57,1],[1.69,-1]])
-    panel('unfinished',x,1.70,Z+.4,.8,2.12,s*PI/2,.42,[.42,.9,.2,0])
-  plane('stars',.56,2.76,Z+.4,2.26,.8,false,.35)
-  plane('floor',.56,.64,Z+.4,2.26,.8,true,.27)
+  // Raised threshold of Gate F. The lower strip under the boat, jambs
+  // and opposite side lack continuous photographic coverage.
+  const entryL=.56-1.05, entryR=.56+1.05
+  panel('barque',(-X+entryL)/2,(.98+H)/2,Z,X+entryL,H-.98,PI)
+  panel('limestone',(-X+entryL)/2,.49,Z,X+entryL,.98,PI)
+  panel('limestone',(entryR+X)/2,H/2,Z,X-entryR,H,PI)
+  panel('limestone',.56,(H+2.89)/2,Z,2.10,H-2.89,PI)
+  panel('limestone',.56,.32,Z,2.10,.64,PI,.47)
+  // Chamber F rear, from the covered descent to the right-hand corner.
+  const faL=fa.x-.785, faR=fa.x+.785
+  panel('back',(stairEdge-.51)/2,H/2,-Z,-.51-stairEdge,H,0,wallLight,[.355,1,.002,0])
+  panel('osiris',(faL-.51)/2,H/2,-Z,faL+.51,H,0)
+  for (const x of [-.51,faL]) box(x,H/2,-Z+.009,.026,H,.018,'',.82,iron)
+  panel('offering',(X+faR)/2,H/2,-Z,X-faR,H,0)
+  panel('limestone',fa.x,(H+2.34)/2,-Z,1.57,H-2.34,0)
+  panel('limestone',stairEdge-1.22,(H-.18)/2,-Z,2.44,H+.18,0)
+  for (const [x,s] of [[entryL,1],[entryR,-1]])
+    panel('limestone',x,1.765,Z+.52,1.04,2.25,s*PI/2,.42)
+  plane('limestone',.56,2.89,Z+.52,2.10,1.04,false,.16,[.81,.29])
+  plane('floor',.56,.64,Z+.52,2.10,1.04,true,.27)
   // A recessed masonry closure and stone treads remain when the modern
   // entrance photograph, railings and timber covers are hidden.
-  panel('unfinished',.56,1.70,Z+.82,2.26,2.12,PI,.19,[.44,.37,.44,0])
-  panel('stair',.56,1.70,Z+.8,2.26,2.12,PI,.92)
+  panel('limestone',.56,1.765,Z+1.06,2.10,2.25,PI,.19)
+  panel('stair',.56,1.765,Z+1.04,2.10,2.25,PI,.92)
   for(let i=0;i<4;i++) {
     box(.56,.08*(i+1)-.006,3.33+.248*i,1.19,.16*(i+1),.25,'floor',.76,[1,.93,.82])
     box(.56,.08*(i+1),3.33+.248*i,1.20,.16*(i+1),.25)
@@ -253,56 +267,89 @@ export async function createRoom() {
       box(x,.08*(i+1)+.05,3.33+.248*i,.082,.16*(i+1)+.1,.25)
   }
 
-  // Only the opening of the unfinished annex is visible beyond the gate.
-  for (const [x,s] of [[.53,1],[2.07,-1]])
-    panel('unfinished',x,1.13,-Z-.36,.72,2.26,s*PI/2,.41,[.33,1,0,0])
-  plane('stars',1.3,2.26,-Z-.36,1.54,.72,false,.54)
-  plane('floor',1.3,-.002,-Z-1.92,6,3.86,true,.22,[2,1])
-  panel('unfinished',1.3,H/2,-Z-3.84,6,H,0,.31)
-  plane('stars',1.30,H,-Z-1.92,6.0,3.85,false,.42)
-  for(const [x,s] of [[-1.7,1],[4.3,-1]])
-    panel('unfinished',x,H/2,-Z-1.92,3.85,H,s*PI/2,.19)
-  for (const x of [-.23,2.83]) {
-    panel('unfinished',x,H/2,-Z-2,1,H,0,.30,[.32,1,.25,0])
-    panel('unfinished',x+(x<0?.5:-.5),H/2,-Z-2.5,1,H,x<0?PI/2:-PI/2,.16,[.31,1,.28,0])
+  // Fa opens down three steps beyond a compound jamb. From the gate the
+  // two unfinished pillars stand one behind the other, off to the right.
+  const faLeft=-1.18, faRight=faLeft+7.86, faMid=(faLeft+faRight)/2
+  const faY=-fa.lip+3.67/2, faTop=-fa.lip+3.67
+  for (const sign of [-1,1]) {
+    panel('limestone',fa.x+sign*.785,1.17,-Z-.25,.5,2.34,-sign*PI/2,.41)
+    panel('limestone',fa.x+sign*.845,1.22,-Z-.5,.12,2.44,PI,.30)
+    panel('limestone',fa.x+sign*.905,1.22,-Z-.745,.49,2.44,-sign*PI/2,.33)
+    panel('limestone',sign<0?faLeft:faRight,faY,fa.start-4.31,8.62,3.67,-sign*PI/2,.16)
+  }
+  plane('limestone',fa.x,2.34,-Z-.25,1.57,.5,false,.18)
+  plane('limestone',fa.x,2.44,-Z-.745,1.81,.49,false,.15)
+  panel('limestone',fa.x,2.39,-Z-.5,1.57,.10,PI,.2)
+  for(const sign of [-1,1])
+    panel('limestone',fa.x+sign*.905,-fa.lip/2,-Z-1.10,1.2,fa.lip,-sign*PI/2,.21)
+  plane('floor',fa.x,0,-Z-.25,1.57,.5,true,.23)
+  for(let i=0;i<3;i++){
+    const top=-i*fa.lip/3
+    box(fa.x,top-fa.lip/6,-Z-.72-i*.395,1.81,fa.lip/3,.40,'floor',.31)
+  }
+  plane('floor',faMid,-fa.lip,fa.start-4.31,7.86,8.62,true,.21,[3,4])
+  plane('limestone',faMid,faTop,fa.start-4.31,7.86,8.62,false,.115,[3,4])
+  // Photograph 54 covers the left part of the back wall and both pillar
+  // fronts. The unrecorded right part of that wall remains neutral.
+  const faLight=(x,y,z)=>.28+.33*exp(-.20*(x-1.18)**2-.21*(y-.48)**2)
+  panel('unfinished',faLeft+2.55,faY,fa.end,5.10,3.67,0,faLight)
+  panel('limestone',faRight-1.38,faY,fa.end,2.76,3.67,0,.165)
+  for (const [z,u] of [[fa.start-2.67,.683],[fa.start-5.96,.363]]) {
+    const x=3.55
+    panel('back',x,faY,z+.59,1.18,3.67,0,.39,[.314,1,u,0])
+    for(const s of [-1,1]) panel('limestone',x+.59*s,faY,z,1.18,3.67,s*PI/2,.21)
+    panel('limestone',x,faY,z-.59,1.18,3.67,PI,.14)
   }
   for(let i=0;i<=18;i++){
-    const x=.56+.082*i
+    const x=faL+.04+.082*i
     const h=1.02+.06*sin(i*PI/2)**2
     box(x,h/2,-Z+.05,.011,h,.011,'',.9,bronze)
   }
-  for (const y of [.11,.93]) box(1.3,y,-Z+.05,1.54,.026,.025,'',.71,bronze)
+  for (const y of [.11,.93]) box(fa.x,y,-Z+.05,1.57,.026,.025,'',.71,bronze)
   for(let i=0; i<9; ++i) {
     for(let j=0; j<9; ++j) {
-      const p = angle=>[.642+.164*i-.082*cos(angle),1.02+.105*sin(angle),-Z+.05]
+      const p = angle=>[faL+.122+.164*i-.082*cos(angle),1.02+.105*sin(angle),-Z+.05]
       beam(p(j*PI/9),p((j+1)*PI/9),.011,'',.94,bronze)
     }
   }
 
-  // Steps descend out of the chamber. The wooden handrail follows the drop.
-  for(let i=0;i<23;i++){
-    const z=-.05-.25*i, y=-.14*(i+1)
-    // The weathered lip is slightly bevelled so the edge remains visible
-    // when looking down the unrailed stairs by lamplight.
-    box(-2.75,y-.088,z,2.247,.162,.252,'floor',(.56+.055*cos(i*2.87))*exp(y*.34),pale)
-    box(-2.75,y-.033,z-.117,2.247,.043,.043,'floor',.14*exp(y*.34),pale,-.72)
-    box(-2.75,y-.08,z,2.25,.16,.25,'wood',.57*exp(y*.34))
-    box(-2.75,y,z,2.25,.022,.265,'wood',1.93*exp(y*.34))
-    if(i%5===0) box(-1.67,y+.49,z,.068,1.04,.063,'wood',1.78)
+  // Eighteen risers to the sloping floor of Gate G. The last treads
+  // disappear beneath the rear wall a little below chamber F floor level.
+  const nose=stairEdge-1.22, pitch=4.98/18, drop=3.10/18
+  const rail=stairEdge-.047, end=stairTop-4.98
+  for(let i=0;i<18;i++){
+    const z=stairTop-pitch*(i+.5), y=-drop*(i+1)
+    box(nose,y-.098,z,2.44,.19,pitch+.002,'floor',(.56+.055*cos(i*2.87))*exp(y*.34),pale)
+    // Bevel the exposed downhill lip. The real shadow at the riser
+    // should still read from above once the timber deck is removed.
+    box(nose,y-.016,z-.128,2.44,.029,.029,'floor',.098*exp(y*.34),pale,-.72)
+    box(nose,y-.10,z,2.44,.20,pitch+.002,'wood',.57*exp(y*.34))
+    box(nose,y,z,2.44,.022,pitch+.010,'wood',1.93*exp(y*.34))
+    // A narrow exposed lip and the line of shadow at each riser keep the
+    // separate visitor treads legible from directly above the flight.
+    box(nose,y+.012,z-pitch*.43,2.43,.009,.026,'wood',1.05)
+    box(nose,y+.012,z+pitch*.43,2.43,.008,.026,'wood',.53)
+    if(i%4===0) box(rail,y+.49,z,.068,1.04,.063,'wood',1.78)
   }
-  for (const y of [1,.90,.25]) beam([-1.67,y,.03],[-1.67,y-3.03,-5.36],.054,'wood',2.3)
-  for (let i=0;i<4;i++) beam([-1.67,-.7*i,-.05-i*1.25],[-1.67,.19-.7*i,-1.30-i*1.25],.048)
-  for(const [x,s] of [[-X,1],[-1.63,-1]])
-    panel('unfinished',x,-1.805,-2.84,5.84,3.61,s*PI/2,.24)
-  panel('unfinished',-2.75,-.72,-5.75,2.26,5.28,0,.025)
-  for(const [x,s] of [[-X,1],[-1.63,-1]])
-    panel('unfinished',x,.96,-Z-.8,1.60,1.92,s*PI/2,.13)
-  plane('stars',-2.75,1.92,-Z-.8,2.26,1.6,false,.36)
-
+  for (const h of [1,.90,.25]) beam([rail,h-drop/2,stairTop],[rail,h-3.10-drop/2,end],.054,'wood',2.3)
+  for (let i=0;i<4;i++) beam([rail,-drop*(1+i*4),stairTop-pitch*(.5+i*4)],[rail,.90-drop*(5+i*4),stairTop-pitch*(4.5+i*4)],.048)
+  for(const [x,s] of [[-X,1],[stairEdge,-1]])
+    panel('limestone',x,-1.79,(stairTop+end)/2,4.98,3.58,s*PI/2,.24)
+  panel('limestone',nose,-drop/2,stairTop,2.44,drop,PI,.28)
+  plane('limestone',nose,-.18,(end-Z)/2,2.44,-Z-end,false,.069)
+  // A short, dark throat hints at the descent continuing beyond the steps.
+  for(const [x,s] of [[nose-1.045,1],[nose+1.045,-1]]){
+    panel('limestone',x,-1.94,end-.55,1.10,3.40,s*PI/2,.115)
+    panel('limestone',x-.0875*s,-1.64,end,.175,2.92,0,.17)
+  }
+  plane('floor',nose,-3.11,end-.55,2.09,1.10,true,.045)
+  plane('limestone',nose,-.41,end-.55,2.09,1.10,false,.035)
+  panel('limestone',nose,-.295,end,2.09,.23,0,.10)
+  panel('limestone',nose,-1.76,end-1.10,2.09,2.7,0,.02)
   // Concealed lights in wood surrounds.
   trough(X-.23,0,.032,2*Z)
-  trough(-X+.23,2.09,.032,4.18)
-  for(const [a,b,z] of [[-X,-.14,Z],[1.25,X,Z],[-1.63,.53,-Z],[2.07,X,-Z]])
+  trough(-X+.23,(Z+stairTop)/2,.032,Z-stairTop)
+  for(const [a,b,z] of [[-X,-.14,Z],[1.25,X,Z],[stairEdge,faL,-Z],[faR,X,-Z]])
     trough((a+b)/2, Math.sign(z)*(Z-.23),b-a,.032)
   for(const [x,z,faces] of pillars) {
     faces.forEach((name,i)=>{
@@ -333,7 +380,7 @@ export async function createRoom() {
         `)
       }
     }
-    else if(name && !['wood','floor','stair','stars'].includes(name)) {
+    else if(name && !['wood','floor','stair','stars','limestone'].includes(name)) {
       // A shallow sheen on the high points of the relief. The texture
       // gradient provides only a roughness cue, not a measured depth map.
       mat.onBeforeCompile = shader => {
@@ -355,7 +402,7 @@ export async function createRoom() {
     mesh.name = 'KV17 · '+(name||'fixtures')
     mat.name = mesh.name
     const modern = !name || name==='wood' || name==='stair'
-    mat.userData.artwork = !modern && name!=='floor'
+    mat.userData.artwork = !modern && name!=='floor' && name!=='limestone'
     if (modern) fittings.push(mesh)
     else {
       // The contact shadows in the visitor room follow its lamp surrounds.
@@ -376,8 +423,9 @@ export async function createRoom() {
           } else if (y<-.02 && z<.1) factor=.65
         } else if (name==='stars') {
           factor=min(1.5,.72/max(.01,color.getX(i)))
-        } else if (y>=0 && abs(z)<=Z+.01) {
-          const foot=.36+.64*(1-exp(-7*y))
+        // A translated Float32 plane can end a few nanometres below zero.
+        } else if (y>=-1e-5 && abs(z)<=Z+.01) {
+          const foot=.36+.64*(1-exp(-7*max(0,y)))
           const ambient=.52+.31*exp(-.63*(y-1.72)**2)
           factor=foot*min(1.65,ambient/max(.02,color.getX(i)))
         }
@@ -400,7 +448,7 @@ const glossary = term => 'https://thebanmappingproject.com/glossary/'+term
 const soane = 'https://collections.soane.org/object-m470'
 const points = [
   {
-    at: [-.90, 2.082, 1.81], normalAxis:'z', zoom: 1.53, view: [-.90, eye, 3.35],
+    at: [-0.81, 2.109, 1.73], normalAxis:'z', zoom: 1.53, view: [-.90, eye, 3.35],
     title: 'One more breath', label: 'Ptah · First pillar', kind: 'Three signs',
     translation: 'Ankh, “life”. Djed, “stability”. Was, “power”.',
     story: 'When Pharaoh Seti I died more than 3,200 years ago, embalmers prepared his body for burial. But how could he eat, speak or breathe again? Priests performed a ceremony called the Opening of the Mouth to restore those powers. Artists pictured it in a passage just beyond this hall.\n\nSeti is the man on the right. Facing him is Ptah, the god of craftsmen. Follow the staff in Ptah’s hands all the way up to the little loop that almost touches the king’s nostrils. It belongs to an ankh, the Egyptian sign for life. Ptah is offering Seti his next breath.\n\nThe sculptor has fitted two more gifts into the staff. The stack of short crossbars forms a djed pillar, a sign of stability. The long shaft below belongs to a sceptre called a “was”, which stood for power. One pair of hands can carry all three.\n\nIn the Opening of the Mouth, a priest touched the eyes and lips of an image with ritual tools. One was shaped like an adze, the blade a carpenter used to shape wood.\n\nWhy give a priest a craftsman’s tool? The Egyptians had a lovely expression for the person who carved a statue. A sculptor was “the one who causes to live”.\n\nThat’s exactly what Ptah, patron of sculptors, is doing on the pillar. By drawing the sign for life right up to the king’s nose, the artist has caught the instant before Seti breathes in.',
@@ -411,7 +459,7 @@ const points = [
     ],
   },
   {
-    at: [-1.045, 0.893, 1.81], normalAxis:'z', zoom: 1.35, view: [-1.11, eye, 3.04], secondary:true,
+    at: [-0.955, 0.904, 1.73], normalAxis:'z', zoom: 1.35, view: [-1.11, eye, 3.04], secondary:true,
     title: 'What the god stands on', label: 'Ptah’s pedestal · First pillar', kind: 'Word sign',
     translation: 'Maa kheru, “true of voice” or “justified”.',
     story: 'Why give the god of stoneworkers a platform with one end cut off at an angle? Follow the dark line just under Ptah’s toes. Where the foot of his staff meets the base, the edge slopes down like a little ramp.\n\nThe shape was also a sign in Egyptian writing. A scribe could use it in the word for truth. Artists often gave Ptah this base, and one of his titles was Lord of Truth.\n\nTruth had a special importance for a man about to face the gods. In Egyptian pictures of judgement, the heart of the dead person goes into one pan of a balance. In the other lies a feather belonging to Maat, the goddess of truth and justice.\n\nSomeone who passed that test earned the right to go on living. After their name a scribe could add the words maa kheru, “true of voice”. The first word could be written with a little sloping platform like the one here.\n\nTo see the difference in scale, open the example of a name below. What takes up enough room to support the feet of a god on this pillar can fit neatly beneath a single name in a column of writing.',
@@ -422,7 +470,7 @@ const points = [
     ],
   },
   {
-    at: [-0.78, 2.976, 1.81], normalAxis:'z', zoom: 2.15, view: [-0.74, eye, 3.55], secondary:true,
+    at: [-0.69, 3.014, 1.73], normalAxis:'z', zoom: 2.15, view: [-0.74, eye, 3.55], secondary:true,
     title: 'A house built of reeds', label: 'Reed border · First pillar', kind: 'Architecture',
     translation: 'Kheker, a frieze of tied bundles of reeds.',
     story: 'Imagine trying to build a wall with plants from a riverbank. You could bind the reeds into mats, tie the loose ends into neat bundles, then coat them with mud and paint. What would the top edge look like?\n\nFollow the row of narrow shapes just under the stars. Each swells at the top and pinches in where a cord would hold the bundle together. Egyptologists call this border a kheker frieze. At each upright the painter had to stop, mark the binding and leave enough room for the next bundle. Turn the corner of the pillar and the row starts up again over a different pair of figures.\n\nPeople along the Nile knew the shapes of river plants well enough to recognise them even when a builder changed the material and the scale. In temples, a stone column could take the form of a whole sheaf of papyrus. The stems ran up the shaft and the flowers opened out under the roof.\n\nHere the roof and its supports are part of the mountain. High above the king’s head, the painters have kept a small reminder of how to build a shelter from plants you could cut on the banks of the Nile.',
@@ -433,7 +481,7 @@ const points = [
     ],
   },
   {
-    at: [.56, 1.71, Z+.78], normalAxis:'z', zoom: 1.13, view: [.54, eye, 2.17],
+    at: [.56, 1.765, Z+1.02], normalAxis:'z', zoom: 1.13, view: [.54, eye, 2.17],
     title: 'A door painted shut', label: 'Entrance steps', kind: 'Field account',
     translation: '“Anyone would conclude, that the tomb ended with the pit.”',
     story: 'In October 1817, Egyptian workers digging in the Valley of the Kings cleared a way into this tomb. The Italian explorer Giovanni Belzoni squeezed along a passage so full of rubble that he had to enter just under the ceiling. Farther along, he came to the edge of a deep shaft.\n\nBelzoni was lucky to have got even this far. The dig began under a channel where water poured down the hillside when it rained. According to Belzoni, the experienced diggers doubted anyone would have chosen such a spot for a tomb. They reached the entrance more than five metres below the surface.\n\nThe shaft just beyond these steps drops about nine metres. The builders had sealed the doorway on its far side, plastered it and painted it to match the walls. Someone had broken a small hole through it. An old rope hung from the opening.\n\nOn 19 October the party used a long beam to get one man up to the hole. Then they bridged the pit with two beams and crossed. At one side of the shaft, exposed to rainwater, a rope and its wooden support crumbled at a touch. Behind the painted wall another rope was still strong.\n\nThe opening was barely sixty centimetres wide. When the explorers squeezed through they could finally stand up and see how much room there was on the other side. They were here, among the four pillars.',
@@ -444,7 +492,7 @@ const points = [
     ],
   },
   {
-    at: [1.48, 1.46, 1.81], normalAxis:'z', zoom: 0.84, view: [0.58, eye, 3.01], secondary:true,
+    at: [1.54, 1.48, 1.73], normalAxis:'z', zoom: 0.84, view: [0.58, eye, 3.01], secondary:true,
     title: 'The rock they left behind', label: 'Corner of the first pillar', kind: 'Survey',
     translation: 'The pillars average 99 centimetres across.',
     story: 'How did the builders get four enormous blocks through that narrow doorway? They never had to move them. As the workmen cut the hall into the mountain, they left four squares of rock standing to hold up the roof.\n\nThat took planning. Cut too far into one side and you could hardly push the pillar back into place. The modern survey gives an average width of 99 centimetres, close to two Egyptian royal cubits.\n\nYou can try the smaller divisions of the measuring stick with your own hand. Four finger widths made a palm. Seven palms made a cubit. At a little over 52 centimetres to the cubit, the distance round an average pillar works out to about 53 palms.\n\nThe measurements let us test an attractive guess. Did the quarrymen simply mark out a square two cubits on each side? A pair of royal cubits would come to almost 105 centimetres. That’s about three finger widths more than we measure today. We have the finished pillars. We don’t have the lines that first marked their edges.\n\nWhatever size the builders aimed for, each square they spared gave the next team four upright surfaces. The artists had room for sixteen encounters between a king and his gods.',
@@ -455,7 +503,7 @@ const points = [
     ],
   },
   {
-    at: [-.37, 2.48, 1.37], zoom: 1.78, view: [.76, eye, 1.36],
+    at: [-0.28, 2.512, 1.29], zoom: 1.78, view: [.76, eye, 1.36],
     title: 'Two names, one king', label: 'Hathor · First pillar', kind: 'Royal names',
     translation: 'Menmaatre, “The order of Ra endures”. Seti Merenptah, “Seti, beloved of Ptah”.',
     story: 'In his temple at Abydos, Seti stands beside his son, the future Ramesses II. The young prince holds rolls of papyrus, ready to recite an offering for the kings of Egypt. Two long rows of royal names face him. The last of the 76 names belongs to his father.\n\nTo find it, start with the two ovals on this pillar. Each oval, called a cartouche, encloses a royal name. The one on the left gives Seti’s personal name. The right holds Menmaatre, the name he took when he became king. That’s the one the prince would read at Abydos.\n\nInside it, a red sun disk stands for Ra, the sun god. Below sits Maat, the goddess of truth and justice. Her presence spells out a king’s duty to keep the world in order.\n\nNow imagine being the prince reading down the long list. You might expect to meet every king who had held that office. But whole generations are missing. The rulers associated with the royal city at Amarna, including Akhenaten, have been left out.\n\nWhat did a missing king lose?\n\nAbove the names at Abydos runs a list of gifts. For each king, the prince could recite an offering of a thousand loaves of bread, a thousand cattle, a thousand birds and much more. For a king left off the list, there would be silence.',
@@ -466,10 +514,10 @@ const points = [
     ],
   },
   {
-    at: [-0.806, 2.708, 0.75], normalAxis:'z', zoom: 2.12, view: [-0.86, eye, -0.48], secondary:true,
+    at: [-0.619, 2.761, 0.67], normalAxis:'z', zoom: 2.12, view: [-0.86, eye, -0.48], secondary:true,
     title: 'Which way is the bird looking?', label: 'Bird over the king’s name · First pillar', kind: 'Reading direction',
     translation: 'A bird facing right usually marks a text read from the right.',
-    story: 'You can find the beginning of an Egyptian inscription before you know a single word. Start with the little bird perched above the oval frame. Find its beak and the much longer sweep of its tail.\n\nA scribe could arrange the same words from left to right or right to left. The trick is to approach the animals and people in the writing face to face. If a bird looks right, start on the right. In a vertical column, begin at the top.\n\nThere’s a reason for learning this before trying to pick out the words. A long string of Egyptian signs usually comes without the spaces we leave between words. Some signs are tall and thin. A bird can be wide enough to shelter two smaller signs under its breast and tail.\n\nHere a bird and a red disk fit into the space above a royal name. Compare the signs on each side of the scene. The king faces the goddess. The signs belonging to each of them face the same way as their owner.\n\nThat habit can help us put a broken monument back together. On a fragment from the city of Amarna the figures of King Akhenaten and Queen Nefertiti have broken away. Part of the sun disk and several lines of writing survive.\n\nFrom those lines alone we can put the king and queen back on the left and turn them towards the sun. Their captions still tell us where to look.',
+    story: 'You can find the beginning of an Egyptian inscription before you know a single word. Start with the little bird perched above the oval frame. Find its beak and the much longer sweep of its tail.\n\nA scribe could arrange the same words from left to right or right to left. The trick is to approach the animals and people in the writing face to face. If a bird looks right, start on the right. In a vertical column, begin at the top.\n\nThere’s a reason for learning this before trying to pick out the words. A long string of Egyptian signs usually comes without the spaces we leave between words. Some signs are tall and thin. A bird can be wide enough to shelter two smaller signs under its breast and tail.\n\nHere a bird and a red disk fit into the space above a royal name. Compare the signs on each side of the scene. The king faces the jackal god Anubis. On Seti’s side the little duck faces the same way as the king. The signs over Anubis are lost from this photograph.\n\nThat habit can help us put a broken monument back together. On a fragment from the city of Amarna the figures of King Akhenaten and Queen Nefertiti have broken away. Part of the sun disk and several lines of writing survive.\n\nFrom those lines alone we can put the king and queen back on the left and turn them towards the sun. Their captions still tell us where to look.',
     source: 'Egyptian hieroglyphs · Direction of writing', url: 'https://en.wikipedia.org/wiki/Egyptian_hieroglyphs#Phonetic_reading',
     related: [
       ['Try reading the columns over Seti and Hathor', photo(10066)],
@@ -477,7 +525,7 @@ const points = [
     ],
   },
   {
-    at: [-.37, 2.16, 1.125], zoom: 1.09, view: [.95, eye, 1.25],
+    at: [-0.28, 2.188, 1.045], zoom: 1.09, view: [.95, eye, 1.25],
     title: 'The West has arms', label: 'Hathor · First pillar', kind: 'Divine name',
     translation: 'Imentet, “She of the West”.',
     story: 'Once a year, during the Beautiful Feast of the Valley, a procession crossed the Nile at Thebes, the city we now call Luxor. People carried statues of gods and kings from the east bank to visit the temples of dead rulers on the west bank.\n\nEvery evening the sun made a journey in the same direction, disappearing behind the hills where families buried their dead. Every morning it returned. Egyptians hoped the people they loved could also come back to life.\n\nThe woman holding Seti wears a tiny bird on a tall stand above her hair. This is the emblem of the West. Here the place itself has come to meet him in the form of Hathor, a goddess who welcomes the dead as her children.\n\nAt Thebes there was another way of picturing that welcome. Artists drew the steep slopes of the western burial ground and showed a cow coming out of the mountain. The animal was Hathor too. A traveller arriving by river would have seen those hills long before reaching any particular tomb.\n\nCome back to the two faces on the pillar. The king is close enough for Hathor to put her hand on his shoulder. A journey that took a boat, a procession and a walk inland has come down to the distance between two people in an embrace.',
@@ -488,7 +536,7 @@ const points = [
     ],
   },
   {
-    at: [-0.37, 1.13, 1.12], zoom: 1.35, view: [0.51, eye, 1.09], secondary:true,
+    at: [-0.28, 1.144, 1.04], zoom: 1.35, view: [0.51, eye, 1.09], secondary:true,
     title: 'A dress made of beads', label: 'Hathor’s dress · First pillar', kind: 'Dress',
     translation: 'A repeating pattern like a net of beads.',
     story: 'If Hathor stepped away from the king, would her dress make a sound? The tiny circles covering her skirt run in orderly rows. One way to get that effect in real life was to string hundreds of beads together.\n\nAt a site called Qau, archaeologists found a remarkable outfit in grave 978. Long before Seti’s reign, someone had threaded little blue and black cylinders of glazed material into a net that could fit over a body.\n\nIt took several kinds of skill to make such a garment. The beads were made of Egyptian faience. A craftsperson could start with crushed quartz or quartz sand, mix it with other ingredients and shape tiny cylinders with holes for the thread. Firing gave the surface a glossy glaze.\n\nNow imagine threading the skirt. A row of loose cylinders will slide down a string. To spread them out across the hips and keep the pattern even, the maker had to join the strands into a network. A single broken thread could disturb a whole patch of the design.\n\nThe even pattern down Hathor’s legs is all the artist has given us to go on. It might also represent a design worked into cloth. The dress from Qau lets us imagine the weight and rustle of one possibility.',
@@ -499,7 +547,7 @@ const points = [
     ],
   },
   {
-    at: [-0.78, 2.066, 0.75], normalAxis:'z', zoom: 1.46, view: [-0.9, eye, -0.49], secondary:true,
+    at: [-0.613, 2.062, 0.67], normalAxis:'z', zoom: 1.46, view: [-0.9, eye, -0.40], secondary:true,
     title: 'Stripes that turn a corner', label: 'Headcloth · First pillar', kind: 'Royal dress',
     translation: 'Nemes, the striped cloth worn by a king.',
     story: 'Follow the stripes down the side of Seti’s head. Behind his ear they turn a corner and run down over his shoulder. If you’ve seen the gold mask of Tutankhamun, you’ve seen this trick before.\n\nArtists show both kings in a royal headcloth called a nemes. It covered the forehead and tied behind the head. Two flaps hung in front, one on either side of the chest.\n\nTake a closer look at the fabric behind the ear. Over the rounded part of the head the lines spread out like the ribs of a fan. Where the flap hangs down the chest, they form a much more regular ladder. You can almost feel the change from tight cloth to a loose end.\n\nAt the shoulder two sets of stripes meet. Seti wears a banded collar too. Follow one band of the collar round the neck and see where it disappears under the flap. That tiny interruption tells you which item sits on top.\n\nTutankhamun’s goldsmith faced a different problem. How do you make a sheet of solid gold look like folded fabric? On the burial mask, strips of blue glass pick out each change of direction against the gold.',
@@ -510,7 +558,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 1.52, -0.422], zoom: 1.01, view: [.55, eye, .05],
+    at: [-X+.02, 1.539, -0.422], zoom: 1.01, view: [.55, eye, .05],
     title: 'The river between the lines', label: 'Book of Gates · Stair wall', kind: 'Scene layout',
     translation: 'Far bank above, river in the middle, near bank below.',
     story: 'In Seti’s Egypt a boat could carry you between towns, past fields and temples, with people going about their business on both banks. Egyptians gave the sun god Ra a river to travel on, too.\n\nAt sunset Ra entered the world of the dead by boat. He had twelve hours to get back to the eastern horizon. With every hour came a new gate, guarded by snakes. At one gate the instructions survive on Seti’s stone coffin. A member of the crew calls to the guardian to open up and let Ra bring light into the darkness.\n\nThe photograph of the entrance wall below shows four men at a towrope. At the other end of the rope rides a splendid boat with a little shelter on deck. Now trace the line beneath their feet round the corner of the room. The boat goes out of sight but you’re still following the river.\n\nTry drawing that river from the deck. Face one bank and you turn your back on the other. Here the artists have tipped both banks up so that you can see who lives along each shore.\n\nThat gives us a way to read the story we call the Book of Gates. In the middle row you meet the beings who share the waterway with Ra. The ground above belongs to the far bank. The figures below are on the bank nearest you.',
@@ -521,7 +569,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 2.43, 0.513], zoom: 1.38, view: [-2.22, eye, .72],
+    at: [-X+.02, 2.461, 0.513], zoom: 1.38, view: [-2.22, eye, .72],
     title: 'A field of your own', label: 'Book of Gates · Upper register', kind: 'Parallel text',
     translation: '“Take the cord, draw it tight and mark out the fields of the West.”',
     story: 'What would you eat if you had to live forever? People who depended on the harvest along the Nile had a practical answer. First, you needed some good land.\n\nThe men in this row are surveyors. Between each pair, the painter has shown the slack in a measuring cord rolled into a spiral. In a second version of the scene carved on Seti’s stone coffin, the sun god Ra tells them to pull that line tight and mark out fields for the dead. The crops will supply their food.\n\nThen came the question of who would work those fields. Living Egyptians could be called up for labour. What if the officials in the next world kept a list too?\n\nAn ingenious answer turns up in Egyptian graves. Little figures called shabtis carry the name of the person who might be called to work. Many have a short spell written across their bodies. It instructs the figure to answer the summons on the owner’s behalf.\n\nSome even came with digging tools and baskets. In Seti’s day a wealthy person might have several of these workers. A few centuries later the arrangements could be more ambitious.\n\nSome families provided a worker for every day of the year and thirty-six overseers to keep an eye on them. The people packing the grave had thought about the duty roster as well as the harvest.',
@@ -532,7 +580,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 2.22, -2.082], zoom: 1.73, view: [-2.15, eye, 0.42], secondary:true,
+    at: [-X+.02, 2.248, -2.082], zoom: 1.73, view: [-2.15, eye, 0.42], secondary:true,
     title: 'A fair measure', label: 'Feathers · Stair wall', kind: 'Parallel text',
     translation: '“What is right is the cord in Ament.”',
     story: 'One farmer moves a boundary a hand’s width. His neighbour loses a strip of land all the way down a field. To decide what belongs to whom, you need an honest person at each end of the measuring line.\n\nBelow the coiled rope are three shapes like upright feathers. A feather could stand for Maat, the Egyptian idea of justice. A passage on Seti’s stone coffin makes the connection between measuring and judging unusually clear.\n\nThe sun god Ra gives the men holding the rope a series of instructions. Pull the line tight. Mark out the boundaries. Then comes a startling claim about Ament, the western land of the dead. The cord itself is what is right.\n\nTry the experiment in your mind. Hold one end of a cord still and walk away with the other, letting the middle sag. How far have you gone when you run out of line? A second person with the same cord, pulled taut, would get a bigger field.\n\nA little farther along in the text Ra assures the inhabitants that their homes and possessions belong to them. The promise means something because the artists have shown how the boundary will be set. You can see the hands responsible all the way down the line.',
@@ -543,7 +591,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.024, 1.49, -1.339], zoom: 1.29, view: [-2.18, eye, .49],
+    at: [-X+.024, 1.509, -1.339], zoom: 1.29, view: [-2.18, eye, .49],
     title: 'The last coil', label: 'Book of Gates · Middle register', kind: 'Parallel text',
     translation: '“Give the serpent no way to escape, so that I may pass.”',
     story: 'Every night the sun god Ra sails through the world of the dead. At each gate along the way he needs help from the gods who live there. The pale figures in this scene must let Ra’s boat through and keep a giant snake from following it.\n\nTrace the dark line from one figure to the next. Each of those great loops belongs to the same animal. Notice how much of its body the painter has packed into the space between two people. Pull those bends straight and the snake would stretch far beyond its guards.\n\nOn Seti’s stone coffin, nine gods carry it. The inscription gives the animal a precise limit. It may travel as far as the gateway. There it has to stop. As Ra approaches, he tells the bearers to hold it fast and leave it no way to escape.\n\nYet the sun god has brought another snake along for the ride. The creature called Mehen, “the Coiled One”, curves protectively over the shelter on Ra’s boat. You can see its loops on the entrance wall. Position matters if you want to tell the protector from the prisoner.\n\nThe inscription on the coffin also explains how the nine survive down here. They live on the sound of Ra’s voice. The moment they hear their orders is also the moment they are fed.',
@@ -554,7 +602,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 1.45, -3.463], zoom: 2.09, view: [-2.08, eye, 0.38], secondary:true,
+    at: [-X+.02, 1.469, -3.463], zoom: 2.09, view: [-2.08, eye, 0.38], secondary:true,
     title: 'A reward for telling the truth', label: 'Beyond the serpent · Stair wall', kind: 'Parallel text',
     translation: '“There shall be breath to your nostrils.”',
     story: 'Just past the end of the snake a row of figures waits for the sun god to go by. What would you want from him if you had spent the night underground?\n\nA version of this procession on Seti’s coffin gives a surprisingly homely answer. Ra, the sun god, addresses people who spoke the truth while they were alive. He promises them air to breathe and a place to live near those who weigh people’s words.\n\nThe passage even gives a menu. There will be little cakes of bread to eat. Someone will pour out an offering of cool water for them.\n\nWhere would the meal come from? The inscription takes us briefly out of the world beneath the earth. People still living above ground are to make offerings for the dead. A gift left by a member of the family could reach someone living on the banks of this other river.\n\nThe figures nearest the snake stand so close that their arms almost touch. The different shapes of their heads are easier to pick out than their individual identities. The passage on the coffin gives us no roll of names for this group. A visitor arriving at a family grave with a loaf of bread, though, would have known exactly whom they meant to feed.',
@@ -565,7 +613,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, .56, -3.245], zoom: 1.89, view: [-2.14, eye, .48],
+    at: [-X+.02, 0.567, -3.245], zoom: 1.89, view: [-2.14, eye, .48],
     title: 'How long is a life?', label: 'Book of Gates · Lower register', kind: 'Parallel text',
     translation: '“Those who make firm the span of life.”',
     story: 'In the top row of this wall a team of surveyors stretches a cord to measure fields. The men down here have taken up what looks like another cord. Follow it under the red disks to the right. Just beyond the last pair of hands, a snake lifts its head.\n\nA second version of this scene, carved on Seti’s stone coffin, explains what these gods do with a living measuring line. They set the number of days certain souls may live in the world of the dead.\n\nIn that version twelve figures have a grip on the animal. Here you can follow the line across their bodies almost without interruption. Then watch what happens where the painter has run out of men. The line dips, rises and bends forward into a narrow head.\n\nThe text gives the serpent a name, Meterui in one English spelling. It also tells us whose future hangs on the measurement. These gods have power over the place where the enemies of Ra, the sun god, face destruction. When the allotted time runs out those souls will cease to exist.\n\nImagine seeing this beneath the picture of the surveyors. A share of good land on the upper bank makes it possible to live for ever. On the lower bank the same familiar act of drawing out a line can put an end to that hope.',
@@ -576,7 +624,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 0.55, -1.054], zoom: 1.76, view: [-2.34, eye, 0.51], secondary:true,
+    at: [-X+.02, 0.557, -1.054], zoom: 1.76, view: [-2.34, eye, 0.51], secondary:true,
     title: 'Where the red came from', label: 'Red disks · Stair wall', kind: 'Paint',
     translation: 'Red ochre gets its colour from iron oxide.',
     story: 'How can a painter make red last for three thousand years? The round shapes in this row still hold a deep rusty red. That resemblance to rust gives us a clue to an Egyptian paint recipe.\n\nPainters used an earth called red ochre. Its colour comes from haematite, a mineral made of iron and oxygen. Ground into a powder and mixed with a binder to help it stick, the earth became paint.\n\nThe red grains already had their colour when the painter dug them up. As long as they clung to the surface they could keep it for a very long time. Follow the rim of one circle. Where pale flecks break into the red, it can be hard to tell whether the colour has changed or a little of the painted surface has come away.\n\nEgyptians found uses for ochre far beyond the tomb. At the granite quarries of Aswan, workmen left ochre lines on stone near an enormous obelisk they never finished. The same family of pigments could colour a woman’s lips.\n\nA photograph can suggest which earth to investigate. To identify the mineral in this particular circle a conservator would need to examine the paint itself. For another example near Thebes, see the ochre paintings in the tomb of Nakht.',
@@ -587,8 +635,8 @@ const points = [
     ],
   },
   {
-    at: [2.946, 2.58, Z-.02], normalAxis:'z', zoom: 1.60, view: [2.92, eye, 2.51],
-    title: 'Where hours are born', label: 'Book of Gates · Entrance wall', kind: 'Parallel text',
+    at: [2.906, 2.613, -Z+.02], normalAxis:'z', zoom: 1.60, view: [2.82, eye, -2.51],
+    title: 'Where hours are born', label: 'Book of Gates · Rear wall', kind: 'Parallel text',
     translation: '“The place where the hours are born.”',
     story: 'In the nearby tomb of Ramesses VI there’s a chart of the night sky with a seated man beneath it. It suggests a way to tell the time. One person sat still while another watched the stars line up with his head and shoulders. At a particular hour a star might appear just above his left eye.\n\nYou’d need to know the date as well as the star. A star reaches the same point in the sky about four minutes earlier each night. After a fortnight your clock could be nearly an hour out. The tables give different alignments for different dates.\n\nSeti’s artists worked more than a century earlier. They gave the stars a part in the story of the sun god’s voyage through the night. See the little star in front of each man, just above the rope in his hands.\n\nThe version on Seti’s stone coffin shows how the men are linked. Two ropes twist together and then open out into a loop around each of twelve gods. Each god has a star in front of him. As the sun god arrives, the text calls this the place where the hours are born.\n\nThe two tombs offer quite different views of the same long night. One asks you to sit very still and wait for a star to move. In the other you can follow a rope to the birthplace of the hours.',
     source: 'Book of Gates · The rope and the hours, pp. 205–210', url: book(209),
@@ -598,8 +646,8 @@ const points = [
     ],
   },
   {
-    at: [2.646, 2.383, Z-.02], normalAxis:'z', zoom: 1.78, view: [2.67, eye, 2.68], secondary:true,
-    title: 'Three strokes and a star', label: 'Below the rope · Entrance wall', kind: 'Grammar',
+    at: [3.177, 2.414, -Z+.02], normalAxis:'z', zoom: 1.78, view: [3.09, eye, -2.68], secondary:true,
+    title: 'Three strokes and a star', label: 'Below the rope · Rear wall', kind: 'Grammar',
     translation: 'Three strokes can mark a plural.',
     story: 'There’s a tiny star between each pair of men. Now go just below the rope at their waists. Three short strokes stand side by side. Would you read them as a number?\n\nSuppose a scribe is drawing up an account. Three upright strokes would be a perfectly good way to write three. Add a picture of a coil of rope in front of them and you could have a hundred and three. Each little coil in the Egyptian number system stands for a hundred.\n\nOn the next line the scribe describes a group of people. The very same three strokes could do a job English often gives to the letter s. One picture and three little marks can tell you that a word stands for a whole group. There might be dozens of people in it. There was even a special form of a word for two things that went together, what grammarians call a dual. A scribe could mark a pair with two strokes.\n\nHere the marks fit into a gap between two sets of legs. All along this line the artists have tucked other signs into the same narrow space. Before turning the strokes into a head count, we would need to read the words on either side of them.',
     source: 'Egyptian hieroglyphs · How scribes marked a plural', url: 'https://en.wikipedia.org/wiki/Egyptian_hieroglyphs#Grammatical_signs',
@@ -609,7 +657,7 @@ const points = [
     ],
   },
   {
-    at: [-1.07, 2.31, -.91], normalAxis:'z', zoom: 1.38, view: [-.98, eye, .25],
+    at: [-0.98, 2.34, -0.89], normalAxis:'z', zoom: 1.38, view: [-.98, eye, .25],
     title: 'A falcon wears the sun', label: 'Solar god · Rear pillar', kind: 'Possible identification',
     translation: 'Ra-Horakhty, “Ra, Horus of the Two Horizons”.',
     story: 'In the room where Seti was buried, the sun god sails in a boat with a crew of two. There he wears the horns of a ram. Here on the pillar the king comes face to face with a bird of prey.\n\nThe hooked beak is a clue to Horus, the falcon god of the sky. The disk balanced on his head belongs to Ra, the sun. Together they suggest a form called Ra-Horakhty. The two horizons in his name mark the places where the sun rises and sets.\n\nAn Egyptian watching the sun go down behind the cliffs at Thebes had to account for a remarkable journey. How could a light that had vanished in the west reappear on the opposite side of the river in the morning?\n\nIn the story painted down here, the sun travels back east through the world of the dead. Artists could change a god’s appearance to show what he was doing. The falcon belongs to the open sky. The ram is the form Ra takes on his night voyage.\n\nA falcon and a disk alone can leave some doubt about a god’s exact name. In the photograph below, Seti offers wine to a falcon god in the burial chamber. The tomb survey identifies the god receiving the gift as Ra-Horakhty.',
@@ -620,7 +668,7 @@ const points = [
     ],
   },
   {
-    at: [-0.86, 1.315, -0.91], normalAxis:'z', zoom: 1.35, view: [-0.88, eye, 0.22], secondary:true,
+    at: [-0.77, 1.332, -0.89], normalAxis:'z', zoom: 1.35, view: [-0.88, eye, 0.22], secondary:true,
     title: 'Folding linen into a fan', label: 'Linen kilt · Rear pillar', kind: 'Dress',
     translation: 'Rows of fine pleats spread out from the waist.',
     story: 'A handful of fine lines fans out from the king’s waist. Trace them down to the hem. A painter could draw those folds in a few strokes. Getting real cloth to fall like that took a great deal more work.\n\nStart with a flax plant. The long fibres that make linen lie between the skin of the stalk and its woody core. Egyptian workers pulled up the whole plant, often while it was still green, and took the fibres out in flat strips.\n\nWe can pick up the work halfway through, thanks to a find at the ancient town of Lahun. Four little bundles of strips survive, each strip about a millimetre wide. To make a thread much longer than a single plant, workers overlapped the ends of one strip with the next and twisted them together.\n\nHow fine a fabric could you make that way? In 1977 conservators sorting through a bundle of old cloth from a cemetery at Tarkhan realised they were holding a linen dress. In a single centimetre they could count more than twenty threads running lengthwise.\n\nEven in Seti’s day that dress would have been nearly two thousand years old. Some of the little pleats across the top are still in place.',
@@ -631,7 +679,7 @@ const points = [
     ],
   },
   {
-    at: [-.37, 2.60, -1.28], zoom: 1.95, view: [.91, eye, -1.38],
+    at: [-0.28, 2.633, -1.26], zoom: 1.95, view: [.91, eye, -1.38],
     title: 'When a bird means “son”', label: 'Isis · Rear pillar', kind: 'Royal title',
     translation: 'Sa Ra, “Son of Ra”.',
     story: 'Seti’s father was a soldier named Paramessu. He rose through the army, became a chief minister and eventually ruled Egypt as Ramesses I. When his son inherited the throne, royal tradition gave Seti a second father.\n\nYou can read the claim yourself. Find the duck and the little red disk just above the oval on the left. That oval is a cartouche, the frame around a king’s name. The two pictures outside it tell you how to introduce him.\n\nThe Egyptian word for a certain kind of duck sounded like the word for “son”. A scribe could borrow the sound of one word to write the other. We usually say it aloud as sa. The red disk stands for Ra, the sun god. Together they give us “Son of Ra”.\n\nThe title was already over a thousand years old when Seti came to the throne. It introduced his personal name, the one he had before he became king.\n\nAnd that name takes us straight back to his ordinary family. Paramessu’s own father was a troop commander from the eastern Nile Delta. His name was Seti too. In a few inches of writing you can trace the king’s ancestry both to the sun and to his grandfather.',
@@ -642,7 +690,7 @@ const points = [
     ],
   },
   {
-    at: [-0.37, 2.305, -1.68], zoom: 1.55, view: [0.75, eye, -1.62], secondary:true,
+    at: [-0.28, 2.335, -1.66], zoom: 1.55, view: [0.75, eye, -1.62], secondary:true,
     title: 'The throne on her head', label: 'Isis · Rear pillar', kind: 'Divine name',
     translation: 'The throne gives the sounds st in the Egyptian name of Isis.',
     story: 'The little black shape above this woman’s hair is a seat viewed from the side. The back rises straight up from a low seat. The Egyptians used a picture of a throne to write part of the name Isis.\n\nHer son Horus had a claim to the real throne. His father, the god Osiris, had been killed by his own brother. Isis hid the little boy in the papyrus thickets of the Nile Delta until he was old enough to challenge his uncle.\n\nOn a monument made centuries after Seti’s burial, Isis tells a story about another mother. The woman sees the goddess coming down the road with seven scorpions for company. Terrified, she shuts her doors against them.\n\nThe scorpions decide to take revenge. They pool their venom on the tail of one called Tefen. He slips underneath the door and stings the woman’s little boy. His mother runs through the town calling for help. Nobody comes.\n\nIsis hears her. The child has done nothing wrong. The goddess goes to him, lays both hands on him and speaks a spell to draw out the poison.\n\nFollow the sweep of the arm around Seti on this pillar. A king has come to the mother who kept a future ruler alive and would cross a threshold to save a stranger’s child.',
@@ -653,7 +701,7 @@ const points = [
     ],
   },
   {
-    at: [-0.37, 1.87, -1.211], zoom: 1.26, view: [0.45, eye, -1.27], secondary:true,
+    at: [-0.28, 1.894, -1.191], zoom: 1.26, view: [0.45, eye, -1.27], secondary:true,
     title: 'How to make a collar curve', label: 'Beadwork · Rear pillar', kind: 'Jewellery',
     translation: 'Usekh, a broad collar.',
     story: 'Try laying a string of beads around the base of your neck. Now lay a second row below it. By the time you reach the outside edge of the king’s collar you’ll need a much longer string.\n\nAn Egyptian jeweller had to solve that problem over and over. A broad collar called a usekh could have many rows of brightly coloured beads. Even its name tells you what mattered about the shape. The Egyptian word means “breadth”.\n\nSee how the horizontal bands run up against a straight edge on either side. On a real collar, fittings at the ends could gather all those separate strings together. Some collars even had a weight hanging down the back to balance the pull on the chest.\n\nTwo discoveries let us follow the work from a bench to a burial. Elsewhere at Thebes, the tomb of a royal official named Rekhmire has a picture of craftspeople drilling and threading beads. Each tiny hole had to be wide enough to take the thread without splitting the bead.\n\nAnd centuries earlier, a man named Wah went to his grave with a collar of blue glazed beads. Even the linen thread survived. The photograph of Wah’s collar below lets you count how many beads it took to make one smooth line of colour.',
@@ -664,8 +712,8 @@ const points = [
     ],
   },
   {
-    at: [-.69, 2.24, -1.97], normalAxis:'z', zoom: 1.4, view: [-.81, eye, -3.47],
-    title: 'The son takes the crown', label: 'Crowned falcon · Rear pillar', kind: 'Symbol',
+    at: [-1.34, 2.27, .99], zoom: 1.4, view: [-2.83, eye, 1.04],
+    title: 'The son takes the crown', label: 'Crowned falcon · First pillar', kind: 'Symbol',
     translation: 'The double crown of Upper and Lower Egypt.',
     story: 'When Seti died, his son Ramesses inherited a kingdom that Egyptians called the Two Lands. Upper Egypt lay upstream, to the south. Lower Egypt spread out into the marshes of the Nile Delta in the north. Each had its own crown.\n\nThe falcon here wears both at once. The tall white crown of the south fits inside the red crown of the north. You can even see the delicate curl that projects from the front.\n\nHorus, the falcon god, had fought to win the throne after his uncle killed his father Osiris. For an Egyptian prince that story carried an obligation. When he became Horus, the living king, what would he do for his dead father?\n\nSeti left his son a lesson in stone at his temple at Abydos. In a long gallery the young Ramesses stands in front of his father with rolls of papyrus to read from. They face row after row of the names of earlier kings. Seti promises to do for them what Horus did for Osiris by making offerings in their memory.\n\nWhen his turn came, Ramesses helped finish the very temple in which the two appear together. He would wear the double crown as Ramesses II for more than sixty years.',
     source: 'Theban Mapping Project · The double crown', url: glossary('double-crown'),
@@ -697,7 +745,7 @@ const points = [
     ],
   },
   {
-    at: [2.645, 0.59, -Z+.02], normalAxis:'z', zoom: 1.35, view: [2.63, eye, -2.58], secondary:true,
+    at: [2.659, 0.82, -Z+.02], normalAxis:'z', zoom: 1.35, view: [2.63, eye, -2.58], secondary:true,
     title: 'Getting dressed for the next world', label: 'Dark hair · Rear wall', kind: 'Daily life',
     translation: '“Ye have put on your wigs.”',
     story: 'The man bending forward has a sweep of dark hair that curves in at his neck. It’s hard to tell from a painting whether someone grew hair like that or put it on in the morning.\n\nIn Seti’s Egypt, wealthy men and women wore wigs. A maker could use real human hair, sometimes adding fibres from a date palm, and work it into tight curls or fine braids. The smoothly rounded outline here gives little away about how this particular head of hair was made.\n\nThere is a lovely clue to the importance of getting dressed on the stone coffin made for Seti. As the sun god makes his nightly voyage across the sides of the coffin, a voice addresses a group of gods in the land of the dead.\n\nThey have gathered up their bones. The separate parts of their bodies have knit together. They can feel a sweet breeze in their nostrils again. Then, in the same breath, the speaker congratulates them on getting into their clothes and putting on their wigs.\n\nThis is a different group from the figures on the wall. But the sequence on the coffin helps explain the care given to a detail as ordinary as a hairdo. Once the gods could breathe, they still had to get ready to be seen.',
@@ -708,7 +756,7 @@ const points = [
     ],
   },
   {
-    at: [1.29, 1.68, -Z-3.815], normalAxis:'z', zoom: 1.15, view: [1.29, eye, -3.18],
+    at: [1.36, .99, fa.end+.025], normalAxis:'z', zoom: 2.55, view: [1.29, eye, -3.18],
     title: 'The drawing room', label: 'Gate to chamber Fa', kind: 'Field account',
     translation: '“You would think they had been drawn only the day before.”',
     story: 'In 1817 the explorer Giovanni Belzoni walked through this doorway, went down three steps and found a room full of drawings. He called it the “drawing-room”. The lines on the walls looked so fresh, he wrote, that you would think the artists had only just put down their brushes.\n\nA visitor entering that room faced a choice. There were two more square pillars ahead and drawings all around. To go deeper into the tomb you had to turn round, come back through this doorway and find the stairs in the hall behind you.\n\nBelzoni followed those stairs and immediately noticed how much the work changed. Farther down, the colours had a gloss to them. In one small room the figures stood out from the wall in shallow relief. To get that effect, sculptors had cut away the stone around them.\n\nBack in the room of drawings you can still see what the sculptors started with. One scene shows a seated figure on each side of a sun disk. Along the edges of their arms a second, fainter outline survives.\n\nSomeone thought those arms needed adjusting. A sculptor cutting away the background might have removed the old lines for ever. The unfinished room has preserved both the first attempt and the correction.',
@@ -719,7 +767,7 @@ const points = [
     ],
   },
   {
-    at: [1.86, 2.503, -Z-3.815], normalAxis:'z', zoom: 2.41, view: [1.27, eye, -3.48], secondary:true,
+    at: [1.90, 2.273, fa.end+.025], normalAxis:'z', zoom: 4.20, view: [1.27, eye, -3.48], secondary:true,
     title: 'Why copy a book onto a wall?', label: 'Sun disk · Unfinished chamber Fa', kind: 'Parallel text',
     translation: 'A copy of the pictures can help the dead travel with Ra.',
     story: 'In the faint drawing through the doorway, a little round sun sits high above a line of writing. A passage from another copy of this Egyptian book gives us a rare glimpse of the instructions for using it.\n\nThe book is called the Amduat. It follows the sun god Ra through twelve hours of darkness. At the tenth hour a passage tells the reader to make a copy of the pictures and to learn the names of the gods in them.\n\nConsider how much information a handful of lines can carry. Find the fainter disk to the left of this one, between another pair of seated figures. The account of the tenth hour describes two snakes standing on their tails. Their bodies cross low down, then rise straight up to support the disk of the sun.\n\nIn that account the two figures wear the crowns of northern and southern Egypt. Each goddess holds a finger to her mouth, a gesture Egyptian artists gave to children. Even if the colours have gone, you can start matching shapes to a story about a sun soon to be born again.\n\nWhat was the reward for getting all that detail right? The passage promises that a person who knows these pictures and names can travel through the world of the dead. Nobody will turn him back when he tries to join Ra.',
@@ -730,8 +778,8 @@ const points = [
     ],
   },
   {
-    at: [1.90, 1.72, -1.97], normalAxis:'z', zoom: .86, view: [1.9, eye, -3.62],
-    title: 'The jackal’s embrace', label: 'Anubis · Rear pillar', kind: 'Symbol',
+    at: [-0.94, 1.793, 0.67], normalAxis:'z', zoom: .86, view: [-.85, eye, -.48],
+    title: 'The jackal’s embrace', label: 'Anubis · First pillar', kind: 'Symbol',
     translation: 'Ankh, “life”.',
     story: 'Before a royal tomb could be closed, embalmers had to prepare the king’s body for burial. Egyptians placed those workers and the body in their care under the protection of Anubis. Here the god has a man’s arms and the long dark muzzle and pointed ears of a jackal.\n\nSee how close the two faces come. Follow the two arms where they cross and then separate. Beneath the elbow on the right hangs an ankh, the looped cross that means life. All the work of preserving the body had a purpose. Seti was going to need it again.\n\nIf you passed the same god on the way out, would you recognise him? In an unfinished drawing higher up the stairs, the human arms and legs have gone. The long ears remain. Anubis is lying down on a shrine, a jackal from head to tail.\n\nIt’s the way you might find a dog lying across a threshold. In this valley officials sealed tomb entrances with a stamp showing the animal lying above nine bound captives. Anyone who broke through the seal would leave evidence that someone had disturbed the burial.\n\nThere is a fine change in the god’s manner between the two pictures. A thief coming in would meet the captor of nine men. Here, inside, Seti meets someone who can hold him.',
     source: 'Theban Mapping Project · Anubis and the tomb seals', url: glossary('anubis'),
@@ -741,8 +789,8 @@ const points = [
     ],
   },
   {
-    at: [2.075, 1.384, -1.97], normalAxis:'z', zoom: 0.81, view: [2.11, eye, -3.617], secondary:true,
-    title: 'Can you stand like Seti?', label: 'The king’s stride · Rear pillar', kind: 'Drawing',
+    at: [-0.725, 1.317, 0.67], normalAxis:'z', zoom: 0.81, view: [-.94, eye, -.40], secondary:true,
+    title: 'Can you stand like Seti?', label: 'The king’s stride · First pillar', kind: 'Drawing',
     translation: 'One body viewed from several angles.',
     story: 'Take one step forward and hold still. Keep your knees pointing straight ahead. Now turn both shoulders towards someone standing beside you and try to keep your head pointing the way you’re walking.\n\nSeti makes it look easy. His artist could choose the clearest angle for each part of the body. Seen from the side, the legs show the length of his stride. Seen from the front, the shoulders show their full width.\n\nNow cover the bottom half of the king with your hand. How much of the pillar would you leave for the legs if someone asked you to finish the drawing? Another artist, working round the corner, might have quite a different answer.\n\nEgyptian artists had a way to settle the question. They could draw a grid on the wall and measure the figure in squares. In one widely used scheme a standing man measured eighteen fists from the ground to his hairline. That left room to change his headdress without changing his height.\n\nUsually a coat of paint hid the arithmetic. In the nearby tomb of Thutmose IV some squares show through the background of another scene with Anubis. Open the photograph below and you can see the guidelines that helped make a king’s impossible pose look so natural.',
     source: 'Egyptian art · Proportion and the human figure', url: 'https://en.wikipedia.org/wiki/Art_of_ancient_Egypt#Characteristics',
@@ -752,7 +800,7 @@ const points = [
     ],
   },
   {
-    at: [X-.02, 2.42, -.12], zoom: 1.45, view: [2.16, eye, -.04],
+    at: [X-.02, 2.451, .019], zoom: 1.45, view: [2.16, eye, -.04],
     title: 'Heads without bodies', label: 'Book of Gates · Upper register', kind: 'Parallel text',
     translation: '“Drive back Apep when the heads emerge from him.”',
     story: 'There’s a face at the height of the men’s hands. A little farther along there’s another. At first they seem to belong to people standing behind the row. Follow the patterned line under their chins and you’ll see that they share one long body.\n\nThe sun god Ra is passing through the underworld by boat. Apep, a giant serpent, is trying to stop him. Until Ra reaches the eastern horizon, nobody on earth can see the next sunrise.\n\nWhat are the men doing with their hands so close to those heads? On Seti’s stone coffin a longer version of the picture shows twelve gods lifting the snake clear of the ground. Twelve human heads grow out of him, the first from his own head and the other eleven along his back.\n\nRa gives the order to strike as the heads emerge. He wants them swallowed up again inside the coils of the serpent. The gods have to get close enough to make it happen.\n\nEven that is only one encounter. Later the artists show a chain fastened to Apep’s neck. Sixteen figures take hold of it, and where the chain starts to rise again a single enormous hand reaches in to pull it down. Each sunrise meant Ra’s defenders had succeeded for one more night.',
@@ -763,10 +811,10 @@ const points = [
     ],
   },
   {
-    at: [X-.02, 2.24, -2.32], zoom: 1.71, view: [2.92, eye, -2.7], secondary:true,
+    at: [X-.02, 2.264, .53], zoom: 1.71, view: [2.98, eye, .30], secondary:true,
     title: 'A house with legs', label: 'Mouth sign · Upper register', kind: 'Sound sign',
     translation: 'A mouth can write the sound r.',
-    story: 'A pair of red lips floats just below the feet of the figures above. An Egyptian scribe could draw those lips for the word “mouth”, or borrow the first sound of the word, r, to help spell something else.\n\nHere’s a word you can build with that sound. Draw a tiny floor plan, a rectangle with a gap in one of the long sides for a doorway. Put a short upright stroke below it to signal that the picture stands for the thing itself. You’ve written “house”.\n\nTake away the stroke. Now you can borrow the two consonants in the Egyptian word for house, p and r. Draw the mouth underneath. It confirms the final r, a little like a helpful spelling hint. You still say it only once.\n\nFinally add a pair of walking legs. This last sign is silent. It tells you that the word has something to do with movement. With that last stroke of the brush the word you’ve written means “to go out”.\n\nThe house and legs are an example to try for yourself. Here on the wall we have only picked out the mouth. To find out what the scribe meant by it, we would have to follow the neighbouring signs just as closely.',
+    story: 'A pair of red lips floats between the legs of two men holding a serpent. An Egyptian scribe could draw those lips for the word “mouth”, or borrow the first sound of the word, r, to help spell something else.\n\nHere’s a word you can build with that sound. Draw a tiny floor plan, a rectangle with a gap in one of the long sides for a doorway. Put a short upright stroke below it to signal that the picture stands for the thing itself. You’ve written “house”.\n\nTake away the stroke. Now you can borrow the two consonants in the Egyptian word for house, p and r. Draw the mouth underneath. It confirms the final r, a little like a helpful spelling hint. You still say it only once.\n\nFinally add a pair of walking legs. This last sign is silent. It tells you that the word has something to do with movement. With that last stroke of the brush the word you’ve written means “to go out”.\n\nThe house and legs are an example to try for yourself. Here on the wall we have only picked out the mouth. To find out what the scribe meant by it, we would have to follow the neighbouring signs just as closely.',
     source: 'Egyptian hieroglyphs · The house and the mouth', url: 'https://en.wikipedia.org/wiki/Egyptian_hieroglyphs#Simple_examples',
     related: [
       ['Find the mouth under sign D21', 'https://en.wikipedia.org/wiki/List_of_Egyptian_hieroglyphs'],
@@ -774,7 +822,7 @@ const points = [
     ],
   },
   {
-    at: [X-.02, 1.54, .51], zoom: 1.18, view: [2.40, eye, .17],
+    at: [X-.02, 1.56, .51], zoom: 1.18, view: [2.40, eye, .17],
     title: 'The keepers of a secret', label: 'Book of Gates · Middle register', kind: 'Parallel text',
     translation: '“Those whose hands and arms are hidden.”',
     story: 'In the story on this wall, a team of gods tows the sun god Ra through the underworld by boat. The team needs strong arms and a good grip on the rope. Yet these figures walking ahead have no hands in sight. Follow each shoulder down to the waist and the outline closes around the body.\n\nYou can find the same procession carved into the sides of Seti’s stone coffin. The inscription calls twelve of the figures the keepers of the sun god’s mystery. As he comes alongside, Ra himself tells them to cover their arms.\n\nWhat they say in reply takes us to three places at once. They ask for his soul to be in the sky, his shadow to enter a hidden place and his body to rest in the earth.\n\nStand outside in sunlight and your shadow goes wherever you go. Egyptians could imagine a time after death when a person’s shadow might make a journey of its own. Down the stairs in the next corridor an artist even gave the shadow of a dead person a separate figure, with arms and legs.\n\nSeti’s family faced much the same puzzle as the keepers of the secret. How could a king travel across the sky with the sun when they were about to leave his body deep in the ground?',
@@ -785,7 +833,7 @@ const points = [
     ],
   },
   {
-    at: [X-.02, 1.427, -2.65], zoom: 1.04, view: [2.48, eye, -2.91], secondary:true,
+    at: [X-.02, 1.445, -2.65], zoom: 1.04, view: [2.48, eye, -2.91], secondary:true,
     title: 'Who ate the temple dinner?', label: 'Gods in procession · Middle register', kind: 'Parallel text',
     translation: '“My nourishment is from your nourishment.”',
     story: 'Every morning in an Egyptian temple, a priest brought a meal to a statue. The god who lived in the temple could take the essence of the meal. That left the food itself. Where did it go?\n\nA loaf might go on to another statue and then to a chapel where a family kept the memory of someone who had died. At the end of the journey a priest could eat the bread. Egyptologists call this passing on of a meal the reversion of offerings.\n\nWe know a great deal about what went on around that meal. One of our best records is carved on the walls of Seti’s own temple at Abydos. A second, written on papyrus for the god Amun, follows the priest from the moment he lights the incense. When he leaves the shrine he even sweeps away his own footprints.\n\nSee the men here with their hands hanging straight down. In the version of this scene on Seti’s stone coffin, the position of their arms distinguishes eight gods of the temples from a second group of eight who hold their arms out in front.\n\nThe gods holding out their arms bring the provisions. When the sun god Ra speaks, he tells the gods that what feeds them feeds him too. A visitor to a temple might have understood exactly how that could work.',
@@ -796,7 +844,7 @@ const points = [
     ],
   },
   {
-    at: [X-.02, .60, -.29], zoom: 1.05, view: [2.25, eye, .04],
+    at: [X-.02, 0.608, -.29], zoom: 1.05, view: [2.25, eye, .04],
     title: 'The bed with twenty-four legs', label: 'Book of Gates · Lower register', kind: 'Parallel text',
     translation: '“Gather your bones … Open your eyes and see the light.”',
     story: 'The figure lying down still has his feet wrapped together. Beneath him is a curved animal leg with a paw. It could belong to a wooden bed. But follow that spotted line past the sleeper’s feet. The bed keeps going.\n\nOn Seti’s stone coffin the full picture shows a serpent named Nehep stretching beneath twelve sleeping gods. Twenty-four lion legs support them, two for each sleeper. A god named Tuati stands nearby leaning on a long staff. His job is to wake them up.\n\nOrdinarily you might start by asking a sleeper to open his eyes. Tuati has to begin much earlier. He tells the gods to gather their bones and bring the pieces of their bodies together. Only then can they undo their bandages, take off their wigs and look at the light.\n\nHere the familiar signs of a funeral begin to run in reverse. The strips of linen that kept the body together can come off. The legs that have been held side by side will soon have to walk.\n\nTuati has a particularly good reason for them to get up. There are fields waiting for them to take possession of, with water to make the land productive. The account even tells us what the sleepers will eat and drink. There will be bread cakes and beer.',
@@ -807,7 +855,7 @@ const points = [
     ],
   },
   {
-    at: [X-.02, 0.95, 2.71], zoom: 1.45, view: [2.22, eye, 2.58], secondary:true,
+    at: [X-.02, 0.844, -3.48], zoom: 1.45, view: [2.79, eye, -3.20], secondary:true,
     title: 'The workers put it in writing', label: 'Columns of text · Lower register', kind: 'From the Strike Papyrus',
     translation: '“Take note of our words.”',
     story: 'How fast could you draw one of these birds? Give it a beak, an eye and a folded wing. Now imagine trying to keep up with a roomful of people who all want you to write something down.\n\nEgyptian scribes had a much faster way to write. In the flowing script we call hieratic, a few strokes of a brush could stand for a carefully drawn picture. On a roll of papyrus now kept in Turin you can see how a scribe named Amennakht used it on a particularly noisy occasion.\n\nAbout a century after Seti, the people who built the royal tombs were waiting to be paid. They received food for their labour and the supplies had failed to arrive. On the tenth day of the month, Amennakht records, the crew passed the checkpoint shouting “We are hungry!”\n\nThe workers sat down behind the temple of a king who had died long before. Officials tried for days to settle the dispute. The workers wanted the matter taken to the highest authority in Egypt.\n\n“Write to the pharaoh our perfect lord, take note of our words,” they insisted. They wanted a letter sent to his chief minister too.\n\nMost of the voices we hear in this hall belong to gods and kings. On that roll of papyrus, the people who made rooms like this one got to put their own demands on record.',
@@ -818,8 +866,8 @@ const points = [
     ],
   },
   {
-    at: [1.91, 1.79, -.91], normalAxis:'z', zoom: .96, view: [2.06, eye, .30],
-    title: 'The price of a souvenir', label: 'Damaged relief · Rear pillar', kind: 'Conservation',
+    at: [1.47, 1.813, 1.17], zoom: .96, view: [.42, eye, 1.22],
+    title: 'The price of a souvenir', label: 'Damaged relief · First pillar', kind: 'Conservation',
     translation: 'A “squeeze” was a mould taken directly from a relief.',
     story: 'In 1821 Londoners could step inside a copy of Seti’s tomb in a building on Piccadilly. The explorer Giovanni Belzoni had taken wax moulds of the walls in Egypt. Back in London, artists painted plaster casts to match watercolours made in the tomb.\n\nSoon visitors to the valley wanted copies of their own. They pressed damp paper, plaster or wax into the reliefs and peeled it away. The impression of a face could travel thousands of miles. Sometimes the paint travelled with it.\n\nWe know because a few of these moulds survive with ancient colour still clinging to them. In places where people took copy after copy the wall lost all its paint. You can see how much of a face can disappear along the ragged edge here, although we don’t know what caused this particular loss.\n\nTwo centuries later, a team faced the same problem Belzoni had tackled. How could you take away the shape of a carving, right down to the marks left by a chisel, while keeping the surface intact?\n\nIn 2001 a pilot project recorded sixteen square metres of this tomb in three dimensions at a resolution of a tenth of a millimetre. Egyptian operators trained in Luxor can now record the rise and fall of the painted surface without ever pressing anything against it.',
     source: 'Factum Foundation · The cost of making copies', url: 'https://factumfoundation.org/our-projects/digitisation/the-theban-necropolis-preservation-initiative/the-tomb-of-seti-i/',
@@ -829,8 +877,8 @@ const points = [
     ],
   },
   {
-    at: [1.41, 2.19, 1.11], zoom: 1.17, view: [.19, eye, 1.19],
-    title: 'A name worn as a crown', label: 'Nephthys · First pillar', kind: 'Divine name',
+    at: [1.47, 2.218, -1.59], zoom: 1.17, view: [.19, eye, -1.53],
+    title: 'A name worn as a crown', label: 'Nephthys · Rear pillar', kind: 'Divine name',
     translation: 'Nebet-hut, “Lady of the House”.',
     story: 'When the god Osiris was murdered, two sisters searched for the scattered pieces of his body. They were Isis and Nephthys. In Egyptian accounts they gathered the pieces, mourned their brother and helped make it possible for him to live again.\n\nOne of those sisters is standing here with Seti. To tell which one, read the shape on her head. The little basket gives you the word for lady. The tall enclosure underneath supplies the word for house. Together they spell Nebet-hut, Lady of the House.\n\nOur name Nephthys comes from the Greek form of that title. Even after we can read the signs, a question remains. Which house? The word can also mean a temple, and scholars still disagree about what the name originally meant.\n\nHer duties are easier to see, especially in a painting in the nearby tomb of a later king, Siptah. The jackal god Anubis bends over the king’s wrapped body on a bed. Two women kneel at opposite ends. One guards the head while the other guards the feet.\n\nBetween them Isis and Nephthys have the whole length of the king’s body in their care. What the sisters once did for their brother, the family burying a pharaoh could hope they would do for him.',
     source: 'How Nephthys wears the signs of her name', url: 'https://en.wikipedia.org/wiki/Nephthys#Symbolism',
@@ -840,8 +888,8 @@ const points = [
     ],
   },
   {
-    at: [1.41, 2.378, 1.38], zoom: 1.84, view: [0.21, eye, 1.37], secondary:true,
-    title: 'A rope to keep a name safe', label: 'Rope frames · First pillar', kind: 'Protection',
+    at: [1.47, 2.408, -1.32], zoom: 1.84, view: [0.21, eye, -1.35], secondary:true,
+    title: 'A rope to keep a name safe', label: 'Rope frames · Rear pillar', kind: 'Protection',
     translation: 'A cartouche is a lengthened shen ring.',
     story: 'At the foot of each oval around Seti’s names is a little straight bar. To see what it’s doing there, imagine making the shape yourself with a piece of rope.\n\nBend the rope into a circle. Bring the ends together along one side and bind them into a straight line. You’ve made a shen ring. The Egyptian word shen means to encircle, and the unbroken loop offered protection that could last for ever.\n\nA falcon can carry a little ring like this in its claws. Now try fitting all the signs of a king’s name into the circle. Stretch the two sides apart to make room and you have the long oval we call a cartouche. That little bar at the bottom still marks the join in the rope.\n\nHere you can see the promise of protection working beautifully. After more than three thousand years the two names are still side by side. One belonged to Seti before he took the throne. The other marked the day he became king.\n\nDown the stairs the surveyors of the next corridor found place after place where someone had cut entire cartouches out of the rock. At the doorway an expedition led by the scholars Champollion and Rosellini removed two whole scenes of Seti with the goddess Hathor.\n\nThe two carvings once faced each other across a doorway barely two metres wide. To see both today you would have to travel from Paris to Florence.',
     source: 'The shen ring · A circle of protection', url: 'https://en.wikipedia.org/wiki/Shen_ring',
@@ -851,8 +899,8 @@ const points = [
     ],
   },
   {
-    at: [2.00, 2.10, 1.81], normalAxis:'z', zoom: 1.68, view: [1.99, eye, 3.24],
-    title: 'A cobra at eye level', label: 'Royal headdress · First pillar', kind: 'Symbol',
+    at: [1.94, 2.127, -1.95], normalAxis:'z', zoom: 1.68, view: [1.93, eye, -3.36],
+    title: 'A cobra at eye level', label: 'Royal headdress · Rear pillar', kind: 'Symbol',
     translation: 'Iaret, “rearing cobra”, also called the uraeus.',
     story: 'The woman on the left reaches towards Seti’s chin. Just above his nose, between their faces, a tiny cobra lifts its head. Egyptologists call this rearing cobra a uraeus. It gave the goddess Wadjet, protector of northern Egypt, a place on the king’s forehead.\n\nWhat would one of these cobras look like in your hand? At Lahun, far north of this valley, excavators who entered the pyramid of an earlier king, Senusret II, found that robbers had got there first. A heavy stone coffin and an offering table remained.\n\nIn 1920 a team went back to clear the debris. Within half an hour of starting, the excavators had uncovered a treasure that both the robbers and the first excavators had missed. It was a royal cobra made of gold.\n\nStudy the photograph of the find below. The jeweller cut the head from deep blue lapis lazuli and set dark eyes into it. Two pieces of reddish carnelian sit just below the flared hood. Two loops tucked into the curving tail could fasten the snake to a crown.\n\nThat cobra belonged to a king who lived centuries before Seti. But it explains something about the placement of the one here. The fastening stayed hidden. Anyone coming face to face with the king met the gaze of his protector first.',
     source: 'Theban Mapping Project · The cobra and Wadjet', url: glossary('uraeus'),
@@ -862,8 +910,8 @@ const points = [
     ],
   },
   {
-    at: [2.061, 1.835, 1.81], normalAxis:'z', zoom: 2.02, view: [2.01, eye, 3.36], secondary:true,
-    title: 'A beard fit for a queen', label: 'Seti’s chin · First pillar', kind: 'Royal dress',
+    at: [1.879, 1.859, -1.95], normalAxis:'z', zoom: 2.02, view: [1.93, eye, -3.36], secondary:true,
+    title: 'A beard fit for a queen', label: 'Seti’s chin · Rear pillar', kind: 'Royal dress',
     translation: 'A false beard marked the wearer as pharaoh.',
     story: 'A dark strip runs down from the king’s chin. See how neatly it ends, as if someone could take the whole thing off? A pharaoh could do just that.\n\nA false beard was one of the ways a sculptor could tell you what office a person held. Two centuries before Seti, a woman named Hatshepsut took the throne of Egypt. Some of her statues show her in a royal kilt with just such a beard.\n\nA goldsmith making a burial mask faced a practical question. How do you keep that long narrow beard attached to the chin? On the famous gold burial mask of Tutankhamun, the beard alone weighs about two and a half kilos. Blue glass gives it the look of plaited hair.\n\nIn 2014 the beard came away as the mask was being taken out of its case for cleaning. A hurried repair with quick-setting glue left it crooked. The Egyptian and German team who put it back in place the following year chose a material the ancient Egyptians themselves knew well, beeswax.\n\nSeen from the side on Seti’s pillar, it takes just a few inches of dark paint to give a king the same unmistakable profile.',
     source: 'Hatshepsut · Wearing the emblems of kingship', url: 'https://en.wikipedia.org/wiki/Hatshepsut#Official_lauding',
@@ -884,7 +932,7 @@ const points = [
     ],
   },
   {
-    at: [-2.63, -0.249, -0.3], normalAxis:'y', zoom: 0.96, view: [-2.52, eye, 1.26], secondary:true,
+    at: [-2.63, -.153, -.49], normalAxis:'y', zoom: 0.96, view: [-2.52, eye, 1.26], secondary:true,
     title: 'The turn in the mountain', label: 'Top of the descent', kind: 'Architecture',
     translation: 'The descent to corridor G runs for 4.98 metres.',
     story: 'Walk straight between the pillars and through the opening beyond them and you’ll miss the burial chamber altogether. The route to Seti’s coffin slips under the floor to one side of the hall.\n\nThe builders cut a descent almost five metres long. Farther down, the new corridor bends a little to the right of the line you followed into this room. Compared with the sharp turns in some earlier royal tombs, it’s a small change. On a plan you might barely notice it.\n\nWhen Giovanni Belzoni explored this hall in 1817, he became convinced that the builders had wanted visitors to miss these stairs altogether. He describes a wall at the bottom of the flight, the space filled with rubble and large paving stones laid across the top.\n\nImagine standing between the pillars with an uninterrupted floor under your feet. There is a doorway straight ahead and a room full of beautiful drawings beyond it. Why would you think of pulling up the paving?\n\nThat was Belzoni’s explanation for the arrangement. He even suspected that the people who found their way through before him had help from someone who knew the tomb. His account tells us how to hide a staircase. Who first saw through the deception is still a mystery.',
@@ -895,7 +943,7 @@ const points = [
     ],
   },
   {
-    at: [-2.22, -1.50, -2.55], normalAxis:'y', zoom: .90, view: [-3.13, eye, .54],
+    at: [-2.22, -1.524, -2.71], normalAxis:'y', zoom: .90, view: [-3.13, eye, .54],
     title: 'One last name in the stone', label: 'Descent to the burial chamber', kind: 'Later inscription',
     translation: 'G BELZONI, carved into the rim of Seti’s sarcophagus.',
     story: 'Beyond these stairs, past more corridors and another room full of painted gods, Giovanni Belzoni found Seti’s stone coffin in 1817. It was almost three metres long. In places the carvers had made the sides so thin that light shone through from inside.\n\nAll around its sides ran scenes of the sun god’s journey through the night. You could follow the men carrying the serpent and the sleeping gods on their extraordinary bed, just as you can on the walls of this hall.\n\nThe name of the owner proved much harder to follow. A mummified bull found in the tomb led him to call it the tomb of Apis, the sacred bull. Later he thought it belonged to a king called Psammis. The French scholar Jean-François Champollion announced his breakthrough in reading hieroglyphs in 1822, five years after the tomb opened.\n\nThe coffin travelled to England on a ship called Diana. After an attempt to sell it to the British Museum fell through, the architect John Soane bought it for £2,000. In 1825 he held three parties so his guests could see the carvings by lamplight.\n\nYou can still follow the story around the coffin in Soane’s house in London. At one end, on the rim, another name appears in Roman letters. Belzoni had cut his own name into the stone. Nobody knows why he carved the N backwards.',

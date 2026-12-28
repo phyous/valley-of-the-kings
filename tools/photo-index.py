@@ -16,8 +16,9 @@ files={**read('originals'),**read('upper')}
 files.update({'kv17/full%d.jpg'%i:v for i,v in table('kv17-plates','SOURCES').items()})
 plates={k:[v[0]] for k,v in read('rectangles').items()}
 plates.update({'kv9/upper-'+name:[i] for name,i,*_ in table('upper','surfaces')})
-plates.update({'kv9/caverns':[52,53],'kv17/barque':[108],'kv17/jackal':[111],
-    'kv17/measures':list(table('kv17-plates','HOMOGRAPHIES')),'kv17/people':[82],
+plates['kv9/upper-b-sky'].append(243)
+plates.update({'kv9/caverns':[52,53],'kv17/barque':[108],'kv17/back':[113,54],'kv17/jackal':[53,111],
+    'kv17/measures':list(table('kv17-plates','HOMOGRAPHIES')),'kv17/people':[82,50,47,79,45],
     'kv17/white':[79],'kv17/stair':[86],'kv17/staff':[46],'kv17/sun':[46]})
 for name,i in table('parallax','PAIRS').items():
     plates['kv9/'+name].append(i)

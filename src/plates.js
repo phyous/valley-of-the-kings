@@ -3,17 +3,20 @@ import atlas from './hall.json'
 
 // The opening room can be walked immediately after a single texture request.
 // Swap in full detail as it arrives, starting with panels visible from the door.
-const priority=['king','incense','ptah','thoth','osiris','nut','blue','columns','praise','libate','offer','back','rock','cedar','frieze','planks','stars']
+const priority=['king','incense','ptah','thoth','osiris','nut','blue','columns','praise','libate','offer','frieze-l','rock','cedar','frieze','planks','stars']
 const loader=new T.TextureLoader()
 const prefix=import.meta.env.BASE_URL
-function prepare(map){
+function prepare(map,key){
   map.colorSpace=T.SRGBColorSpace
-  map.wrapS=map.wrapT=T.RepeatWrapping
+  // Clamp through every level, including the temporary arrival atlas.
+  // Only unfinished materials can be sampled outside the camera frame.
+  if(key==='cedar'||key==='planks')map.wrapS=map.wrapT=T.RepeatWrapping
+  if(key==='rock')map.wrapS=map.wrapT=T.MirroredRepeatWrapping
   map.anisotropy=8
   return map
 }
 export async function plates(scene){
-  const image=await loader.loadAsync(prefix+'hall.webp').catch(()=>null)
+  const image=await loader.loadAsync(prefix+'hall.webp'+import.meta.env.VITE_DATASET).catch(()=>null)
   const queue=[]
   let disposed=false
   // An HTMLImageElement's load event can precede decoding. Forcing those
@@ -21,9 +24,9 @@ export async function plates(scene){
   const full=async key=>{
     const tile=new Image()
     tile.decoding='async'
-    tile.src=prefix+'kv9/'+key+'.webp'
+    tile.src=prefix+'kv9/'+key+'.webp'+import.meta.env.VITE_DATASET
     await tile.decode()
-    const map=prepare(new T.Texture(tile))
+    const map=prepare(new T.Texture(tile),key)
     map.needsUpdate=true
     return map
   }
@@ -40,7 +43,7 @@ export async function plates(scene){
     const s=atlas.cells
     tile.width=tile.height=s
     tile.getContext('2d').drawImage(image.image,(i%8)*s,Math.floor(i/8)*s,s,s,0,0,s,s)
-    return prepare(new T.CanvasTexture(tile))
+    return prepare(new T.CanvasTexture(tile),key)
   }
   function defer(key,uniform){
     if(image&&atlas.names.includes(key))queue.push({key,uniform})

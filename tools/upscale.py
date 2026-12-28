@@ -81,8 +81,7 @@ def align(key, base):
         if name in ['cedar','planks','coils','cobra','osiris','vulture','nut','gates','caverns']:
             factor=1.65
         if name=='boats': factor=4.4
-    if key in ['kv17/people','kv17/measures','kv62/north']: factor=1.23
-    if key in ['kv62/east','kv62/west','kv17/offering','kv17/white','kv17/jackal']: factor=1.85
+    if key in ['kv62/east','kv62/west','kv17/offering']: factor=1.85
     if name in ['floor','limestone','wood','rock']:factor=1.1
     if key=="kv9/rock":factor=2.4
     W,H=round(w*factor),round(h*factor)
@@ -95,24 +94,11 @@ def align(key, base):
         if key=='kv9/planks':
             image=cv.addWeighted(image,1,cv.GaussianBlur(image,(0,0),25),-1,104)
     elif key=='kv9/caverns':
-        x=round(937*factor)
-        right=round(1325*factor)
-        a=warp(room,[52,900,[86,88,478,72,479,662,5,678]],x,H)
-        b=warp(room,[53,900,[247,97,798,96,887,669,210,673]],right,H)
-        overlap=x+right-W
-        d=np.linspace(0,1,overlap,dtype=np.float32)[None,:,None]
-        a[:,-overlap:]=a[:,-overlap:]*(1-d)+b[:,:overlap]*d
-        image=np.hstack([a,b[:,overlap:]])
-    elif key in ['kv17/white','kv17/jackal']:
-        image=cv.resize(base,(W,H),interpolation=cv.INTER_CUBIC)
-        if name=='white':
-            spec=[79,850,[118,41,482,25,506,836,99,835]]
-            top=round(H*.09)
+        if __package__:
+            from .caverns import registered_caverns
         else:
-            spec=[111,540,[18,4,391,4,399,498,19,498]]
-            top=round(H*.225)
-        bottom=round(H*.813)
-        image[top:bottom]=warp(room,spec,W,bottom-top)
+            from caverns import registered_caverns
+        image=registered_caverns(W,H)
     else:
         image=cv.resize(base,(W,H),interpolation=cv.INTER_CUBIC)
     calibrated=tone_match(image,base)
@@ -127,7 +113,7 @@ def align(key, base):
 
 
 @torch.inference_mode()
-def enhance(photo):
+def enhance(photo, model=MODEL, fidelity=False):
     height,width=photo.shape[:2]
     img=torch.from_numpy(cv.cvtColor(photo,cv.COLOR_BGR2RGB))
     result=torch.empty((height*2,width*2,3),dtype=torch.uint8)
@@ -136,10 +122,20 @@ def enhance(photo):
             top,left=max(0,y-BORDER),max(0,x-BORDER)
             patch=img[top:y+STEP+BORDER,left:x+STEP+BORDER]
             p=patch.permute(2,0,1)[None].contiguous().to(DEVICE,DTYPE)/255
-            prediction=MODEL(p).float()
+            prediction=model(p).float()
             base=F.interpolate(p.float(),scale_factor=2,mode='bicubic',align_corners=False)
             # Limit the network to a small residual in the original colour space.
-            mixed=base+.68*(prediction-base).clamp(-.088,.088)
+            if fidelity:
+                # Measure back against the aligned source grid. Project the
+                # low-frequency residual out of the model's contribution,
+                # then enforce a maximum change of nine code values.
+                residual=.40*(prediction-base).clamp(-.088,.088)
+                for _ in range(2):
+                    error=F.avg_pool2d(residual,2)
+                    residual-=F.interpolate(error,scale_factor=2,mode='bicubic',align_corners=False)
+                mixed=base+residual.clamp(-.035,.035)
+            else:
+                mixed=base+.68*(prediction-base).clamp(-.088,.088)
             i,j=2*(y-top),2*(x-left)
             pixels=mixed[0,:,i:i+STEP*2,j:j+STEP*2].permute(1,2,0)
             result[2*y:2*(y+STEP),2*x:2*(x+STEP)]=(pixels.clamp(0,1)*255).round().byte().cpu()
@@ -153,11 +149,14 @@ def encode(path,block):
 
 
 def bake(key):
-    directory=ROOT/key
-    directory.mkdir(parents=True,exist_ok=True)
     base=cv.imread('public/'+key+'.webp')
     image,registration=align(key,base)
-    hi=enhance(image)
+    return write_pages(key,enhance(image),registration)
+
+
+def write_pages(key,hi,registration,root=ROOT):
+    directory=root/key
+    directory.mkdir(parents=True,exist_ok=True)
     h,w=hi.shape[:2]
     cols,rows=math.ceil(w/MAX_TILE),math.ceil(h/MAX_TILE)
     a,b=math.ceil(w/cols),math.ceil(h/rows)
@@ -180,13 +179,18 @@ if __name__=='__main__':
     manifest=json.loads(path.read_text()) if path.is_file() else {}
     plates=[str(p.relative_to('public').with_suffix('')) for p in sorted(Path('public').glob('kv*/*.webp'))
             if p.stem not in ('thumb','front','end') and str(p)!='public/kv62/rock.webp']
-    order=['kv9/boats','kv9/king','kv17/nephthys','kv62/north']
+    from zoom_sources import seti, frames
+    # Their earlier generic crops no longer correspond to the geometry.
+    specialised=set(frames).union('kv17/'+k for k in seti)
+    order=['kv9/king','kv17/nephthys']
     force='--force' in sys.argv
     selected=set(sys.argv[1:])-{'--force'}
     if selected.difference(plates):raise ValueError(f'Unknown keys: {selected.difference(plates)}')
+    if selected & specialised:
+        raise ValueError(f'Use kv17-plates.py or deep_zoom.py for {selected & specialised}')
     failures=[]
     for key in dict.fromkeys(order+plates):
-        if selected and key not in selected:continue
+        if key in specialised or (selected and key not in selected):continue
         if not force and not selected and len(manifest.get(key,[]))==4:
             w,h,a,b=manifest[key]
             if all((ROOT/key/f'{i}.webp').exists() for i in range(math.ceil(w/a)*math.ceil(h/b))):continue

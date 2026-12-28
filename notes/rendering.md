@@ -27,9 +27,9 @@ The other 21 records open their publishers’ own viewers. Copyright, controls a
 
 ## Light and texture in the walk
 
-These views use the same starting cameras. Open the pictures to compare the shadows under the rails, the sides of the pillars, the ceiling and the light falling off along the wall behind the stone chest. The before views use the previous release. All are browser renders. See [KV9](kv9.md), [KV17](kv17.md) and [KV62](kv62.md) for source photograph credits and licences.
+These historical views show an earlier lighting study. The [current KV9 approach](valley-verification.md) follows the surveyed ramp profile. The paired views below use the same starting cameras. Open the pictures to compare the shadows under the rails, the sides of the pillars, the ceiling and the light falling off along the wall behind the stone chest. The before views use the previous release. All are browser renders. See [KV9](kv9.md), [KV17](kv17.md) and [KV62](kv62.md) for source photograph credits and licences.
 
-| Before | Current |
+| Before | Earlier lighting study |
 | --- | --- |
 | ![Stairs before](lighting/before-stairs.webp) | ![Stairs with cut stone, wood and iron](lighting/after-stairs.webp) |
 | ![KV9 before](lighting/before-hall.webp) | ![KV9 with reflected light and new rails](lighting/after-hall.webp) |
@@ -40,7 +40,7 @@ The lighting is an interpretation of these spaces. The lamps, materials and refl
 
 - Light travels at a different scale from pigment. An offline triangle tracer checks which virtual lamps reach a vertex, then samples 64 directions for a first diffuse bounce and nearby obstructions. The bake stores incoming direction and direct power separately from reflected RGB and occlusion. The shader blends these with the analytic lighting, preserving doorway and fixture lighting. It evaluates roughness, reflected highlights and the moving observer’s view at display resolution. [Building Afterlight with Astra](https://developers.openai.com/blog/building-afterlight-with-astra) discusses the value of precomputing transport for interactive scenes.
 - In Ancient mode and torch study, a short ray passes through signed distance functions for the piers or sarcophagus. This approximates the shadow of the largest obstacles. The visitor’s lamp moves with the eye. A cached eight-direction depth pass adds contact shadows when stationary. It uses the offset projection beside a reading and skips the Daylight study. The horizon search and finite radius draw on [Intel’s XeGTAO discussion](https://github.com/GameTechDev/XeGTAO). Only objects on screen contribute to this pass.
-- Outdoors, a second fine shadow map covers the KV9 stairs. Filtered depth comparisons soften edges. The cliff shading blends three projections so a vein can cross a steep face without stretching. See GPU Gems on [shadow filtering](https://developer.nvidia.com/gpugems/gpugems/part-ii-lighting-and-shadows/chapter-11-shadow-map-antialiasing) and [terrain textures](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu).
+- Outdoors, a second fine shadow map covers the KV9 ramp. Filtered depth comparisons soften edges. The cliff shading blends three projections so a vein can cross a steep face without stretching. See GPU Gems on [shadow filtering](https://developer.nvidia.com/gpugems/gpugems/part-ii-lighting-and-shadows/chapter-11-shadow-map-antialiasing) and [terrain textures](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu).
 - The photographic shader differentiates UVs before wrapping them. It uses anisotropic mip filtering when a texel covers less than a pixel, and bounded five-tap cubic reconstruction under magnification. An absent neighbouring tile fades into the base photo. The renderer preserves detail across two loaded neighbours. General masonry texture is suppressed while reading. See [Physically Based Rendering on image filtering](https://www.pbr-book.org/4ed/Textures_and_Materials/Image_Texture).
 
 ### Reproducing the lighting

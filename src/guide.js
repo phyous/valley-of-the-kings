@@ -4,9 +4,9 @@ import entries from './entries.json'
 
 export const stops = {
   valley:{code:'Luxor',time:'Egypt',name:'East Valley',title:'Valley of the Kings',bearing:0},
-  kv9:{code:'KV 9',time:'20th Dynasty',name:'Ramesses V & VI',title:'Tomb of Ramesses VI',bearing:290},
-  kv17:{code:'KV 17',time:'19th Dynasty',name:'Seti I',title:'Tomb of Seti I',bearing:222},
-  kv62:{code:'KV 62',time:'18th Dynasty',name:'Tutankhamun',title:'Tomb of Tutankhamun',bearing:0}
+  kv9:{code:'KV 9',time:'20th Dynasty',name:'Ramesses V & VI',title:'Tomb of Ramesses VI',bearing:290.33},
+  kv17:{code:'KV 17',time:'19th Dynasty',name:'Seti I',title:'Tomb of Seti I',bearing:217.68},
+  kv62:{code:'KV 62',time:'18th Dynasty',name:'Tutankhamun',title:'Tomb of Tutankhamun',bearing:1.68}
 }
 const repo='https://github.com/phyous/valley-of-the-kings/blob/main/'
 const osm='https://www.openstreetmap.org/copyright'
@@ -90,7 +90,7 @@ export function atlas(id,position){
 export function help(enhanced,air,reduced,showPins){
   return `<div class="split"><span class="eyebrow">Visitor guide</span>${close}</div>
     <h2 id="dialog-title">Valley of the Kings</h2>
-    <p>Look for gold diamonds on the paintings. Select one or press <b>Explain</b> to read a name, phrase or symbol and see how it fits the scene. Tap <b>Read on</b> for the full story and inscription. Choose <b>Stories</b> to search the tomb or find details you haven’t visited yet. Drag, pinch or zoom on the painting while you read. Tap the zoom level to reframe it. When you zoom in while walking, a title tells you which story is in view or nearby. Use the sun button to compare warm light, daylight and a torch you can aim at a mark. Each story links to its sources and other objects, photographs or accounts. Tap an object photograph to open a larger view, then pinch or scroll to look closer.</p>
+    <p>Look for gold diamonds on the paintings. Select one or press <b>Explain</b> to read a name, phrase or symbol and see how it fits the scene. Tap <b>Read on</b> for the full story and inscription. Choose <b>Stories</b> to search the tomb or find details you haven’t visited yet. Drag, pinch or zoom on the painting while you read. Tap the zoom level to reframe it. When you zoom in while walking, a title tells you which story is in view or nearby. You enter in warm light. Use the sun button or press <b>L</b> to switch to daylight or torchlight. Look around to aim the torch as you walk. In a story, point or tap to light a detail. Each story links to its sources and other objects, photographs or accounts. Tap an object photograph to open a larger view, then pinch or scroll to look closer.</p>
     <div class="controls">
       <div><b>Drag</b> Look around</div>
       <div><b>WASD / ↑ ↓ ← →</b> Walk</div>
@@ -101,7 +101,7 @@ export function help(enhanced,air,reduced,showPins){
       <div><b>R</b> Reset the view</div>
       <div><b>Esc</b> Close a panel</div>
     </div>
-    <p>Start on the path above KV 9. Walk down the stairs or select Enter tomb to follow the path automatically. The open gate leads into Corridor B. Follow the three passages through to Chamber E or turn around to walk back into daylight. Use the map to reach the overlook or jump to a tomb.</p>
+    <p>Start on the path above KV 9. Walk down the ramp or select Enter tomb to follow the path automatically. The open gate leads into Corridor B. Follow the three passages through to Chamber E or turn around to walk back into daylight. Use the map to reach the overlook or jump to a tomb.</p>
     <h3>Read a wall in English</h3>
     <p>Choose <b>Translate</b> or press <b>V</b> inside a tomb. Aim at an inscription or tap a gold dot. The gold outline follows the part you’re reading. Select the English to see how the reading was made and open the source. To return, press <b>V</b> or <b>Esc</b>.</p>
     <p>A name or sign may be all we can identify. “From another copy” gives words preserved in a related version of the same scene. A “Scene guide” explains a picture. Where the evidence runs out you can choose <b>Find text</b> to visit a nearby passage.</p>
@@ -120,6 +120,6 @@ export function help(enhanced,air,reduced,showPins){
     <p>Close-ups combine higher-resolution photographs with neural upscaling. Switch them off to see the standard textures. Some fine detail is estimated. Check the linked records before identifying a letter or sign.</p>
     <label class="setting"><input type="checkbox" id="air" ${air?'checked':''} ${reduced?'disabled':''}> Drifting dust ${reduced?'(off for reduced motion)':''}</label>
     <h3>About the reconstruction</h3>
-    <p>The East Valley combines Copernicus GLO-30 elevation data with OpenStreetMap routes and entrances. Local cliffs, stairs, visitor shelters and lighting are interpretations. Bearings are approximate. The rooms use measured plans and photographs, with some damaged or unseen surfaces filled in or repeated. The readings cover selected details, with interpretation in the accompanying text.</p>
+    <p>The East Valley combines Copernicus GLO-30 elevation data with OpenStreetMap routes and entrances. Local cliffs, stairs, visitor shelters and lighting are interpretations. Bearings are approximate. The rooms use measured plans and photographs, with plain stone where photographs are missing. Some fragments are repositioned and the star pattern in Seti’s tomb is reconstructed. The readings cover selected details, with interpretation in the accompanying text.</p>
     <div class="sources">${link('Field notes, photographs and credits',repo+'README.md#sources')}</div>`
 }

@@ -90,7 +90,34 @@ for key,k,X,Z,dx,dz,length,width in json.loads(Path('../../src/entries.json').re
     side=np.abs((x-X)*dz-(z-Z)*dx)
     inside=smooth(width/2+.37,width/2-.03,side)*smooth(length+.45,length,along)*smooth(-.4,.35,along)
     edge=.82*(.033*(Z-65)-.017*(X+60))
-    h=h*(1-inside)+(edge-.25-3.16*sat(along/length))*inside
+    if key == 'kv17':
+        # Sheet 2 section. A short visitor stair and a level landing precede
+        # the deep staircase down to Gate B. Keep the mesh below each tread.
+        depth = 1.305*sat(along/2.12) + 6.498*sat((along-6.05)/8.40)
+        inside = smooth(width/2+.55,width/2+.16,side)*smooth(length+.75,length+.21,along)*smooth(-.35,.05,along)
+        bed = edge-.39-depth
+    elif key == 'kv62':
+        # The modern stair enters from the north. The ancient flight is
+        # perpendicular to it and runs west from the side of the landing.
+        across = (x-X)*dz-(z-Z)*dx
+        run = 1.45-across
+        width_mask = smooth(1.39,1.06,np.abs(along-10.65))
+        stair = width_mask*smooth(6.45,5.95,run)*smooth(.24,.8,run)
+        inside = smooth(width/2+.58,width/2+.12,side)*smooth(length+.52,length+.13,along)*smooth(-.35,.05,along)
+        inside = np.maximum(inside, stair)
+        bed = edge-.36-1.84*sat(along/3.26)-3.805*sat((run-.81)/4.8)*stair
+    elif key == 'kv9':
+        # The 30 m grid cannot resolve the walls of entryway A. Follow
+        # the TMP longitudinal section and taper the bank into the DEM.
+        reach = sat(along / (length-2.85))
+        brow = edge + 1.53 + 4.93*reach
+        shoulder = smooth(-.6, 2., along)*smooth(length+8.,length+1.,along)*smooth(12.,2.1+3.55*reach**3,side)
+        h = np.maximum(h,h+(brow-h)*shoulder)
+        inside = smooth(width/2+.65,width/2+.17,side)*smooth(length+.76,length+.19,along)*smooth(-.2,.14,along)
+        bed = edge-.28-2.22*sat(along/length)
+    else:
+        bed = edge-.25-3.16*sat(along/length)
+    h=h*(1-inside)+bed*inside
     path=np.maximum(path,inside)
 # Precompute openness in sixteen azimuths. The sun and smaller prop shadows
 # are applied in the viewer from a single, fixed directional depth map.

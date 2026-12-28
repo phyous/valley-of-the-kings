@@ -1,0 +1,14 @@
+"""Specialised registrations that must survive a generic tile rebuild."""
+
+seti = ('stair','barque','staff','sun','jackal','unfinished','measures','people','back','white','stars')
+
+# Input sizes in the upright wall frame, before the constrained 2x pass.
+# None uses the full resolution lossless archival mosaic from kv17-plates.py.
+frames = {
+    'kv17/people':None, 'kv9/words':(4210,5690), 'kv17/lost2':(1264,3856),
+    'kv9/boats':(6080,4130), 'kv17/measures':None, 'kv9/spell':(4232,3684),
+    'kv9/rites':(5300,4212), 'kv9/amduat':(5500,3402), 'kv17/osiris':(1272,3224),
+    'kv17/stars':None, 'kv17/sun':None, 'kv17/isis':(1810,5522),
+    'kv9/snake-b':(2380,2904), 'kv62/north':(6540,2714),
+    'kv9/guardians':(5102,3332), 'kv9/columns':(3508,5038), 'kv9/sun-disc':(4020,3516),
+}

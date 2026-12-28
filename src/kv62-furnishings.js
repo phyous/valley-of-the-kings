@@ -26,7 +26,7 @@ const vertexShader=`
 // A broad doorway reflection, two oblique warm sources and narrow glints.
 // Noise sampled in world units breaks up the highlights on the beaten foil.
 const fragmentShader=`
-  uniform sampler2D grain, shrine;
+  uniform sampler2D grain, shrine, jackalPanel;
   uniform float panelReady, cutaway;
   varying vec4 paint;
   varying vec3 p,n;
@@ -34,7 +34,7 @@ const fragmentShader=`
   float high(vec3 r, vec3 l,float power){return pow(max(dot(r,normalize(l)),.001),power);}
   void main(){
     // A moving section reveals the chest as the visitor descends.
-    if(p.x<1.4 && p.z<1. && p.y>cutaway)discard;
+    if(p.x<3. && p.z<2. && p.y>cutaway)discard;
     vec3 N=normalize(n), V=normalize(cameraPosition-p);
     vec2 u=vec2(p.x+.765*p.y,p.z+.88*p.y);
     vec3 grain0=texture2D(grain,u*.69).rgb;
@@ -45,8 +45,20 @@ const fragmentShader=`
     vec3 c=paint.rgb;
     float gleam=type<.5?.07:(type>3.5?.16:1.);
     if(type>2.5&&type<3.5){
-      vec3 stamp=texture2D(shrine,coords).rgb;
-      c=mix(c,stamp*vec3(1.84,1.61,1.52),panelReady);
+      if(type>3.12){
+        // Low relief in gold leaf. Surface gradients in world units allow
+        // the highlights to rake across both sides as the eye passes.
+        float h=texture2D(jackalPanel,coords).r;
+        c*=.24+.91*h;
+        vec3 dx=dFdx(p),dy=dFdy(p);
+        vec3 r1=cross(dy,N),r2=cross(N,dx);
+        float det=dot(dx,r1);
+        vec3 slope=(dFdx(h)*r1+dFdy(h)*r2)*sign(det)/max(abs(det),1e-9);
+        N=normalize(N-.0021*slope);
+      }else{
+        vec3 stamp=texture2D(shrine,coords).rgb;
+        c=mix(c,stamp*vec3(1.84,1.61,1.52),panelReady);
+      }
     }
     if(type>3.5&&type<4.5){
       vec2 threads=abs(fract(u*vec2(140.,102.))-.5);
@@ -71,7 +83,7 @@ const fragmentShader=`
       // Burnished black resin picks up elongated highlights at grazing angles.
       shine+=.17*edge+.11*reflection*exp(-abs(R.y)*3.9);
     }
-    float base=p.z>2.65&&p.x>-.6?.9:0.;
+    float base=p.z>3.? (p.x>-.6?.939:-.13) : (p.x>3.1?-.163:0.);
     float ao=.39+.61*smoothstep(0.,.33,p.y-base);
     vec3 result=(c*illumination*(1.-metal*.24)+metal*c*(room+shine*1.45))*variation;
     result+=gleam*mix(vec3(.43,.395,.36),vec3(1.,.69,.29),metal)*(shine*.67+room*.086);
@@ -89,6 +101,60 @@ const fragmentShader=`
     #include <colorspace_fragment>
   }`
 
+// Schematic relief of the long sides of Carter 261, separate from
+// the blue inlay of the outer burial shrine. Two registers of alternating
+// djed pillars and tyet knots above the dado. Leave text bands plain.
+function jackalRelief() {
+  const canvas=document.createElement('canvas')
+  canvas.width=1024
+  canvas.height=512
+  const ctx=canvas.getContext('2d')
+  const band=(x,y,w,h,c='#ddd')=>{
+    ctx.fillStyle=c
+    ctx.fillRect(x,y,w,h)
+  }
+  band(0,0,1024,512,'#aaa')
+  band(48,39,928,426,'#555')
+  for(const y of [39,210,381,454]){
+    band(47,y,930,12,'#333')
+    band(47,y+2,930,6)
+  }
+  for(const x of [47,968])band(x,39,9,422)
+  for(let x=61;x<964;x+=26){
+    band(x,399,19,48,'#aaa')
+    band(x+2,401,15,44,'#777')
+    band(x+3,404,13,37,'#aaa')
+  }
+  const pillar=new Path2D('M-8 4H8V84L18 145H-18L-8 84Z')
+  const knot=new Path2D(
+    'M-7 48C-29 -11 29 -11 7 48C28 52 19 90 26 111L14 107Q10 103 11 73L7 59L11 145H-11L-7 59L-11 73Q-10 103 -14 107L-26 111C-19 90 -28 52 -7 48Z M0 42C-19 -2 19 -2 0 42Z')
+  ctx.lineJoin='round'
+  for(const y of [54,225])for(let k=0;k<13;k++){
+    ctx.save()
+    ctx.translate(92+70*k,y)
+    const shape=k%2?knot:pillar
+    ctx.lineWidth=4
+    ctx.strokeStyle='#333'
+    ctx.stroke(shape)
+    ctx.fillStyle='#eee'
+    ctx.fill(shape,'evenodd')
+    if(!(k%2))for(let j=0;j<4;j++){
+      const w=54-j*4
+      band(-w/2,5+13*j,w,12,'#555')
+      band(-w/2,5+13*j,w,8,'#fff')
+    }
+    const belt=k%2?43:58
+    for(let j=0;j<3;j++){
+      band(-12,belt+j*5,24,5,'#888')
+      band(-12,belt+j*5,24,3,'#eee')
+    }
+    ctx.restore()
+  }
+  const map=new T.CanvasTexture(canvas)
+  map.anisotropy=4
+  return map
+}
+
 export function furnishings(scene, textures, modern,points) {
   const group=new T.Group()
   group.name='KV62 · Burial equipment'
@@ -96,7 +162,7 @@ export function furnishings(scene, textures, modern,points) {
   group.visible=false
   scene.add(group)
   const shader=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:{
-    grain:{value:textures.rock},shrine:{value:null},panelReady:{value:0},cutaway:{value:3}
+    grain:{value:textures.rock},shrine:{value:null},jackalPanel:{value:null},panelReady:{value:0},cutaway:{value:3}
   }})
   const shade=new T.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:`varying vec2 t;
@@ -169,7 +235,7 @@ export function furnishings(scene, textures, modern,points) {
       const z=s*(d*.5+.005)
       for(const t of [-1,1])box(t*(w/2-.027),y+h*.5,z,.05,h,.025,gold,.006)
       for(const t of [.05,.941])box(0,y+h*t,z,w,.025,.03,light,.006)
-      if(sidePanels)add(new T.PlaneGeometry(w-.022,h-.033),0,y+h*.50,z+s*.001,gold,3,0,s===1?0:pi)
+      if(sidePanels)add(new T.PlaneGeometry(w-.022,h-.033),0,y+h*.50,z+s*.001,gold,sidePanels,0,s===1?0:pi)
       for(const t of [-1,1]){
         const x=(w/2+.013)*s
         box(x,y+h*.5,t*d*.242,.026,h-.044,d*.46,gold,.008)
@@ -181,25 +247,28 @@ export function furnishings(scene, textures, modern,points) {
     }
     cornice(0,y+h,0,w+.058,d+.033,h*.095)
   }
-  // Compact cutaway. The model uses a single enclosure over the existing
-  // stone box instead of filling the chamber with four nested structures.
-  giltCase(2.883,1.958,1.594,.067,true)
-  box(0,.058,0,2.94,.116,1.64,bronze,.02)
-  box(0,2.225,0,3.026,.048,1.683,gold,.013)
-  for(let i=-1;i<=1;i+=2){
-    box(.737*i,2.274,0,1.49,.071,1.66,gold,.018,.041*i)
-    for(const s of [-1,1])box(.737*i,2.315,s*.795,1.49,.019,.023,light,.006,.041*i)
+  // Carter 207, card 01. Only the outermost of the four shrines is
+  // shown. Its cornice projected above the space left around the base.
+  giltCase(4.88,2.36,3.27,.11,3)
+  box(0,.055,0,5.02,.11,3.34,bronze,.02)
+  box(0,2.729,0,5.014,.062,3.366,gold,.013)
+  for(const i of [-1,1]){
+    box(1.232*i,2.84,0,2.466,.18,3.318,gold,.018,.03*i)
+    for(const side of [-1,1])box(1.232*i,2.94,side*1.63,2.466,.011,.031,light,.005,.03*i)
   }
-  const burial=place('Gilded shrine · cutaway',-.43,0,-.09,0,2.88,1.56,false)
+  const burial=place('Gilded shrine · cutaway',-.075,0,0,0,5.02,3.34,false)
 
   // Treasury. A crouching jackal, the ivory palette between its paws,
   // and a narrow gilded carrying shrine on a pair of long runners.
+  // The modern survey takes Ja 16.3 cm below J. This local support
+  // keeps the low carrying poles above the lip of the higher floor.
+  box(0,.0815,0,1.24,.163,.507,0x937455,.018)
   for(const s of [-1,1]){
-    box(0,.069,s*.186,1.64,.099,.078,bronze,.012)
-    rod([-1.018,.126,s*.186],[.978,.126,s*.186],.029,.029,ebony)
+    box(0,.195,s*.186,1.24,.064,.078,bronze,.012)
+    rod([-1.3675,.195,s*.186],[1.3675,.195,s*.186],.032,.032,ebony)
   }
   box(0,.177,0,1.169,.091,.542,gold,.012)
-  giltCase(1.054,.525,.461,.22,true)
+  giltCase(1.054,.525,.461,.22,3.25)
   box(0,.803,0,1.235,.026,.579,gold,.008)
   // Model silhouette facing local -X. The profile sweeps continuously
   // from the muzzle to the forehead and the tips of the ears.
@@ -231,7 +300,9 @@ export function furnishings(scene, textures, modern,points) {
   curve([[.393,1.01,0],[.558,.951,0],[.656,.823,0],[.66,.59,0],[.654,.385,0]],.024,resin)
   box(-.414,.826,0,.223,.009,.027,ivory)
   for(let j=0;j<6;j++)band(-.504+.019*j,.831,0,.006,.002,[red,blue,turquoise,light,ebony,white][j])
-  const jackal=place('Anubis and the palette',4.944,0,-1.674,.08,1.34,.594)
+  // Carter 261. The 2.735 m poles enter J. Let the visitor pass this
+  // low obstruction, cutting it away only inside the object's footprint.
+  const jackal=place('Anubis and the palette',4.35,-.163,-1.32,0,1.24,.57,false)
 
   // The smaller chest stands inside a canopy on four corner posts.
   // The four gold figures face inward, with open hands protecting it.
@@ -292,7 +363,7 @@ export function furnishings(scene, textures, modern,points) {
       rod([x,1.905,z],[x,1.942,z],.024,.012,red,8)
     }
   }
-  const canopic=place('Canopic shrine',6.79,0,-.539,0,1.234,1.373)
+  const canopic=place('Canopic shrine',6.79,-.163,-1.59,0,1.234,1.373)
   function chest(x,y,z,w,d,h,frame=ebony,panel=ivory,accent=gold) {
     const edge=Math.min(.039,h*.083)
     for(const s of [-1,1])for(const t of [-1,1]){
@@ -337,7 +408,7 @@ export function furnishings(scene, textures, modern,points) {
   }
   box(.04,.974,0,.125,.117,.125,gold,.006)
   box(.104,1.062,0,.022,.118,.129,gold,.009)
-  place('Solar boat on its chest',6.653,0,1.477,-.01,1.438,.604)
+  place('Solar boat on its chest',6.653,-.163,.378,-.01,1.438,.604)
 
   chest(0,0,0,.927,.59,.616,ebony,ebony,gold)
   chest(.06,.612,0,.671,.452,.367,bronze,gold,blue)
@@ -347,13 +418,13 @@ export function furnishings(scene, textures, modern,points) {
   chest(-3.015,0,.042,.93,.533,.69,bronze,ebony,light)
   pot(-.994,.657,0,.393)
   pot(-1.222,.657,.064,.268)
-  place('Treasury chests',6.842,0,-2.459,.002,1.106,.626)
+  place('Treasury chests',6.842,-.163,-3.54,.002,1.106,.626)
   obstacles.push({obj:group,x:5.1,z:-2.45,w:1.12,d:.33,cs:1,sn:0})
   // The closed box in the southwest contained the seed bed.
   chest(0,0,0,1.78,.553,.45,ebony,ebony,bronze)
   chest(-.32,.45,.016,.942,.427,.437,ebony,gold,bronze)
   chest(.517,.45,-.014,.528,.466,.542,ebony,ebony,gold)
-  place('Southwest storage',4.685,0,1.516,0,1.81,.554)
+  place('Southwest storage',4.685,-.163,.432,0,1.81,.554)
 
   // Two standing royal figures. The long left stride, face, pleated kilt,
   // bead collar and sandals follow the photographs and cards for 22/29.
@@ -369,7 +440,7 @@ export function furnishings(scene, textures, modern,points) {
       rod([x,.209,z],[x,.603,z*.579],.036,.055,resin)
       oval(x,.454,z*.743,.053,.123,.057,resin)
       oval(x,.601,z*.571,.056,.065,.063,resin)
-      rod([x,.602,z*.578],[x,.964,0],.065,.083,resin)
+      rod([x,.602,z*.578],[x*.82,.82,z*.20],.065,.061,resin)
       band(x,.268,z*.948,.042,.027,gold)
     }
     lathe(0,.759,.056,[[0,0],[0,.202],[.014,.203],[.153,.17],[.313,.129],[.339,.125]],gold,1.32,38)
@@ -439,9 +510,9 @@ export function furnishings(scene, textures, modern,points) {
     curve([[0,1.709,.143],[0,1.766,.139],[0,1.778,.166]],.008,light)
   }
   guard(false)
-  place('Eastern guardian',2.832,.9,3.24,-.23,.577,.986)
+  place('Eastern guardian',2.641,.939,3.49,-pi/2,.577,.986)
   guard(true)
-  place('Western guardian',-.032,.9,3.235,.165,.564,.986)
+  place('Western guardian',.153,.939,3.49,pi/2,.564,.986)
 
   // Gold-covered animal couch. The back and seat of the smaller throne
   // are tucked underneath the bed as in the antechamber photographs.
@@ -468,25 +539,71 @@ export function furnishings(scene, textures, modern,points) {
     }
     box(0,.82,0,1.677,.059,.658,bronze,.012)
     for(let j=-21;j<=21;j++)box(j*.037,.854,0,.03,.015,.63,ivory)
-    chest(.054,0,0,.57,.491,.454,bronze,gold,light)
-    box(.054,.485,0,.6,.049,.533,gold,.014)
-    box(.054,.63,.242,.559,.271,.044,blue,.009)
-    for(const side of [-1,1])box(.054+.272*side,.618,0,.044,.276,.529,gold,.01)
+    // Burton 0032 shows the throne’s back just below the animal bed.
+    // Extend the legs through the shins, leaving the paws and rail intact.
+    for (const g of parts) {
+      const pos=g.attributes.position
+      for(let i=0;i<pos.count;i++) {
+        const y=pos.getY(i)
+        pos.setY(i,y+.312*T.MathUtils.clamp((y-.25)/.49,0,1))
+        if(y>.25&&y<.74){
+          const n=g.attributes.normal
+          n.setY(i,n.getY(i)/1.637)
+        }
+      }
+      g.normalizeNormals()
+    }
+    // Carter 091 and Burton 0154. A high back, curved gold legs, braces,
+    // open sides and a small inverted footstool tucked onto the seat.
+    const first=parts.length
+    box(0,.492,0,.536,.049,.51,bronze,.008)
+    box(.01,.521,0,.501,.012,.472,gold,.003)
+    box(-.245,.765,0,.036,.506,.52,gold,.008,-.106)
+    box(-.223,.765,0,.011,.453,.485,blue,.004,-.106)
+    for(const y of [.568,.98])box(-.222-(y-.765)*.106,y,0,.014,.026,.491,light,.004,-.106)
+    for(const side of [-1,1]){
+      const z=.231*side
+      for(const end of [-1,1]){
+        const x=.236*end
+        band(x,.036,z,.025,.054,bronze)
+        oval(x+.009,.078,z,.042,.023,.026,gold)
+        curve([[x,.078,z],[x-.012,.15,z],[x+.008,.32,z],[x,.478,z]],.019,gold)
+        oval(x,.395,z,.027,.093,.025,gold)
+        band(x,.458,z,.033,.021,light)
+        rod([x,.226,z],[x,.226,0],.012,.012,bronze)
+      }
+      rod([-.234,.226,z],[.234,.226,z],.015,.015,gold)
+      oval(.26,.529,z,.05,.047,.044,gold)
+      oval(.294,.529,z,.022,.023,.023,light)
+      for(const t of [-1,1])oval(.295,.54,z+.019*t,.008,.006,.005,ebony)
+      curve([[.195,.503,z],[.19,.704,z],[.148,.757,z],[-.251,.78,z]],.017,gold)
+      curve([[.196,.515,z],[.01,.551,z],[-.196,.731,z]],.036,bronze)
+      curve([[.19,.532,z],[.01,.584,z],[-.196,.748,z]],.016,blue)
+      for(let j=0;j<7;j++){
+        const x=.127-j*.05
+        rod([x,.565+.013*j+.002*j*j,z],[x,.759+.003*j,z],.008,.008,j%2===0?turquoise:light)
+      }
+      rod([-.217,.517,z],[-.281,1.025,z],.018,.016,light)
+    }
+    box(.065,.632,0,.315,.022,.388,bronze,.006)
+    for(const end of [-1,1])box(.065,.606,.187*end,.322,.158,.018,ivory,.003)
+    for(const end of [-1,1])box(.065+.154*end,.604,0,.017,.158,.388,gold,.003)
+    for(const g of parts.slice(first))g.rotateZ(.094).translate(-.363,.02,-.034)
   }
   couch()
-  place('Animal couch over the throne',.068,.9,8.004,-pi/2,2.116,.736)
+  place('Animal couch over the throne',.068,.939,7.826,-pi/2,2.116,.736)
   chest(0,0,0,1.423,.606,.52,ebony,ivory,bronze)
   chest(-.214,.531,0,.791,.422,.437,bronze,ebony,gold)
   pot(.476,.518,.055,.414)
-  place('Storage by the couch',.052,.9,5.614,-pi/2,1.468,.621)
+  place('Storage by the couch',.052,.939,5.614,-pi/2,1.468,.621)
   chest(0,0,0,1.086,.599,.556,ebony,ivory,gold)
-  place('White chest',2.736,.9,4.742,-pi/2,1.112,.602)
+  place('White chest',2.736,.939,4.871,-pi/2,1.112,.602)
 
   // A tall storage jar and the animal couch's low companion box leave
   // the southern wall accessible from the entrance aisle.
   pot(0,0,0,.756,ivory)
   pot(.388,0,-.092,.413,0xad7442)
-  place('Storage jars',.098,.9,4.298,.01,.699,.456)
+  place('Storage jars',.098,.939,4.34,.01,.699,.456)
   // Six-spoked wheels with bound joints and projecting hubs.
   for(let j=0;j<3;j++){
     const x=.34*(j-1), z=.174*(j-1), y=.512+j*.027
@@ -504,21 +621,21 @@ export function furnishings(scene, textures, modern,points) {
   }
   chest(-1.118,0,0,.659,.482,.587,bronze,ivory,ebony)
   pot(-1.238,.587,.035,.405)
-  place('Dismantled chariots',1.717,.9,10.111,pi,1.78,.516)
-  obstacles.push({obj:group,x:2.85,z:10.11,w:.325,d:.235,cs:1,sn:0})
+  place('Dismantled chariots',1.717,.939,10.559,pi,1.78,.516)
+  obstacles.push({obj:group,x:2.85,z:10.56,w:.325,d:.235,cs:1,sn:0})
   // Annex storage including a small double-sided game box.
   chest(0,0,0,1.144,.586,.571,ebony,ivory,gold)
   chest(.144,.572,.015,.714,.526,.429,bronze,ebony,light)
   chest(1.04,0,0,.836,.524,.56,bronze,ebony,gold)
   chest(1.031,.551,.024,.592,.432,.343,ebony,ivory,red)
-  place('Annex boxes',-3.457,0,8.347,.026,1.219,.616)
-  obstacles.push({obj:group,x:-2.41,z:8.35,w:.4,d:.297,cs:1,sn:0})
-  for(let j=0;j<7;j++)pot(-.99+j*.32,0,Math.sin(j*3.1+.26)*.246,.371+.152*Math.sin(j*1.34)**2,j%3===2?0xb96b44:ivory)
-  place('Vessels in the annex',-3.449,0,10.16,.0,2.446,.405)
-  box(0,.072,0,.534,.129,.201,ebony,.01)
-  for(let i=0;i<10;i++)for(let j=0;j<3;j++)box((i-4.5)*.052,.14,(j-1)*.061,.049,.01,.057,ivory)
-  for(let i=0;i<6;i++)band((i-4.5)*.052,.167,0,.015,.042,i%2?ebony:white)
-  place('Game board',-4.997,0,10.164,-.12,.536,.211)
+  place('Annex boxes',-2.892,-.13,7.435,.026,1.219,.616)
+  obstacles.push({obj:group,x:-1.85,z:7.44,w:.4,d:.297,cs:1,sn:0})
+  for(let j=0;j<5;j++)pot(-.64+j*.32,0,Math.sin(j*3.1+.26)*.246,.371+.152*Math.sin(j*1.34)**2,j%3===2?0xb96b44:ivory)
+  place('Vessels in the annex',-1.943,-.13,10.925,.0,1.566,.405)
+  // Carter 593, southwest corner. Its thirty upper squares had no marks.
+  box(0,.027,0,.275,.054,.09,bronze,.003)
+  for(let i=0;i<10;i++)for(let j=0;j<3;j++)box((i-4.5)*.0274,.056,(j-1)*.0298,.026,.004,.028,ivory)
+  place('Game board',-3.332,-.13,11.042,-.12,.275,.09)
   const gap=(b,x,z)=>{
     const dx=x-b.x,dz=z-b.z
     return Math.max(Math.abs(dx*b.cs-dz*b.sn)-b.w,Math.abs(dx*b.sn+dz*b.cs)-b.d)
@@ -541,16 +658,21 @@ export function furnishings(scene, textures, modern,points) {
   // Reframe on the next reading launch. The camera itself is untouched
   // when toggling the furnishing layer in an already open story.
   const views=[
-    ['Eyes of black glass',[4.108,1.6,-.015],[4.685,1.193,-1.67]],
-    ['A princess’s paints',[4.285,1.55823,-.572],[4.493,.937,-1.616]],
-    ['A mummy that sprouted',[5.11,1.6,-.192],[4.589,.429,1.487]],
-    ['A throne on the river',[5.897,1.6,-.071],[6.66,.902,1.449]],
-    ['A guard as tall as a man',[1.294,2.5,5.211],[2.77,2.02,3.318]],
-    ['A throne under a couch',[1.984,2.5,7.07],[.087,1.613,8.014]],
-    ['Two games in one box',[-4.419,1.6,8.752],[-4.96,.212,10.144]]
-  ].map(([title,view,focus])=>{
+    ['A flame at the threshold',[1.68,1.6,-.81],[3.729,-.015,-1.236]],
+    ['Eyes of black glass',[3.922,1.437,-.173],[4.1,1.19,-1.32]],
+    ['A princess’s paints',[3.981,1.32313,-.593],[3.93,.67,-1.32]],
+    ['Four more burials',[3.16,1.31,-1.29],[6.34,.985,-1.504]],
+    ['A plait of hair',[4.39,1.437,-.21],[6.567,.797,-3.395]],
+    ['Where did the room go?',[1.35,2.539,7],[.777,2.469,1.663]],
+    ['A chariot in pieces',[.71,2.539,6.715],[1.835,1.844,10.72]],
+    ['A mummy that sprouted',[5.11,1.437,-1.052],[4.65,.4,.24]],
+    ['A throne on the river',[5.897,1.437,-.905],[6.66,.739,.35]],
+    ['A guard as tall as a man',[1.294,2.539,5.211],[2.64,2.235,3.49]],
+    ['A throne under a couch',[1.984,2.539,7.07],[.294,1.489,7.402]],
+    ['Two games in one box',[-2.873,1.47,10.186],[-3.332,-.075,11.042],2.25]
+  ].map(([title,view,focus,zoom])=>{
     const p=points.find(q=>q.title===title)
-    return {p,then:{view,focus},today:{view:p.view,focus:p.focus}}
+    return {p,then:{view,focus,zoom:zoom??p.zoom},today:{view:p.view,focus:p.focus,zoom:p.zoom}}
   })
   let loading=false
   function era(ancient){
@@ -559,6 +681,7 @@ export function furnishings(scene, textures, modern,points) {
     for(const shot of views)Object.assign(shot.p,ancient?shot.then:shot.today)
     if(ancient&&!loading){
       loading=true
+      shader.uniforms.jackalPanel.value=jackalRelief()
       // Reuse Je-str's photograph of the replica. Only the decorated side
       // panel is uploaded. Attribution and the adaptation are in notes/kv62.md.
       const image=new Image()
@@ -583,15 +706,15 @@ export function furnishings(scene, textures, modern,points) {
     const {x,z}=camera.position
     // Cut away the enclosure once inside, keeping every mural and the
     // sarcophagus visible. Its long decorated side faces the antechamber.
-    const amount=T.MathUtils.smoothstep(z,1.61,2.29)
+    const amount=T.MathUtils.smoothstep(z,2.09,3.06)
     burial.visible=amount>0&&x>-.43&&(!point||point===points[40]||point===points[47])
-    shader.uniforms.cutaway.value=2.425*amount
+    shader.uniforms.cutaway.value=3.02*amount
     for(const b of obstacles){
       if(b.obj!==group)b.obj.visible=gap(b,x,z)>-.02
     }
     // From the low doorway the short sightline to the canopic shrine
     // should remain clear even when approaching the treasury off centre.
-    if(point===points[36])jackal.visible=false
+    jackal.visible=point!==points[36] && (Math.abs(x-4.35)>.74 || Math.abs(z+1.32)>.36)
     if(point===points[39])canopic.visible=false
   }
   return {era,update,avoid}

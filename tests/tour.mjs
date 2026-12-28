@@ -29,6 +29,11 @@ async function tour(mobile) {
   await page.goto(url,{waitUntil:'domcontentloaded'})
   await ready('Valley')
   await page.waitForFunction(()=>document.querySelector('#area').textContent==='Entrance to KV 9')
+  // The valley keeps the wider field of view, even after a full scroll.
+  await page.locator('#world').dispatchEvent('wheel',{deltaY:-2500})
+  assert.equal(await page.textContent('#reframe'),'4.0×')
+  await page.keyboard.press('r')
+  assert.equal(await page.textContent('#reframe'),'1.0×')
   if(mobile&&engine===chromium){
     const cdp=await page.context().newCDPSession(page)
     const pad=await page.locator('#pad').boundingBox()
@@ -70,8 +75,8 @@ async function tour(mobile) {
   for (const [id,title,n] of [['kv9','Ramesses',72],['kv17','Seti I',46],['kv62','Tutankhamun',50]]) {
     if(id!=='kv9')await destination(id,title)
     await page.waitForSelector('#world[data-lit]')
-    assert.equal(await page.locator('#world').getAttribute('data-lit'),({kv9:'67/67',kv17:'22/22',kv62:'20/20'})[id])
-    assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:66,kv17:21,kv62:7})[id])
+    assert.equal(await page.locator('#world').getAttribute('data-lit'),({kv9:'85/85',kv17:'23/23',kv62:'19/19'})[id])
+    assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:84,kv17:21,kv62:7})[id])
     assert(await page.locator('.mark:visible').count()<=(mobile?1:2))
     await click('#explain')
     assert(!await page.locator('#continuation').isVisible())
@@ -115,10 +120,12 @@ async function tour(mobile) {
         await page.mouse.wheel(0,-950)
       }
       await page.waitForFunction(n=>parseFloat(document.querySelector('#reframe').innerText)>n,before)
-      await click('#zoomIn')
-      await click('#zoomIn')
-      assert.equal(await scale(),4)
+      for(let n=0;n<7&&await scale()<8;n++)await click('#zoomIn')
+      assert.equal(await scale(),8)
+      await click('#zoomOut')
+      assert(await scale()<8)
       await click('#reframe')
+      assert.equal(await scale(),before)
     }
     await click('#continue')
     // A fast traversal can reach WebKit’s History limit. Verify the real

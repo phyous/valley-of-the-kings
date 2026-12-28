@@ -63,7 +63,7 @@ export function readingLight(scene,id){
         vec3 rightHand=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);
         vec3 lampOffset=eyeVector+.33*rightHand-vec3(0.,.44,0.);
         float lampShadow=1.;
-        if(ancient>.5||(inspection.w>.5&&studyMode==2))
+        if(ancient>.5||studyMode==2)
           lampShadow=visibility(inscriptionPosition,lampOffset);
         if(ancient>.5){
           // A pool of oil-lamp light travels with the visitor. Leave some
@@ -71,11 +71,38 @@ export function readingLight(scene,id){
           vec3 delta=lampOffset;
           vec3 n=normalize(cross(dFdx(inscriptionPosition),dFdy(inscriptionPosition)));
           float nDotL=abs(dot(n,normalize(delta)));
-          float lamp=(.08+.69*nDotL*lampShadow)/(1.+.51*dot(delta,delta));
+          float lamp=(.045+.57*nDotL*lampShadow)/(1.+.63*dot(delta,delta));
           roomLight+=clay*vec3(1.06,.83,.55)*lamp;
           roomLight+=clay*vec3(.25,.33,.46)*daylight;
         }
-        if(inspection.w>0.){
+        if(inspection.w<.5){
+          // A camera-relative beam has no depth discontinuity when the
+          // centre ray passes a pier. Keep direct entrance daylight intact.
+          vec3 V=eyeVector/max(.01,eyeDistance);
+          vec3 plane=normalize(cross(dFdx(inscriptionPosition),dFdy(inscriptionPosition)));
+          float incidence=abs(dot(V,plane));
+          float inside=1.-smoothstep(42.,47.,cameraPosition.z);
+          vec3 viewDir=mat3(viewMatrix)*V;
+          float angle=max(0.,1.-viewDir.z);
+          float nearWall=1./(1.+.055*eyeDistance*eyeDistance);
+          if(studyMode==0){
+            // Light held just below and to the right of the eye. Core and
+            // return have different footprints and both fall away with depth.
+            float side=abs(dot(plane,normalize(lampOffset)));
+            float pool=exp(-7.6*angle)*nearWall;
+            float wash=(.112*nearWall+.53*pool)*(.37+.63*side);
+            float shade=inside*(1.-.74*pool);
+            roomLight*=1.-shade*mix(vec3(.23,.205,.16),vec3(.385,.34,.255),ancient);
+            roomLight+=inside*clay*vec3(1.12,.815,.51)*wash*(1.-.41*ancient)*max(vec3(0.),1.-roomLight);
+          }else if(studyMode==1){
+            vec3 neutral=clay*vec3(1.06,1.08,1.11)*(.86+.26*incidence);
+            roomLight=mix(roomLight,neutral,.8*nearWall*inside);
+          }else{
+            float halo=exp(-4.2*angle),beam=exp(-16.*angle)*(.54+.46*incidence);
+            roomLight*=1.-inside*(.71-.24*halo);
+            roomLight+=inside*clay*vec3(1.41,1.07,.67)*nearWall*(.48*halo+1.41*beam*lampShadow);
+          }
+        }else{
           vec3 d=inscriptionPosition-inspection.xyz;
           float nearWall=1.-smoothstep(3.,7.,eyeDistance);
           float falloff=exp(-.84*dot(d,d));
@@ -103,10 +130,11 @@ export function readingLight(scene,id){
           // A weak raking term from registered stereo pairs. Keep the
           // diffuse study light neutral and suppress low-confidence slopes.
           vec2 lightAxis=vec2(.72,-.58);
-          if(inspection.w>0.&&studyMode==2){
-            lightAxis=normalize((lightTarget*viewportSize-gl_FragCoord.xy)+vec2(.001));
+          if(studyMode==2){
+            vec2 aim=inspection.w>0.?lightTarget:vec2(.5);
+            lightAxis=normalize((aim*viewportSize-gl_FragCoord.xy)+vec2(.001));
           }
-          float strength=inspection.w==0.?.48:studyMode==1?0.:studyMode==2?1.42:.72;
+          float strength=studyMode==1?0.:studyMode==2?1.42:inspection.w==0.?.60:.72;
           roomLight*=1.+clamp(dot(reliefSlope,lightAxis)*strength,-.24,.24);
         #endif
         // Contact shadows affect indirect light. The daylight study
@@ -124,8 +152,14 @@ export function readingLight(scene,id){
           roomLight*=1.-.28*smoothstep(39.,46.,cameraPosition.z);
         }
         // Smooth highlight roll-off instead of per-channel clipping.
-        vec3 above=max(vec3(0.),roomLight-.73);
-        gl_FragColor.rgb=min(vec3(.73),roomLight)+above/(1.+above*3.70);
+        vec3 above=max(vec3(0.),roomLight-.66);
+        vec3 mapped=min(vec3(.66),roomLight)+above/(1.+above*2.95);
+        // Preserve ochre and red under the beam by compressing part of
+        // the peak equally across channels. Keep daylight neutral.
+        float peak=max(roomLight.r,max(roomLight.g,roomLight.b));
+        float over=max(peak-.66,0.);
+        float shoulder=(min(.66,peak)+over/(1.+over*2.95))/max(.0001,peak);
+        gl_FragColor.rgb=mix(mapped,roomLight*shoulder,studyMode==1?0.:.35);
         #include <colorspace_fragment>`)
     }
   })

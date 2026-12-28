@@ -23,7 +23,7 @@ export function transport(scene,id){
   const fields=new Map()
   let active
   async function load(id){
-    const res=await fetch(import.meta.env.BASE_URL+'light/'+id+'.bin',{signal:controller.signal})
+    const res=await fetch(import.meta.env.BASE_URL+'light/'+id+'.bin'+import.meta.env.VITE_DATASET,{signal:controller.signal})
     if(!res.ok)throw Error(res.status)
     const data=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
     return data
@@ -80,7 +80,10 @@ export const surfaceResponse=`
   #ifdef PAINTED_SURFACE
     vec3 N=normalize(cross(dFdx(inscriptionPosition),dFdy(inscriptionPosition)));
     vec3 V=eyeVector/max(.001,eyeDistance);
-    float fixedLight=lampMix*step(.01,dot(bounced.rgb,bounced.rgb)+incident.w);
+    // An encoded unit direction (including the neutral .5 sentinel)
+    // always has energy. Unbound buffers contain zero. Testing the light
+    // intensity instead split dim triangles across a hard threshold.
+    float fixedLight=lampMix*step(.01,dot(incident.rgb,incident.rgb));
     float study=step(.5,inspection.w);
     vec3 indirect=bounced.rgb*bounced.rgb;
     float power=4.*incident.a*incident.a;
@@ -120,7 +123,10 @@ export const surfaceResponse=`
     vec3 pigment=clay*mix(vec3(1.),captureBalance,fig*.66);
     vec3 keyTint=mix(vec3(1.,.789,.562),vec3(.875,.969,1.095),daylight);
     vec3 fill=vec3(.065,.081,.12)*AO+indirect*vec3(.425,.586,.91);
-    vec3 direct=keyTint*power*(.86+clamp(rake,-.47,.48));
+    // Shoulder on the uplight itself, before it multiplies the pigment.
+    // This preserves the difference between paint and pale limestone.
+    float flux=power/(1.+.22*max(0.,power-.68));
+    vec3 direct=keyTint*flux*(.86+clamp(rake,-.47,.48));
     vec3 radiance=pigment*(fill+direct)*AO;
     radiance+=keyTint*min(spec*NoL*power,.22)*(.42+wood*.79);
     // Keep the original edge lights and the secondary cues on
@@ -136,9 +142,9 @@ export const surfaceResponse=`
       // Warm direct lamplight and a softer return from the plaster. Keep
       // occluded faces cool and let the brighter side light skim the stone.
       vec3 fire=mix(vec3(1.07,.657,.342),vec3(.91,.978,1.075),daylight);
-      vec3 wash=vec3(.078,.094,.125)*AO+indirect*vec3(.413,.602,1.053);
+      vec3 wash=vec3(.06,.081,.126)*AO+indirect*vec3(.31,.46,.84);
       float facing=.80+clamp(rake,-.44,.46);
-      float roll=power/(1.+.36*power);
+      float roll=power/(1.+.5*power);
       vec3 arc=fire*roll*facing;
       vec3 light=pigment*(wash+arc)*AO;
       light+=fire*min(.18,spec*NoL*roll)*.66;
@@ -154,9 +160,9 @@ export function carriedLight(id){
   const blocker=id==='kv9'?`
     vec3 q=vec3(abs(p.x)-2.10,p.y-1.84,abs(p.z+3.605)-1.385);
     return boxDistance(q,vec3(.532,1.83,.532));`:id==='kv17'?`
-    vec3 q=vec3(abs(p.x-.52)-1.42,p.y-1.56,abs(p.z+.08)-1.36);
-    return boxDistance(q,vec3(.488,1.554,.488));`:`
-    return boxDistance(p-vec3(-.43,.775,-.09),vec3(1.267,.765,.65));`
+    vec3 q=vec3(abs(p.x-.595)-1.405,p.y-1.58,abs(p.z+.11)-1.31);
+    return boxDistance(q,vec3(.488,1.574,.488));`:`
+    return boxDistance(p-vec3(-.075,.775,0.),vec3(1.267,.765,.65));`
   return `
     float boxDistance(vec3 q,vec3 halfSpan){
       vec3 d=abs(q)-halfSpan;

@@ -10,12 +10,12 @@ from concurrent.futures import ThreadPoolExecutor
 import cv2 as cv
 import numpy as np
 
-def reduce_plate(item):
+def reduce_plate(item, root=Path('public/close')):
     key, (w,h,a,b) = item
     x,y = math.ceil(w/a), math.ceil(h/b)
     if x*y <= 8:
         return
-    folder = Path('public/close')/key
+    folder = root/key
     half = np.empty((h//2,w//2,3), np.uint8)
     # Assemble the unpadded image first so the filter crosses page edges.
     image = np.empty((b*y,a*x,3), np.uint8)

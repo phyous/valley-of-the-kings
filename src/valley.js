@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {pavingShader} from './paving.js'
 import { buildSite } from './site.js'
 
 const prefix = import.meta.env.BASE_URL + 'valley/'
@@ -7,7 +8,7 @@ const center = new T.Vector3(-60, 3, 65)
 const clamp = T.MathUtils.clamp
 
 async function unpack(file) {
-  const r = await fetch(prefix + file + '.bin')
+  const r = await fetch(prefix + file + '.bin'+import.meta.env.VITE_DATASET)
   if (!r.ok) throw new Error(file + ' data unavailable')
   return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 }
@@ -164,7 +165,63 @@ void main(){
   gl_FragColor=vec4(atmosphere(result),1.);
 }`
 const propFS=shared+`
-uniform sampler2D blocks, cliff, grain, cedar;
+uniform sampler2D blocks, cliff, grain, cedar, approach;
+#ifdef ROCK
+  uniform sampler2D surface;
+#endif
+${pavingShader}
+// Rectified bands of the two retaining walls and three separate faces.
+// All coordinates are local metres along or across the KV9 approach.
+vec2 record(float along,float across,float y,vec3 n){
+  if(along<-.05||along>16.1||abs(across)>5.29)return vec2(1.,0.);
+  float height=1.58+4.96*min(1.,along/12.95)-y;
+  float lateral=abs(dot(n.xz,vec2(-.3474903,.9376836)));
+  vec2 uv;
+  float weight;
+  if(along<12.949&&(abs(across)<1.99||along<.06)&&abs(across)>1.65){
+    float north=1.-step(0.,across);
+    // Stretch the continuous upper rubble run over the unseen ends.
+    // Keep the lower plaster tied to the calibrated photograph.
+    float rubble=1.-smoothstep(1.02,2.4,height);
+    float corner=along<.06?max(0.,abs(across)-1.825):0.;
+    float u=mix((along-1.8)/11.15,.008+(.84+along-corner)*mix(.943,.728,north)/13.79,rubble);
+    uv=vec2(clamp(u,.002,.998),.375*(north+clamp(height*.25,.003,.997)));
+    weight=smoothstep(1.8,2.55,along)*(1.-smoothstep(mix(11.4,9.25,north),mix(12.8,10.9,north),along))
+      *smoothstep(.005,.09,height)*(1.-smoothstep(3.3,3.98,height));
+    weight=mix(weight,(1.-smoothstep(12.68,13.0,along))*smoothstep(.01,.06,height),rubble);
+    if(along>.06)weight*=1.-smoothstep(1.86,2.05,abs(across));
+  }else if(abs(n.y)<.15 && along>12.7&&lateral<.25){
+    float w=clamp(.5-across/3.65,.004,.996);
+    if(y>6.54){
+      uv=vec2(.458333+.541667*clamp(.5-across/10.43,.003,.997),.75+.25*clamp((7.3-y)/.76,.015,.985));
+      weight=smoothstep(6.54,6.6,y);
+    }else if(along<13.05){
+      uv=vec2(.25+.208333*w,.75+.25*clamp((6.54-y)/3.44,.015,.985));
+      weight=1.;
+    }else{
+      uv=vec2(.25*w,.75+.25*clamp((3.1-y)/1.72,.015,.985));
+      weight=smoothstep(1.38,1.44,y);
+    }
+  }else return vec2(1.,0.);
+  return vec2(clamp(.11+1.78*texture2D(approach,vec2(uv.x,1.-uv.y)).r,.24,1.8),weight);
+}
+// Two nearest irregular stones determine the width of the recessed joint.
+// Coordinates follow the cut, so the courses continue over mesh boundaries.
+vec2 courses(vec2 p){
+  vec2 cell=floor(p),uv=fract(p);
+  float a=8.,b=8.,tint=0.;
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+    vec2 offset=vec2(float(i),float(j));
+    vec3 h=fract((cell+offset).xyx*vec3(.1031,.1030,.0973));
+    h+=dot(h,h.yzx+33.33);
+    vec3 r=fract((h.xxy+h.yzz)*h.zyx);
+    vec2 d=offset+.11+.78*r.xy-uv;
+    float ds=dot(d,d);
+    if(ds<a){ b=a;a=ds;tint=r.z; }
+    else b=min(b,ds);
+  }
+  return vec2(sqrt(b)-sqrt(a),tint);
+}
 #ifdef USE_COLOR
  varying float finishId;
 #endif
@@ -172,6 +229,8 @@ void main(){
   vec3 base=normalize(norm),n=base;
   vec3 albedo=tint;
   float shine=.015;
+  vec3 ambientCut=vec3(0.);
+  float cut=0.;
   #ifdef ROCK
     vec4 detail=projections(cliff,wp*.36,n);
     albedo*=.61+detail.w*.67;
@@ -188,6 +247,43 @@ void main(){
     }else if(finishId<2.5){
       albedo*=.83+.56*relief.w;
       shine=.28;
+    }else if(finishId>3.5){
+      bool paving=finishId<4.5;
+      vec2 axis=vec2(-.9376836,-.3474903);
+      vec2 delta=wp.xz-vec2(-83.21,58.6);
+      float along=dot(axis,delta),across=dot(vec2(axis.y,-axis.x),delta);
+      vec4 weather=projections(cliff,wp*.225,n);
+      float stain=.63+.52*relief.w+.34*weather.w;
+      float ramp=step(-.22,along)*step(along,16.1)*step(abs(across),5.3);
+      float cover=ramp*smoothstep(8.,15.8,along)*(1.-smoothstep(2.7,6.5,wp.y));
+      float contact=paving?smoothstep(1.36,1.85,abs(across)):1.-smoothstep(.0,.59,wp.y-.15+.14*along);
+      albedo*=stain*(1.-.22*contact*ramp-.30*cover);
+      n=normalize(n+relief.xyz*1.05+weather.xyz*.34);
+      // Sky visibility narrows with depth. Sunlit limestone to the
+      // north returns warm light to the opposite wall of the slot.
+      float top=1.73+4.96*clamp(along/12.95,0.,1.);
+      float depth=max(0.,top-wp.y);
+      float sky=1./(1.+depth*.23);
+      if(paving) sky+=.128*(1.-smoothstep(0.,12.,along));
+      float returnLight=smoothstep(-1.,1.72,across)*(1.-smoothstep(4.,13.,along));
+      float threshold=smoothstep(11.7,15.8,along)*(1.-smoothstep(2.9,5.3,wp.y));
+      ambientCut=(vec3(.176,.138,.117)+vec3(.348,.289,.217)*sky+
+        vec3(.094,.078,.064)*returnLight)*(1.-.47*threshold);
+      cut=ramp;
+      vec2 plate=paving?vec2(1.,0.):record(along,across,wp.y-.15,base);
+      albedo*=mix(1.,plate.x,plate.y*.82);
+      if(paving && base.y>.8) pavingFinish(albedo,n,vec2(across,along),relief,weather);
+      if(finishId>4.5&&finishId<5.5&&plate.y<1.){
+        vec2 p=paving?vec2(across*2.88,along*3.22):vec2((along+across)*2.58,wp.y*4.6);
+        vec2 pair=courses(p+relief.xy*.35+weather.xy*.36);
+        float edge=pair.x;
+        float blur=max(fwidth(edge)*.7,.016);
+        float seam=1.-smoothstep(.022-blur,.035+blur,edge);
+        vec2 gradient=vec2(dFdx(edge),dFdy(edge));
+        vec3 facet=normalize(dFdx(wp)*gradient.x+dFdy(wp)*gradient.y+vec3(.0000001));
+        n=normalize(n-.56*facet*(1.-smoothstep(.01,.13,edge))*(1.-plate.y));
+        albedo*=mix((.875+.25*pair.y)*(1.-(paving?.27:.41)*seam),1.,plate.y);
+      }
     }else{
       albedo*=.69+.54*relief.w;
       n=normalize(n+relief.xyz*1.49);
@@ -198,7 +294,13 @@ void main(){
   float light=occlusion(wp,base);
   float sunlit=light*sqrt(max(0.,dot(n,sun)));
   vec3 shade=mix(vec3(.292,.218,.16),vec3(.457,.40,.37),n.y*.5+.5);
-  vec3 direct=vec3(.625,.49,.30)*sunlit;
+  #ifdef ROCK
+    // The rock batches are within the linear 25 cm portion of the DEM.
+    vec2 uv=(wp.xz-vec2(-60.,65.))*vec2(1.,-1.)/448.25+.5;
+    shade*=.53+.47*texture2D(surface,uv).g;
+  #endif
+  shade=mix(shade,ambientCut,cut);
+  vec3 direct=mix(vec3(.625,.49,.30),vec3(.59,.497,.385),cut)*sunlit;
   float gloss=pow(max(dot(normalize(sun+v),n),0.),48.);
   float rim=pow(1.-facing,4.);
   vec3 specular=shine*(vec3(1.,.79,.56)*gloss*sunlit+vec3(.36,.37,.41)*rim);
@@ -223,23 +325,23 @@ function sunMap(size,radius){
 export async function createValley(renderer) {
   const loader=new T.TextureLoader()
   const tex=async name=>{
-    const t=await loader.loadAsync(prefix+name+'.webp')
-    if(name!=='surface') t.wrapS=t.wrapT=T.RepeatWrapping
+    const t=await loader.loadAsync(prefix+name+'.webp'+import.meta.env.VITE_DATASET)
+    if(name!=='surface'&&!name.endsWith('approach')) t.wrapS=t.wrapT=T.RepeatWrapping
     t.anisotropy=8
     return t
   }
-  const [data,grid,surface,cliff,stone,debris,sand,blocks,sky,grain,cedar] = await Promise.all([
-    unpack('valley'), unpack('ground'), ...['surface','start/cliff_side','start/rock_face_03','start/dry_ground_rocks','start/gravelly_sand','start/blocks','sky','start/sandstone_cracks','../kv9/cedar'].map(tex)])
+  const [data,grid,relief,surface,cliff,stone,debris,sand,blocks,sky,grain,cedar,approach] = await Promise.all([
+    unpack('valley'), unpack('ground'), unpack('rubble'), ...['surface','start/cliff_side','start/rock_face_03','start/dry_ground_rocks','start/gravelly_sand','start/blocks','sky','start/sandstone_cracks','../kv9/cedar','start/approach'].map(tex)])
   const scene=new T.Scene()
   const size=Math.min(renderer.capabilities.maxTextureSize,innerWidth<700?2048:4096)
   const broad=sunMap(size,112), close=sunMap(size===2048?1280:2048,11)
-  const uniforms=Object.fromEntries(Object.entries({sun:sun.clone(),dawn:0,sky,surface,cliff,stone,debris,sand,blocks,grain,cedar,
+  const uniforms=Object.fromEntries(Object.entries({sun:sun.clone(),dawn:0,sky,surface,cliff,stone,debris,sand,blocks,grain,cedar,approach,
       contactMap:null,contact:new T.Vector3(),lightVP:broad.vp,nearVP:close.vp,nearShadow:close.target.depthTexture,shadowMap:broad.target.depthTexture
     }).map(([k,value])=>[k,{value}]))
   // Keep first paint cheap. Upload the near field first and never put
   // late results back into a scene the visitor has already left.
   let disposed=false
-  const backlog=Object.entries({grain:'sandstone_cracks',sand:'gravelly_sand',cliff:'cliff_side',
+  const backlog=Object.entries({approach:'approach',grain:'sandstone_cracks',sand:'gravelly_sand',cliff:'cliff_side',
     blocks:'blocks',stone:'rock_face_03',debris:'dry_ground_rocks'})
   async function refine(){
     while(backlog.length&&!disposed){
@@ -258,7 +360,7 @@ export async function createValley(renderer) {
   const {ground,path}=groundData(grid)
   const propMat=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:propFS,vertexColors:true})
   const rubbleMat=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:propFS,defines:{ROCK:1}})
-  const {points,move,gate,era:facilities}=buildSite(scene,ground,path,propMat,rubbleMat)
+  const {points,move,gate,era:facilities}=buildSite(scene,ground,path,propMat,rubbleMat,relief)
   const skyGeo=new T.SphereGeometry(1600,40,22)
   const dome=new T.Mesh(skyGeo,new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 d;

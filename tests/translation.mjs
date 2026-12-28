@@ -45,21 +45,24 @@ try{
     await expect('Of Pamonthes')
     await click('#prevPhrase')
     await expect('Pamonthes')
-    for(let i=0;i<6;i++)await click('#zoomIn')
-    await p.waitForTimeout(180)
-    assert.equal(await p.innerText('#reframe'),'4.0×')
-    await expect('Pamonthes')
+    for(const level of [4,8]){
+      for(let i=0;i<9&&parseFloat(await p.innerText('#reframe'))<level;i++)await click('#zoomIn')
+      assert.equal(await p.innerText('#reframe'),level+'.0×')
+      await p.waitForSelector('#lettering:not(.in-motion)')
+      await expect('Pamonthes')
+      await checkScreen()
+    }
     await click('#ancient')
-    await p.waitForSelector('#world[data-lit="64/64"]')
+    await p.waitForSelector('#world[data-lit="82/82"]')
     await p.waitForFunction(()=>!document.querySelector('#english').dataset.kind||!/Pamonthes|Januarius/.test(document.querySelector('#meaning').textContent))
     await click('#ancient')
     await expect('Pamonthes')
     await click('#backToStory')
     await p.waitForSelector('aside h2')
-    assert.equal(await p.innerText('#reframe'),'4.0×')
-    console.log(width,'two Greek lines, source, 4× and period check passed')
+    assert.equal(await p.innerText('#reframe'),'8.0×')
+    console.log(width,'two Greek lines, source, 4× / 8× and period check passed')
     if(width!==844){
-      for(const [id,fields] of [['kv17',19],['kv62',19]]){
+      for(const [id,fields] of [['kv17',20],['kv62',18]]){
         await load('?translate=1#'+id)
         await p.waitForSelector('#nextPhrase')
         if(!await p.getAttribute('#english','data-kind'))await click('#nextPhrase')

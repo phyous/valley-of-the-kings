@@ -4,6 +4,7 @@ Run from the repository root. Source photographs listed in upper.json use
 the same work/kv9/fullNNN.jpg convention as tools/originals.json.
 """
 import json
+import sys
 from pathlib import Path
 
 import cv2 as cv
@@ -28,7 +29,7 @@ surfaces = [
     ('captives', 172, [26, 61, 860, 61, 898, 657, 0, 663], 1480, 1080, 2),
     ('praise', 173, [7, 78, 861, 45, 900, 642, 38, 663], 1560, 1070, 2),
     ('cartouche', 220, [6, 3, 666, 3, 667, 897, 1, 894], 764, 1024, 2),
-    ('b-sky', 176, [144, 1, 668, 1, 555, 176, 298, 176], 1104, 1060, 1.5),
+    ('b-sky', 176, [149, 2, 665, 2, 525, 217, 336, 216], 1024, 3470, 1.45),
     ('b-wall', 176, [27, 19, 242, 145, 244, 380, 19, 547], 1200, 1040, 1.4),
     ('b-script', 243, [4, 1, 203, 142, 206, 416, 3, 548], 1040, 1000, 1.4),
     ('b-sun', 176, [624, 154, 872, 4, 882, 624, 625, 430], 1200, 1080, 1.4),
@@ -38,9 +39,53 @@ surfaces = [
     ('lintel', 174, [174, 57, 686, 55, 686, 109, 175, 112], 1296, 144, 1.7),
     ('post', 142, [678, 122, 704, 122, 705, 507, 678, 489], 106, 1410, 1.45),
     ('osiris', 142, [0, 0, 164, 62, 165, 505, 0, 638], 800, 1230, 1.3),
+    ('b-damage', 243, [690, 28, 897, 5, 898, 553, 678, 428], 1036, 1040, 1.3),
+    ('c-west', 84, [588, 236, 689, 130, 689, 461, 587, 404], 1150, 1120, 1.25),
+    ('c-east', 84, [202, 138, 306, 235, 308, 402, 200, 456], 1064, 1110, 1.25),
+    ('c-alcove', 84, [699, 194, 783, 194, 782, 355, 698, 357], 540, 540, 1.25),
+    ('d-east', 174, [4, 8, 102, 28, 105, 548, 3, 605], 864, 1160, 1.4),
+    ('d-west', 174, [757, 46, 899, 2, 899, 613, 763, 536], 880, 1160, 1.4),
+    ('d-jamb', 142, [194, 118, 225, 118, 224, 501, 192, 522], 121, 1340, 1.35),
+    ('d-lintel', 142, [232, 56, 670, 56, 670, 109, 232, 110], 1360, 166, 1.3),
+    ('e-jamb', 174, [654, 111, 682, 111, 685, 504, 656, 490], 106, 1368, 1.35),
+    ('h-procession', 235, [3, 5, 895, 3, 895, 672, 3, 673], 1584, 1188, 1.8),
+    ('h-descent', 222, [5, 5, 317, 188, 323, 480, 3, 651], 1260, 1130, 1.6),
+    ('h-boat', 222, [720, 78, 834, 3, 837, 541, 721, 508], 925, 1340, 1.35),
+    ('i-corner', 238, [93, 122, 668, 160, 667, 789, 115, 791], 1180, 1340, 1.8),
+    ('i-names', 244, [8, 2, 670, 38, 671, 895, 7, 888], 990, 1340, 1.9),
+    ('passengers', 207, [5, 4, 897, 4, 896, 670, 4, 670], 1380, 1040, 1.85),
+    ('c-names', 84, [84,187, 189,199, 190,356, 85,355], 600,540,1.3),
+    ('c-band', 84, [813,126, 897,52, 897,563, 810,512], 620,1160,1.35),
+    ('d-recess', 174, [111,460, 164,447, 165,528, 112,560], 372,660,1.2),
 ]
+
+def corridor_b(forward, front_quad, width, height):
+    # Two views of the same ceiling taken in opposite directions. Register
+    # in a common rectified frame. The photographs include different near
+    # ends of the sky, with a shared strip of stars between them.
+    reverse = cv.imread('work/kv9/full243.jpg')
+    reverse_quad = np.float32([[222,2],[682,2],[510,208],[371,208]]) * (max(reverse.shape) / 900)
+    frame = np.float32([[0,0],[1500,0],[1500,2150],[0,2150]])
+    # RANSAC on SIFT correspondences in the two extended fields.
+    alignment = np.array([
+        [-1.0209973, .05921462, 1530.15372],
+        [.00830523, -1.48474682, 1212.37434],
+        [-.000007908865, .00006173687, 1.]])
+    area = np.float32([[.087,-.736],[.96,-.736],[.984,1],[.016,1]]) * np.float32([1500,2150])
+    to_plate = cv.getPerspectiveTransform(area, np.float32([[0,0],[width,0],[width,height],[0,height]]))
+    a = cv.warpPerspective(forward, to_plate @ cv.getPerspectiveTransform(front_quad,frame),
+                           (width,height), flags=cv.INTER_LANCZOS4)
+    b = cv.warpPerspective(reverse, to_plate @ alignment @ cv.getPerspectiveTransform(reverse_quad,frame),
+                           (width,height), flags=cv.INTER_LANCZOS4)
+    y = np.linspace(0,1,height)[:,None,None]
+    t = np.float32(np.clip((y-.535)/.084,0,1))
+    t = t*t*(3-2*t)
+    return np.uint8(a*t+b*(1-t))
+
+
 originals = json.loads(Path('tools/upper.json').read_text())
 for key, index, corners, w, h, factor in surfaces:
+    if len(sys.argv)>1 and key not in sys.argv[1:]:continue
     path = 'work/kv9/full%d.jpg' % index
     assert path.removeprefix('work/') in originals
     src = cv.imread(path)
@@ -49,7 +94,10 @@ for key, index, corners, w, h, factor in surfaces:
     W, H = int(w * factor), int(h * factor)
     quad = np.float32(corners).reshape(4, 2) * (max(src.shape) / 900)
     m = cv.getPerspectiveTransform(quad, np.float32([[0,0],[W,0],[W,H],[0,H]]))
-    a = cv.warpPerspective(src, m, (W,H), flags=cv.INTER_LANCZOS4)
+    if key == 'b-sky':
+        a = corridor_b(src, quad, W, H)
+    else:
+        a = cv.warpPerspective(src, m, (W,H), flags=cv.INTER_LANCZOS4)
     # Balance colour casts and broad light falloff across unrelated cameras.
     small = cv.resize(a, (40,40), interpolation=cv.INTER_AREA).astype('float32')
     mean = small.mean(axis=(0,1))

@@ -1,9 +1,11 @@
-// Intensive visual QA. Exercise the real tile fetch/decode path at 4× on
-// every reading. Run separately from the quick navigation checks.
+// Exercise real tile fetch and decode at full indoor zoom for every story.
+// Run with ZOOM=4 for the intermediate stop, or ZOOM=4,8 to compare both.
 import { webkit, chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 
+const levels=(process.env.ZOOM||'8').split(',').map(Number)
+assert(['4','8','4,8'].includes(levels.join(',')),'Use ZOOM=4, 8 or 4,8')
 const local=process.env.SITE?null:await preview({preview:{port:4191,host:'127.0.0.1'}})
 const url=process.env.SITE || local.resolvedUrls.local[0]
 const engine=process.env.ENGINE==='chromium'?chromium:webkit
@@ -24,34 +26,42 @@ try{
     await p.click('[data-story="0"]')
     const done=new Set()
     for(let i=0;i<n;i++){
-      const before=await p.evaluate(i=>{
-        if(i)document.querySelector('#forward').click()
-        for(let j=0;j<6;j++)document.querySelector('#zoomIn').click()
-        return +(document.querySelector('#world').dataset.probe||0)
-      },i)
-      await p.waitForFunction(previous=>{
-        const c=document.querySelector('#world')
-        return +c.dataset.probe>previous&&!c.classList.contains('refining')
-      },before)
-      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
-      const [title,zoom,tiles,keys]=await p.evaluate(()=>{
-        const c=document.querySelector('#world')
-        return [document.querySelector('aside h2').innerText,parseFloat(document.querySelector('#reframe').innerText),
-          c.dataset.tiles,c.dataset.detail]
-      })
-      assert.equal(zoom,4)
-      const [received,requested]=tiles.split('/').map(Number)
-      assert.equal(received,requested,title)
-      // Close views of the stone chest can fill the entire screen with the permanently
-      // resident double-resolution sarcophagus relief maps.
-      if(requested===0){
-        assert.equal(id,'kv62',title)
-        assert.equal(await p.locator('#world').getAttribute('data-relief'),'true',title)
+      for(const level of levels){
+        const before=await p.evaluate(({advance,level})=>{
+          if(advance)document.querySelector('#forward').click()
+          const lens=document.querySelector('#reframe')
+          // A few stories open above 4×. Approach from either side.
+          for(let j=0;j<10;j++){
+            const current=parseFloat(lens.textContent)
+            if(current===level)break
+            document.querySelector(current>level?'#zoomOut':'#zoomIn').click()
+          }
+          return +(document.querySelector('#world').dataset.probe||0)
+        },{advance:i>0&&level===levels[0],level})
+        await p.waitForFunction(previous=>{
+          const c=document.querySelector('#world')
+          return +c.dataset.probe>previous&&!c.classList.contains('refining')
+        },before)
+        await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+        const [title,zoom,tiles,keys]=await p.evaluate(()=>{
+          const c=document.querySelector('#world')
+          return [document.querySelector('aside h2').innerText,parseFloat(document.querySelector('#reframe').innerText),
+            c.dataset.tiles,c.dataset.detail]
+        })
+        assert.equal(zoom,level)
+        const [received,requested]=tiles.split('/').map(Number)
+        assert.equal(received,requested,title)
+        // Close views of the stone chest can fill the entire screen with the permanently
+        // resident double-resolution sarcophagus relief maps.
+        if(requested===0){
+          assert.equal(id,'kv62',title)
+          assert.equal(await p.locator('#world').getAttribute('data-relief'),'true',title)
+        }
+        assert.equal(await p.locator('#world').getAttribute('data-medium'),'0')
+        console.log(id,i+1,level+'×',title,tiles,keys)
+        done.add(title)
+        if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/'+id+'-'+i+(levels.length>1?'-'+level+'x':'')+'.jpg',quality:92})
       }
-      assert.equal(await p.locator('#world').getAttribute('data-medium'),'0')
-      console.log(id,i+1,title,tiles,keys)
-      done.add(title)
-      if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/'+id+'-'+i+'.jpg',quality:92})
     }
     assert.equal(done.size,n)
     await p.close()

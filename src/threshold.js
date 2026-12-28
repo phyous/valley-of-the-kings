@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Retain the proportions of the opening and allocate enough pixels
-// for a view from the bottom step. Reuse one target in each direction.
+// for a view from the end of the ramp. Reuse one target in each direction.
 function fitPortal(target,distance){
   const h=distance>7?448:distance>2.8?768:innerWidth<700?1280:1536
   target.setSize(h*.78125,h)
@@ -9,7 +9,7 @@ function fitPortal(target,distance){
 
 // Frame an actual view into KV9 on the plane of the open gate. The asymmetric
 // frustum has its near plane at the jambs. Looking through the door from the
-// side reveals the opposite wall and obeys the stair descent into Gate B.
+// side reveals the opposite wall and obeys the slope into Gate B.
 export function threshold(room,renderer,load,dispose,setup){
   const {origin,width,height,yaw}=room.gate
   const eye=new T.PerspectiveCamera()
@@ -125,7 +125,7 @@ export function threshold(room,renderer,load,dispose,setup){
   }
 }
 
-// Reverse the projection for the view up the entry steps. Only allocate
+// Reverse the projection for the view up the entry ramp. Only allocate
 // the outdoor scene when the visitor looks back towards the entrance.
 export function outward(room,renderer,load,dispose){
   const eye=new T.PerspectiveCamera()
