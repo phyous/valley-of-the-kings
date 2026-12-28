@@ -26,6 +26,8 @@ Choose **Translate** or press **V** in a tomb. Aim at the writing or tap a gold 
 
 Start with [Pamonthes in KV9](https://phyous.github.io/valley-of-the-kings/?translate=1#kv9/a-doctor-with-a-torch). The first line gives his name. The second line changes the ending, giving “of Pamonthes.” Use the right arrow to reach a different visitor who left a message in Latin. Switch to **Ancient** and those later labels disappear.
 
+Try [the words above Tutankhamun’s funeral procession](https://phyous.github.io/valley-of-the-kings/?translate=1#kv62/which-way-do-you-read). Select the English words to see their place in the sentence. Move through the columns with the arrows. The highlight follows the words you are reading. There are 52 connected passages and titles, including repeated royal formulas.
+
 The 700 locations span 86 decorated image plates, including ceilings and the photographic view beyond Gate J. There are 122 short translations, 130 names, 181 signs, 135 comparisons with other copies, 104 scene guides and 28 uncertain readings. These are curated selections. A photograph can repeat in the model, and the same royal name can occur many times. Some columns are too damaged or too small for a reliable English reading. No automatic translation is applied to unlabelled writing.
 
 See the sources and reading notes for [KV9](notes/kv9-overlay.md), [KV17](notes/kv17-overlay.md) and [KV62](notes/kv62-overlay.md).

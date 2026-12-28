@@ -24,7 +24,7 @@ try{
         const over=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
         const box=rect('#english')
         return box.left>=0&&box.right<=innerWidth+1&&box.top>=0&&box.bottom<=innerHeight+1&&
-          !over(box,rect('#eras'))&&!over(box,rect('#backToStory'))&&!over(box,rect('#reading .lens'))
+          !over(box,rect('#aim'))&&!over(box,rect('#eras'))&&!over(box,rect('#backToStory'))&&!over(box,rect('#reading .lens'))
       })
       assert(ok,'Overlay overlaps controls at '+width)
     }
@@ -76,6 +76,18 @@ try{
         assert(await p.isHidden('#lettering'))
       }
     }
+    await load('?translate=1#kv62/which-way-do-you-read')
+    await p.waitForSelector('#english[data-plate="east"]')
+    await click('#readingMore')
+    await p.waitForSelector('#passage mark')
+    assert.match(await p.innerText('#passage'),/Words of the courtiers.*Nebkheperure.*to the West/)
+    await checkScreen()
+    const before=await p.innerText('#passage mark')
+    await click('#nextPhrase')
+    await p.waitForFunction(s=>document.querySelector('#passage mark')?.textContent!==s,before)
+    await p.waitForSelector('#passage mark')
+    if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/passage'+width+'.jpg',quality:92})
+    console.log(width,'connected reading',before,'→',await p.innerText('#passage mark'))
     await p.close()
   }
   assert.deepEqual(errors,[])

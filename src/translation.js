@@ -21,7 +21,7 @@ export function translator(camera,refresh,frame){
     return el
   })
   let room,key,active=false,pinned,current,dirty=true,rayAt=null,last='',ancient=false
-  let options=[],elapsed=0,failed=false
+  let options=[],elapsed=0,failed=false,followPassage=false
   const allowed=row=>!ancient||!late(row)
   const selected=()=>room?.letters
   const requested=()=>new URL(location.href).searchParams.get('translate')==='1'
@@ -39,6 +39,7 @@ export function translator(camera,refresh,frame){
     panel.querySelector('aside').inert=on
     layer.hidden=!on
     pinned=current=rayAt=null
+    followPassage=false
     selected()?.mark(null)
     dirty=true
     explain(false)
@@ -54,11 +55,11 @@ export function translator(camera,refresh,frame){
     if(!selected()){
       const target=room
       try{
-        const [rows,{brackets,inscriptions}]=await Promise.all([
+        const [rows,{brackets,inscriptions,passages}]=await Promise.all([
           books['./readings/'+key+'.json'](),import('./inscriptions.js')
         ])
         if(room!==target||!active||target.letters)return
-        target.letters={rows,...inscriptions(target.scene,rows),mark:brackets(target.scene)}
+        target.letters={rows,linked:passages(key,rows),...inscriptions(target.scene,rows),mark:brackets(target.scene)}
       }catch(error){
         console.warn('Could not load the English readings',error)
         failed=true
@@ -72,7 +73,11 @@ export function translator(camera,refresh,frame){
   function display(entry){
     const row=entry?.row
     const changed=current?.row!==row
-    if(changed){explain(false);card.scrollTop=0}
+    if(changed){
+      explain(followPassage&&!!row)
+      followPassage=false
+      card.scrollTop=0
+    }
     current=entry
     selected()?.mark(entry)
     more.hidden=!row
@@ -84,6 +89,15 @@ export function translator(camera,refresh,frame){
         $('#meaning').textContent=row[6]
         $('#readingKind').textContent=labels[row[5]]
         $('#readingNote').textContent=row[7]
+        const line=selected().linked.get(row),sentence=$('#passage')
+        sentence.hidden=!line
+        sentence.replaceChildren()
+        if(line){
+          const focus=document.createElement('mark')
+          focus.textContent=line.parts[line.i]
+          sentence.append(line.parts.slice(0,line.i).join(' ')+(line.i?' ':''),
+            focus,' '+line.parts.slice(line.i+1).join(' '))
+        }
         source.href=row[8]
         source.textContent='View source ↗'
       }
@@ -107,13 +121,15 @@ export function translator(camera,refresh,frame){
     // inscriptions. Keep repeated photographs on the same physical face.
     if(current){
       const rows=index.rows.filter(r=>r[0]===current.row[0]&&allowed(r))
+      const line=index.linked.get(current.row)
+      const adjacent=line?.chain[line.i+step]
       const i=rows.indexOf(current.row)
-      for(let j=1;j<rows.length;j++){
-        const row=rows[(i+step*j+rows.length)%rows.length]
+      for(let j=adjacent?0:1;j<rows.length;j++){
+        const row=j===0?adjacent:rows[(i+step*j+rows.length)%rows.length]
         const sequence=index.targets.filter(o=>o.row===row&&o.mesh===current.mesh)
           .sort((a,b)=>a.at.distanceToSquared(current.at)-b.at.distanceToSquared(current.at))
         const o=sequence.find(o=>o.at.distanceToSquared(current.at)<16&&index.visible(camera.position,o))
-        if(o){frame(null,o.at);return}
+        if(o){followPassage=j===0&&!detail.hidden;frame(null,o.at);return}
       }
     }
     const nearby=options.find(o=>o.row!==current?.row&&literal(o.row))||
@@ -198,7 +214,9 @@ export function translator(camera,refresh,frame){
     }
     const ax=match?.x??(match?x:cx),ay=match?.y??(match?y:cy)
     aim.style.left=ax+'px';aim.style.top=ay+'px'
-    card.classList.toggle('above',ay>h*.63)
+    card.style.setProperty('--aim-y',ay+'px')
+    card.classList.toggle('above',ay>h*.53)
+    card.classList.toggle('left',ax>w*.5+1)
     display(match)
     room.scene.userData.refresh=true
     refresh()

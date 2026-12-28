@@ -1,4 +1,5 @@
 import * as T from 'three'
+export {passages} from './passages.js'
 
 // Map photographed passages back to the actual triangle UVs. A passage on a
 // rolled ceiling or a repeated panel can occur more than once in the model.

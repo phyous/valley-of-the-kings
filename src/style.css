@@ -698,3 +698,39 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
   #readingDetail{font-size:12px;padding-block:7px}
   #backToStory{height:39px}
 }
+
+#passage{font:500 21px/1.22 var(--serif);color:#fff2de;margin:0 0 11px}
+#passage mark{color:var(--gold);font-weight:600;background:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#edbc7870}
+#english.open .line{position:sticky;top:0;background:#241910f7;border-radius:17px}
+@media(max-height:550px) and (orientation:landscape){
+  #english.open{max-height:calc(100dvh - 160px)}
+  #passage{font-size:18px}
+  #english.open .line{position:static}
+}
+/* Keep the highlighted words in view while reading the whole sentence. */
+@media(orientation:portrait){
+  .reading #english.open:not(.above){bottom:calc(var(--bottom) + 56px)}
+  #english.open:not(.above){max-height:calc(100dvh - var(--aim-y) - var(--bottom) - 168px)}
+  .reading #english.open:not(.above){max-height:calc(100dvh - var(--aim-y) - var(--bottom) - 101px)}
+  #english.open.above{max-height:calc(var(--aim-y) - var(--top) - 152px)}
+}
+@media(orientation:landscape){
+  #english.open{left:auto;right:var(--pad);transform:none;top:auto;bottom:calc(var(--bottom) + 72px);
+    max-width:min(402px,43vw - var(--pad));max-height:calc(100dvh - var(--bottom) - var(--top) - 188px)}
+  .reading #english.open{bottom:calc(var(--bottom) + 58px);max-height:calc(100dvh - var(--top) - var(--bottom) - 119px)}
+  #english.open.left{left:var(--pad);right:auto}
+  .reading #english.open.left{max-height:calc(100dvh - var(--top) - var(--bottom) - 158px)}
+  #english.open #readingMore{min-width:0}
+}
+@media(orientation:landscape) and (max-width:740px){
+  #readingMore{gap:4px 5px;padding:8px}
+  #english.open #meaning{font-size:19px}
+  #readingKind{font-size:9px}
+  #readingDetail{margin:0 11px}
+}
+@media(orientation:portrait) and (max-height:700px){
+  #english.open .line{position:static}
+  #passage{font-size:18px}
+  #readingMore{padding-block:9px}
+  #readingDetail{padding-top:9px}
+}

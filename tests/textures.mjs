@@ -2,6 +2,7 @@
 // multi-tile image. A missing tile should fail the build before publication.
 import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {passages} from '../src/passages.js'
 import {gunzipSync} from 'node:zlib'
 
 const root='public/'
@@ -107,6 +108,13 @@ const marked=new Set()
 for(const id of ['kv9','kv17','kv62']){
   const rows=JSON.parse(readFileSync('src/readings/'+id+'.json','utf8'))
   const seen=new Set()
+  const plainText=s=>s.toLowerCase().replace(/[^a-z]/g,'')
+  const linked=passages(id,rows)
+  for(const [row,{parts,chain,i}] of linked){
+    assert(['text','name'].includes(row[5]),row[6])
+    assert(chain.every(r=>r[0]===row[0]),row[6])
+    assert(plainText(parts[i]).includes(plainText(row[6])),row[6])
+  }
   for(const row of rows){
     const [plate,l,t,r,b,type,english,detail,source]=row
     const path=id+'/'+plate
