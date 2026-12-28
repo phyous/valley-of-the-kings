@@ -9,7 +9,7 @@ const prefix=import.meta.env.BASE_URL
 function prepare(map){
   map.colorSpace=T.SRGBColorSpace
   map.wrapS=map.wrapT=T.RepeatWrapping
-  map.anisotropy=4
+  map.anisotropy=8
   return map
 }
 export async function plates(scene){

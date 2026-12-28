@@ -56,6 +56,7 @@ export function reading(room,id,index){
     </div>
     <div class="turn">
     <button id="continue" aria-controls="continuation"><span></span>${icon('right')}</button>
+    <button id="storyScan" aria-haspopup="dialog" title="Inspect the original records (G)">${icon('scan')} Scans</button>
     <button class="circle glass" aria-label="Previous reading" id="back">${icon('left')}</button>
     <button class="circle glass" aria-label="Next reading" id="forward">${icon('right')}</button>
     </div>`
@@ -101,6 +102,10 @@ export function help(enhanced,air,reduced,showPins){
       <div><b>Esc</b> Close a panel</div>
     </div>
     <p>Start on the path above KV 9. Walk down the stairs or select Enter tomb to follow the path automatically. The open gate leads into Corridor B. Follow the three passages through to Chamber E or turn around to walk back into daylight. Use the map to reach the overlook or jump to a tomb.</p>
+    <h3>Surface scans</h3>
+    <p>Choose <b>Scans</b> or press <b>G</b>. On Seti’s south wall, look for <b>Color + 3D Data</b> in the original viewer. Zoom into a carved edge and compare the shadows with the paint. The other three walls of this hall and its four pillars have colour records only. Tutankhamun’s walls show painted plaster. For KV9 the available 3D model covers two pillars.</p>
+    <p>Use the list at the top to switch records. Some stops open a related object or a different part of the tomb. On Safari, Factum’s walls open in their own tab. Close it to return to the tour.</p>
+    <p>Try the two <b>3D studies</b> for a movable light. Seti’s inscription is a comparison from a temple. Tutankhamun’s canopic chest comes from KV 62. Double-tap to approach a detail, choose <b>Relief</b> to hide the photograph and move the slider. A groove that changes from dark to light has depth in the model. The size of a particular tool mark may be too small for the recording to resolve.</p>
     <h3>Through time</h3>
     <p>Choose <b>Ancient</b> or press <b>T</b> to see an interpretation of the tomb around the time of burial. Tap again to return to the present. The clock opens a timeline with historical photographs. Select <b>Archive</b> and pinch to inspect the prints.</p>
     <p>Colours are estimates from surviving paint. Some damage and later marks remain. For reading an inscription, use Today and check the linked record. In Tutankhamun’s tomb the four wall scans open in Factum’s viewer. Choose 3D there to see measured relief.</p>

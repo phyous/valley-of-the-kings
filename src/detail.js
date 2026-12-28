@@ -5,7 +5,7 @@ import sizes from './detail.json'
 // A single tiny, depth-tested render tells us exactly which pieces of which
 // photographs are in view, including ceilings, surfaces at the edge of the
 // screen, tiled materials, mirrored UVs and views through a narrow doorway.
-const W=64,H=48
+const W=92,H=66
 const pairs=new Set(['king','incense','osiris','thoth','libate','jamb-l','jamb-r','sun-disc','h-sky'])
 const unpainted=new Set(['limestone','floor','wood','stair','rock','planks','cedar','threshold'])
 function probe(uniforms,id){
@@ -38,6 +38,17 @@ export function detailLayer(room,id,renderer,compact){
   const target=new T.WebGLRenderTarget(W,H,{minFilter:T.NearestFilter,magFilter:T.NearestFilter})
   const plates=[null],keys=new Map(),prepared=new Set()
   const fields=new T.TextureLoader(),copies=[]
+  const finishMap=fields.load(import.meta.env.BASE_URL+'valley/start/sandstone_cracks.webp',map=>{
+    if(!alive){map.dispose();return}
+    map.wrapS=map.wrapT=T.RepeatWrapping
+    map.anisotropy=4
+    for(const plate of keys.values()){
+      const u=plate.uniforms
+      if(!u.hasParallax.value)u.parallax.value=map
+      u.hasFinish.value=true
+    }
+    scene.userData.refresh=true
+  })
   function loadField(plate,type,url){
     const u=plate.uniforms
     if(plate[type])return
@@ -66,8 +77,9 @@ export function detailLayer(room,id,renderer,compact){
       const uniforms={
         plateSize:{value:new T.Vector4(...size)},wrapping:{value:wrap},
         closeTiles:{value:Array(slots).fill(null)},
+        feather:{value:new Float32Array(slots*4)},
         tileIds:{value:new Float32Array(slots).fill(-1)},
-        plaster:{value:null},parallax:{value:null},hasGround:{value:false},
+        plaster:{value:null},parallax:{value:null},hasFinish:{value:false},hasGround:{value:false},
         hasParallax:{value:false},mineral:{value:0},
         detailed:{value:false},tileScale:{value:1}
       }
@@ -110,8 +122,15 @@ export function detailLayer(room,id,renderer,compact){
       u.tileIds.value[page.slot]=page.number
       u.detailed.value=true
       u.tileScale.value=page.medium ? .5 : 1
+      const columns=page.medium?Math.ceil(page.plate.cols/2):page.plate.cols
+      const rows=page.medium?Math.ceil(page.plate.rows/2):page.plate.rows
+      const x=page.number%columns,y=Math.floor(page.number/columns)
+      const missing=n=>!wanted.some(q=>q.plate===page.plate&&q.number===n&&cache.has(q.url))
+      u.feather.value.set([x>0&&missing(page.number-1),y<rows-1&&missing(page.number+columns),
+        x<columns-1&&missing(page.number+1),y>0&&missing(page.number-columns)],page.slot*4)
       loaded++
       shown.add(key)
+      if(id!=='kv62'&&!unpainted.has(page.plate.name))loadField(page.plate,'plaster','grounds/'+key+'.webp')
       if(id==='kv9'&&pairs.has(page.plate.name))loadField(page.plate,'parallax','parallax/'+page.plate.name+'.png')
     }
     canvas.dataset.parallax=[...shown].filter(key=>keys.get(key).uniforms.hasParallax.value).join(' ')
@@ -244,7 +263,7 @@ export function detailLayer(room,id,renderer,compact){
     for(const page of [...candidates.values()].sort((a,b)=>b.score-a.score)){
       const n=counts.get(page.plate)||0
       if(n>=slots||pixels+page.plate.pixels>limit)continue
-      if(!studying&&wanted.length>=4)break
+      if(!studying&&wanted.length>=(compact?8:13))break
       page.slot=n
       counts.set(page.plate,n+1)
       wanted.push(page)
@@ -296,8 +315,9 @@ export function detailLayer(room,id,renderer,compact){
       for(const mesh of feedback.children)mesh.material.dispose()
       for(const {uniforms:u} of keys.values()){
         u.plaster.value?.dispose()
-        u.parallax.value?.dispose()
+        if(u.hasParallax.value)u.parallax.value?.dispose()
       }
+      finishMap.dispose()
       target.dispose()
       delete canvas.dataset.parallax
       delete canvas.dataset.plates

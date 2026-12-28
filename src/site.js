@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Key, number, lip centre, direction into hill, approach length and width
@@ -14,20 +15,40 @@ const C=(r,g=r,b=r)=>new T.Color(r,g,b)
 const cream=C(1.08,1.08,1.105), coping=C(1.23,1.25,1.3), wood=C(.53,.417,.34), iron=C(.23,.235,.23), shadow=C(.077,.06,.052)
 export function buildSite(scene,ground,path,props,rocks){
   const random=randomSequence(), statics=[], modern=[], signs=[], barriers=[], points=[]
-  let X,Z,Y,dx,dz,gate, visitor=false, past=false
+  let X,Z,Y,dx,dz,gate, visitor=false, past=false, close=false
   function frame(x,z,a,b){
     X=x;Z=z;Y=ground(x,z);dx=a;dz=b
   }
   function local(x,y,z){return [X+dz*x+dx*z,Y+y,Z-dx*x+dz*z]}
+  const stone=C(1,.994,.978), joint=C(.67,.64,.61), detail=randomSequence()
   function box(x,y,z,w,h,l,tone=cream,solid=false,tilt=0){
-    const geo=new T.BoxGeometry(w,h,l)
-    const uv=geo.attributes.uv, colors=[]
+    // Colour denotes the finish, not the age. Only round small furniture
+    // near the walkable stairways. Keep distant shelters inexpensive.
+    const kind=tone===wood?1:tone===iron?2:tone===cream?0:3
+    const cut=kind===3 && tone!==shadow
+    const radius=Math.min(Math.min(w,h,l)*.28,[.026,.014,.009,.019][kind])
+    const bevel=(close||(!visitor&&w>.35))&&tone!==joint&&tone!==shadow
+    const geo=bevel?new RoundedBoxGeometry(w,h,l,1,radius):new T.BoxGeometry(w,h,l).toNonIndexed()
+    const {position:pos,uv}=geo.attributes
+    const colors=[], seed=detail(),albedo=cut?.938+seed*.113:1
+    const surface=new Float32Array(pos.count).fill(kind)
     for(let i=0;i<uv.count;i++){
-      const edge=geo.attributes.position.getY(i)>0?1:.74
+      const u=pos.getX(i),v=pos.getY(i),t=pos.getZ(i)
+      const face=Math.floor(3*i/uv.count)
+      const across=face===0?l:w,up=face===1?l:h
+      const edge=albedo*(v>0?1:kind===1||kind===2?.92:.81)
       colors.push(edge*tone.r,edge*tone.g,edge*tone.b)
-      uv.setXY(i,(i<8?l:w)/3.5*uv.getX(i)+x*.217,uv.getY(i)*(i>=8&&i<16?l:h)/3.5+z*.216)
+      // Preserve the grain along the longest axis of a rail or a post.
+      const a=across*uv.getX(i),b=up*uv.getY(i)
+      if(kind===1)uv.setXY(i,Math.max(across,up)===across?a/2.4:b/2.4,(across>=up?b:a)/.215+seed)
+      else uv.setXY(i,a/3.5+x*.217+seed,b/3.5+z*.216+seed*.53)
+      if(cut&&bevel){
+        const chip=.0036*Math.cos(seed*22+u*28+t*39+v*30)
+        pos.setXYZ(i,u+chip,v+.7*chip,t-chip)
+      }
     }
     geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    geo.setAttribute('surfaceType',new T.BufferAttribute(surface,1))
     const [cx,cy,cz]=local(x,y,z)
     geo.rotateX(tilt)
     geo.rotateY(Math.atan2(dx,dz))
@@ -71,6 +92,7 @@ export function buildSite(scene,ground,path,props,rocks){
   }
   for(const [key,k,x,z,a,b,l,w] of entries){
     frame(x,z,a,b)
+    close=!!key
     const covered=k===62
     if(key) points.push({key,at:local(0,covered?3.3:1.9,l*.66),focus:local(0,-.68,l*.71),view:local(0,1.69,key==='kv9'?-4.8:-6.2)})
     const half=w/2
@@ -83,18 +105,46 @@ export function buildSite(scene,ground,path,props,rocks){
       box(0,-.054-drop,(i+.5)*l/steps,w-.34,.205,l/steps+.006,C(value,value*.98,value*.94))
     }
     for(const side of [-1,1]){
-      box(side*half,-1.66,l/2,.51,4.19,l,cream,true)
-      box(side*half,.48,l/2,.55,.13,l+.1,coping)
+      if(close){
+        // Recessed core keeps mortar visible through narrow bed joints.
+        box(side*half,-1.66,l/2,.46,4.14,l-.04,joint,true)
+        for(let row=0;row<=10;row++){
+          const cap=row===10
+          const span=cap?1.19:.82
+          let at=cap?-.05:0
+          const end=l-at
+          while(at<end){
+            let length=span*(.85+.30*detail())*(row%2&&at===0?.53:1)
+            if(end-at-length<.35)length=end-at
+            const h=cap?.132:.416
+            const v=cap?.48:.415-h*.5-(9-row)*.417
+            box(side*(half+.009*(detail()-.5)),v,at+length*.5,cap?.56:.51+.012*detail(),h,length-.003,cap?coping:stone)
+            at+=length
+          }
+        }
+      }else{
+        box(side*half,-1.66,l/2,.51,4.19,l,cream,true)
+        box(side*half,.48,l/2,.55,.13,l+.1,coping)
+      }
       box(side*(half-.42),.45-depth/2,l/2,.056,.052,Math.hypot(l,depth),iron,false,slope)
       box(side*(half-.42),.94-depth/2,l/2,.082,.085,Math.hypot(l,depth),wood,false,slope)
-      for(let j=0;j<=10;j++)box(side*(half-.42),.36-depth*j/10,l*j/10,.065,1.35,.065,iron)
+      for(let j=0;j<=10;j++){
+        const x=side*(half-.42),z=l*j/10,y=-depth*j/10
+        box(x,y+.31,z,.065,1.22,.065,iron)
+        if(close){
+          box(x,y+.84,z,.092,.073,.108,iron)
+          box(x,y+.065,z,.139,.041,.137,iron)
+          box(x-side*.047,y+.84,z,.014,.028,.028,coping)
+        }
+      }
     }
     Y-=depth
     const doorW=key==='kv9'?2.82:w*.61
     const doorH=key==='kv9'?3.60:2.72
     for(const side of [-1,1]){
       box(side*(w+doorW)*.25,doorH/2,l,(w-doorW)*.5+.15,doorH+1.93,.88,cream,true)
-      box(side*(doorW/2+.08),doorH/2,l-.5,.24,doorH+.38,.21,coping)
+      const n=close?7:1,unit=(doorH+.38)/n
+      for(let j=0;j<n;j++)box(side*(doorW/2+.08),-.19+unit*(j+.5),l-.5,.24,unit-.002,.21,coping)
     }
     box(0,doorH+.36,l,w+.3,.78,1.11,coping)
     if(key==='kv9'){
@@ -105,7 +155,11 @@ export function buildSite(scene,ground,path,props,rocks){
         const offset=(doorW*.5-.07)*s
         for(let i=0;i<9;i++)box(offset,1.48,l-.7-i*.17,.033,2.64,.036,iron)
         for(const y of [.2,1.3,2.76])box(offset,y,l-1.4,.054,.067,1.46,iron)
-        box(offset,1.47,l-.65,.12,2.92,.16,wood)
+        box(offset,1.84,l-.65,.12,3.65,.16,wood)
+        for(const y of [.32,1.3,2.52]){
+          box(offset,y,l-.65,.15,.118,.178,iron)
+          for(const j of [-1,1])box(offset+.04*j,y,l-.744,.022,.022,.016,coping)
+        }
       }
       box(0,doorH+.18,l-.66,doorW+.18,.17,.16,wood)
       box(0,.08,l-.8,doorW+.04,.15,.54,wood)
@@ -120,6 +174,7 @@ export function buildSite(scene,ground,path,props,rocks){
     if(covered)shade(w+1.35,l+.65)
     visitor=false
   }
+  close=false
   visitor=true
   // Modern visitor shelters at the junction and near KV8.
   for(const [x,z,a,b,w,l] of [[-39,46,-.286,.958,6,23],[-83,16,.961,.276,4.2,7.8],[-93.7,84,.998,.07,3.65,6]]){
@@ -195,19 +250,19 @@ export function buildSite(scene,ground,path,props,rocks){
 function scatter(scene,mat,ground,path,rnd){
   const obj=new T.Object3D()
   for(let tier=0;tier<3;tier++){
-    const geo=new T.IcosahedronGeometry(1,tier===2?3:0)
+    const geo=new T.IcosahedronGeometry(1,[0,1,5][tier])
     const pos=geo.attributes.position
     for(let i=0;i<pos.count;i++){
       const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
-      const v=.91+.11*Math.cos(x*8.24+y*2.13-z*5.196)
-      pos.setXYZ(i,x*v+.13*y,Math.min(.72,y*v),z*v+.1*x)
+      const v=.921+.092*Math.cos(x*8.24+y*2.13-z*5.196)+.058*Math.sin(z*9+y*11+x*3)
+      pos.setXYZ(i,x*v+.13*y,Math.min(.74+.062*x-.025*z,y*v),z*v+.1*x)
     }
     geo.computeVertexNormals()
-    if(tier===2){
+    {
       const n=geo.attributes.normal
       for(let i=0;i<pos.count;i++){
         const normal=new T.Vector3().fromBufferAttribute(n,i)
-        normal.lerp(new T.Vector3().fromBufferAttribute(pos,i).normalize(),.62).normalize()
+        normal.lerp(new T.Vector3().fromBufferAttribute(pos,i).normalize(),tier===2?.77:.63).normalize()
         n.setXYZ(i,...normal.toArray())
       }
     }

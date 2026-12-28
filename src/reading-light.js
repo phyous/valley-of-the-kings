@@ -1,10 +1,13 @@
 import * as T from 'three'
+import {transport,surfaceResponse,carriedLight} from './indirect.js'
 
 // All light calculations are in linear space, before display encoding.
 // Preserve the photographic albedo independently of simulated room light.
-export function readingLight(scene){
+export function readingLight(scene,id){
+  const live=transport(scene,id)
+  const contactMap={value:null},contact={value:new T.Vector3()}
   const ancient={value:0}
-  const focus={value:new T.Vector4()}
+  const focus={value:new T.Vector4(0,0,0,0)}
   const mode={value:0}
   const cursor={value:new T.Vector2()}
   const resolution={value:new T.Vector2()}
@@ -20,11 +23,24 @@ export function readingLight(scene){
     material.customProgramCacheKey=()=>cacheKey+'-inspection'
     material.onBeforeCompile=function(shader,renderer){
       previous.call(this,shader,renderer)
-      Object.assign(shader.uniforms,{ancient:object.userData.studyPeriod?{value:0}:ancient,inspection:focus,studyMode:mode,lightTarget:cursor,viewportSize:resolution})
-      shader.vertexShader='varying vec3 inscriptionPosition;\n'+shader.vertexShader.replace(
+      const label=object.userData.plate?.split('/')[1]
+      const kind=object.userData.modern&&!['cedar','planks'].includes(label)?3:
+        ['wood','cedar','planks','stair'].includes(label)?2:['rock','floor','limestone','threshold'].includes(label)?1:0
+      Object.assign(shader.uniforms,{lampMix:live.lampMix,surfaceClass:{value:kind},contactMap,contact,ancient:object.userData.studyPeriod?{value:0}:ancient,inspection:focus,studyMode:mode,lightTarget:cursor,viewportSize:resolution})
+      shader.vertexShader=`
+        attribute vec4 indirectField,directionField;
+        varying vec4 bounced,incident;
+        varying vec3 inscriptionPosition;
+      `+shader.vertexShader.replace(
         /void main\s*\(\s*\)\s*\{/, `void main(){
+          bounced=indirectField;incident=directionField;
           inscriptionPosition=(modelMatrix*vec4(position,1.)).xyz;`)
       shader.fragmentShader=`
+        varying vec4 bounced,incident;
+        ${carriedLight(id)}
+        uniform float lampMix,surfaceClass;
+        uniform sampler2D contactMap;
+        uniform vec3 contact;
         uniform float ancient;
         uniform vec4 inspection;
         uniform int studyMode;
@@ -42,14 +58,22 @@ export function readingLight(scene){
         float value=dot(roomLight,vec3(.2126,.7152,.0722));
         vec3 bounce=vec3(.05,.075,.12)*clay*(1.-smoothstep(.03,.35,value));
         roomLight=roomLight*vec3(1.09,1.057,1.04)+bounce;
+        float daylight=smoothstep(38.,46.,inscriptionPosition.z);
+        { ${surfaceResponse} }
+        vec3 rightHand=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);
+        vec3 lampOffset=eyeVector+.33*rightHand-vec3(0.,.44,0.);
+        float lampShadow=1.;
+        if(ancient>.5||(inspection.w>.5&&studyMode==2))
+          lampShadow=visibility(inscriptionPosition,lampOffset);
         if(ancient>.5){
           // A pool of oil-lamp light travels with the visitor. Leave some
           // ambient light so the long views and footsteps remain legible.
-          vec3 delta=eyeVector+vec3(.31,-.39,.12);
+          vec3 delta=lampOffset;
           vec3 n=normalize(cross(dFdx(inscriptionPosition),dFdy(inscriptionPosition)));
           float nDotL=abs(dot(n,normalize(delta)));
-          float lamp=(.42+.58*nDotL)/(1.+.135*dot(delta,delta));
-          roomLight=roomLight*vec3(.43,.335,.252)+clay*vec3(1.04,.706,.415)*lamp;
+          float lamp=(.19+.94*nDotL*lampShadow)/(1.+.27*dot(delta,delta));
+          roomLight=roomLight*vec3(.29,.23,.21)+clay*vec3(1.41,.927,.51)*lamp;
+          roomLight+=clay*vec3(.52,.61,.74)*daylight;
         }
         if(inspection.w>0.){
           vec3 d=inscriptionPosition-inspection.xyz;
@@ -72,7 +96,7 @@ export function readingLight(scene){
             float halo=exp(-4.6*r);
             float beam=exp(-17.*r)*(.54+.46*incidence);
             roomLight*=.19+.27*halo;
-            roomLight+=vec3(1.41,1.07,.67)*clay*(.47*halo+1.14*beam);
+            roomLight+=vec3(1.41,1.07,.67)*clay*(.43*halo+1.27*beam*lampShadow);
           }
         }
         #ifdef PAINTED_SURFACE
@@ -85,6 +109,19 @@ export function readingLight(scene){
           float strength=inspection.w==0.?.48:studyMode==1?0.:studyMode==2?1.42:.72;
           roomLight*=1.+clamp(dot(reliefSlope,lightAxis)*strength,-.24,.24);
         #endif
+        // Contact shadows affect indirect light. The daylight study
+        // setting should leave the evidence in the photograph alone.
+        if(contact.z>0. && !(inspection.w>0. && studyMode==1)){
+          float shelter=texture2D(contactMap,gl_FragCoord.xy*contact.xy).r*contact.z;
+          roomLight*=1.-shelter*vec3(.70,.78,.88);
+        }
+        // Cool scattered light recedes into the long passage. Exposure
+        // settles gradually after descending from the sunlit threshold.
+        if(inspection.w<.5){
+          float deep=1.-exp(-max(eyeDistance-3.2,0.)*.019);
+          roomLight=mix(roomLight,vec3(.143,.106,.083),deep*.41);
+          roomLight*=1.-.28*smoothstep(39.,46.,cameraPosition.z);
+        }
         // Smooth highlight roll-off instead of per-channel clipping.
         vec3 above=max(vec3(0.),roomLight-.73);
         gl_FragColor.rgb=min(vec3(.73),roomLight)+above/(1.+above*3.70);
@@ -92,6 +129,7 @@ export function readingLight(scene){
     }
   })
   return {
+    contactMap,contact,update:live.update,dispose:live.dispose,
     era(on){ancient.value=Number(on)},
     point(p){if(p)focus.value.set(...p.at,1);else focus.value.w=0},
     setMode(n){mode.value=n},

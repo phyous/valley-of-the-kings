@@ -2,6 +2,7 @@
 // multi-tile image. A missing tile should fail the build before publication.
 import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {gunzipSync} from 'node:zlib'
 
 const root='public/'
 const plates=JSON.parse(readFileSync('src/detail.json','utf8'))
@@ -74,3 +75,27 @@ for(const [key,url] of Object.entries(archive)){
   dimensions('archive/'+key)
 }
 console.log(Object.keys(archive).length,'historical images and',Object.keys(originals).length,'surface photograph records')
+
+// Fail if a deployment drops any of the binary lighting or survey data.
+for(const [id,total] of [['kv9',67],['kv17',22],['kv62',20]]){
+  const data=gunzipSync(readFileSync(root+'light/'+id+'.bin'))
+  assert.equal(data.readUInt32LE(0),total,id)
+  const hashes=new Set()
+  let at=4
+  for(let i=0;i<total;i++){
+    hashes.add(data.readUInt32LE(at))
+    at+=8+8*data.readUInt32LE(at+4)
+  }
+  assert.equal(at,data.length,id)
+  assert.equal(hashes.size,total,id)
+}
+for(const key of ['seti','canopic']){
+  const data=readFileSync(root+'records/'+key+'.glb')
+  assert.equal(data.toString('ascii',0,4),'glTF')
+  assert.equal(data.readUInt32LE(8),data.length)
+}
+for(const name of ['cliff_side','gravelly_sand','dry_ground_rocks','rock_face_03','sandstone_cracks','blocks']){
+  assert.deepEqual(dimensions('valley/'+name),[2048,2048])
+  assert.deepEqual(dimensions('valley/start/'+name),[768,768])
+}
+console.log('109 light fields and 2 local 3D studies verified')

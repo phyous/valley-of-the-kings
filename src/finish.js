@@ -4,7 +4,7 @@ import * as T from 'three'
 // Use constant sampler indices so the fragment shader runs on mobile Safari.
 export const slots=10
 const samples=Array.from({length:slots},(_,i)=>
-  `if (number == tileIds[${i}]) return textureGrad(closeTiles[${i}], local, dx, dy);`).join('\n')
+  `if (number == tileIds[${i}]) return reconstruct(closeTiles[${i}], local, dx, dy, size, feather[${i}], original);`).join('\n')
 
 // UV addressing is identical for the feedback pass and the colour pass.
 // Textures are flipped by Three.js, but tile numbers count from the top.
@@ -25,12 +25,14 @@ float pageIndex(vec2 page){
 const closeUp=addressing+`
 uniform sampler2D closeTiles[${slots}];
 uniform float tileIds[${slots}];
+uniform vec4 feather[${slots}];
 uniform bool detailed;
 uniform float tileScale;
 #define PAINTED_SURFACE
 vec3 photograph;
 uniform sampler2D plaster, parallax;
-uniform bool hasGround, hasParallax;
+uniform bool hasGround, hasParallax, hasFinish;
+vec3 captureBalance;
 uniform float mineral;
 vec2 reliefSlope;
 vec3 restorePaint(vec3 ink,vec2 st){
@@ -71,6 +73,37 @@ vec3 restorePaint(vec3 ink,vec2 st){
   }
   return max(paint*paint,vec3(.001));
 }
+// Collapse the two positive Catmull-Rom weights into a linear tap.
+// The four tiny negative-lobe corner products are omitted. Normalise
+// the five remaining taps and bound overshoot close to painted strokes.
+vec4 reconstruct(sampler2D page,vec2 uv,vec2 dx,vec2 dy,vec2 size,vec4 fade,vec4 base){
+  vec4 raw=textureGrad(page,uv,dx,dy);
+  vec2 span=vec2(length(dx*size),length(dy*size));
+  float stepSize=max(span.x,span.y);
+  vec4 value=raw;
+  if(stepSize<1.){
+    vec2 p=uv*size-.5;
+    vec2 f=fract(p);
+    vec2 l=-.5*f*(1.-f)*(1.-f);
+    vec2 r=-.5*f*f*(1.-f);
+    vec2 w=1.-l-r;
+    vec2 t=(floor(p)+.5)/size;
+    vec2 mid=t+(.5*f+f*f*(2.-1.5*f))/w/size;
+    vec2 lo=t-1./size,hi=t+2./size;
+    vec4 c=textureLod(page,mid,0.)*w.x*w.y;
+    c+=textureLod(page,vec2(lo.x,mid.y),0.)*l.x*w.y;
+    c+=textureLod(page,vec2(hi.x,mid.y),0.)*r.x*w.y;
+    c+=textureLod(page,vec2(mid.x,lo.y),0.)*l.y*w.x;
+    c+=textureLod(page,vec2(mid.x,hi.y),0.)*r.y*w.x;
+    c/=w.x+w.y-w.x*w.y;
+    value=mix(clamp(c,raw-.034,raw+.034),raw,smoothstep(.56,1.,stepSize));
+  }
+  // Only feather borders with a missing neighbour. Never blur a join
+  // between two native tiles or along the outer edge of the photograph.
+  vec4 border=vec4(uv,1.-uv)*size.xyxy-12.;
+  vec4 edge=(1.-smoothstep(vec4(0.),vec4(68.),border))*fade;
+  return mix(value,base,max(max(edge.x,edge.y),max(edge.z,edge.w)));
+}
 vec4 readTile(sampler2D plate, vec2 coords){
   vec4 original=texture2D(plate,coords);
   if(!detailed)return original;
@@ -84,6 +117,10 @@ vec4 readTile(sampler2D plate, vec2 coords){
   local.y=1.-local.y;
   vec2 dx=dFdx(coords)*plateSize.xy*tileScale/size;
   vec2 dy=dFdy(coords)*plateSize.xy*tileScale/size;
+  if(wrapping>1.5){
+    vec2 signUV=1.-2.*step(vec2(1.),mod(coords,2.));
+    dx*=signUV;dy*=signUV;
+  }
   ${samples}
   return original;
 }
@@ -91,6 +128,11 @@ vec4 pigmentSample(sampler2D imageMap,vec2 pointUV){
   vec4 sampled=readTile(imageMap,pointUV);
   vec2 st=pagePosition(pointUV)/plateSize.xy;
   st.y=1.-st.y;
+  captureBalance=vec3(1.);
+  if(hasGround&&mineral<.5){
+    vec3 field=texture2D(plaster,st).rgb;
+    captureBalance=clamp(vec3(.845,.725,.553)/max(field*field,vec3(.32)),.77,1.37);
+  }
   reliefSlope=vec2(0.);
   if(hasParallax){
     vec3 slope=texture2D(parallax,st).rgb;

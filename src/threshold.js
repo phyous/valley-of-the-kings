@@ -1,5 +1,12 @@
 import * as T from 'three'
 
+// Retain the proportions of the opening and allocate enough pixels
+// for a view from the bottom step. Reuse one target in each direction.
+function fitPortal(target,distance){
+  const h=distance>7?640:distance>2.8?1024:innerWidth<700?1536:1920
+  target.setSize(h*.78125,h)
+}
+
 // Frame an actual view into KV9 on the plane of the open gate. The asymmetric
 // frustum has its near plane at the jambs. Looking through the door from the
 // side reveals the opposite wall and obeys the stair descent into Gate B.
@@ -64,8 +71,7 @@ export function threshold(room,renderer,load,dispose){
       if(last.distanceToSquared(p)<.00002&&!inside.scene.userData.refresh)return
       last.copy(p)
       inside.scene.userData.refresh=false
-      const resolution=distance>6?512:1024
-      target.setSize(resolution,resolution)
+      fitPortal(target,distance)
       eye.position.set(p.x,p.y+1.64+height/2,46.42+distance)
       eye.projectionMatrix.makePerspective(-width/2-p.x,width/2-p.x,height/2-p.y,-height/2-p.y,distance,125)
       eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
@@ -134,11 +140,12 @@ export function outward(room,renderer,load,dispose){
       if(d>19){if(view)release();return}
       if(camera.getWorldDirection(direction).z<-.12||d>16)return
       if(!view){prepare();return}
-      if(last.distanceToSquared(p)<.00002&&opening.visible)return
+      if(last.distanceToSquared(p)<.00002&&opening.visible&&!view.scene.userData.refresh)return
+      view.scene.userData.refresh=false
       const {yaw,origin,width,height}=view.gate
       last.copy(p)
       opening.visible=true
-      target.setSize(d<4?1024:512,d<4?1024:512)
+      fitPortal(target,d)
       const dy=p.y-opening.position.y
       eye.position.set(p.x,dy,-d).applyAxisAngle(T.Object3D.DEFAULT_UP,yaw)
       eye.position.add(new T.Vector3(...origin))

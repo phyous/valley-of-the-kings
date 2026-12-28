@@ -1,4 +1,6 @@
 const shapes={
+  scan:'<path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20M8 8h8M8 16h8"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
   time:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2M3 2v5h5"/>',
   horizon:'<path d="M2 16h20M5 19h14M9 22h6M6 16a6 6 0 1 1 12 0M12 2v4M3 7l3 3M21 7l-3 3"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',

@@ -69,6 +69,8 @@ async function tour(mobile) {
   await click('#audio')
   for (const [id,title,n] of [['kv9','Ramesses',72],['kv17','Seti I',46],['kv62','Tutankhamun',50]]) {
     if(id!=='kv9')await destination(id,title)
+    await page.waitForSelector('#world[data-lit]')
+    assert.equal(await page.locator('#world').getAttribute('data-lit'),({kv9:'67/67',kv17:'22/22',kv62:'20/20'})[id])
     assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:66,kv17:21,kv62:7})[id])
     assert(await page.locator('.mark:visible').count()<=(mobile?1:2))
     await click('#explain')
@@ -132,7 +134,8 @@ async function tour(mobile) {
       assert(page.url().includes('#'+id+'/'))
       const story=(await page.locator('#reading .story').allTextContents()).join(' ')
       assert(story.length>350,heading)
-      assert.equal(await page.locator('#reading .story').count(),3,heading)
+      assert(await page.locator('#reading .story').count()>=4,heading)
+      assert(story.trim().split(/\s+/).length>=140,heading)
       if(await page.locator('#enlarge').count()){
         await click('#enlarge')
         await page.waitForFunction(()=>document.querySelector('#photo img').naturalWidth>0)

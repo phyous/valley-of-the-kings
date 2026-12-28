@@ -1,3 +1,4 @@
+import { scanRoom } from './scan-room.js'
 import { timeline } from './time.js'
 import * as T from 'three'
 import { icon, icons } from './icons.js'
@@ -7,7 +8,7 @@ import { objectView } from './object-view.js'
 import { threshold, outward } from './threshold.js'
 import { detailLayer } from './detail.js'
 import { dust } from './particles.js'
-import { readingLight } from './reading-light.js'
+import { contactLight } from './contact.js'
 
 const $=s=>document.querySelector(s)
 const body=document.body, canvas=$('#world'), modal=$('#modal'), panel=$('#reading'), veil=$('#load')
@@ -49,13 +50,19 @@ let activeTouch, dragDistance=0, focusOverride=-1, interest=-1
 let guided=false,inView=false
 let hidden=false, lookChanged=true, viewKey='', cameraStationary=0
 
-const time=timeline(()=>{
+function currentSurface(){
   const direction=camera.getWorldDirection(new T.Vector3())
   const wall=Math.abs(direction.x)>Math.abs(direction.z)?
     direction.x>0?'East':'West':direction.z>0?'South':'North'
   return {id,z:camera.position.z,point:panel.hidden?null:room.points[readIndex],wall,source:room.detail?.source(camera)}
-},ancient=>{
+}
+const survey=scanRoom(currentSurface,clearInput,()=>{
+  lookChanged=true
+  lastFrame=0
+})
+const time=timeline(currentSurface,ancient=>{
   if(!room)return
+  room.contact?.invalidate()
   room.era?.(ancient)
   if(!panel.hidden)adaptStory(ancient)
   room.illuminate?.era(ancient)
@@ -80,7 +87,7 @@ function initRenderer(){
 }
 function resetResolution(){
   const budget=compact?1900000:4150000
-  restRatio=Math.max(.7,Math.min(devicePixelRatio,3,Math.sqrt((compact?3200000:8300000)/(innerWidth*innerHeight))))
+  restRatio=Math.max(.83,Math.min(Math.max(devicePixelRatio,1.36),3,Math.sqrt((compact?3500000:8300000)/(innerWidth*innerHeight))))
   const max=Math.min(devicePixelRatio,2.25,Math.sqrt(budget/(innerWidth*innerHeight)))
   motionRatio=pixelRatio=clamp(max,.7,2.25)
   changeResolution()
@@ -96,8 +103,8 @@ function adaptiveResolution(dt){
   if(performance.now()-changed<1800||dt>.16||dt<.005)return
   if(dt>1/39){slowCount++;fastCount=0}
   else if(dt<1/56){slowCount=Math.max(slowCount-2,0);fastCount++}
-  if(slowCount>26 && pixelRatio>.74){
-    pixelRatio=Math.max(.72,pixelRatio*.82);changeResolution()
+  if(slowCount>31 && pixelRatio>.93){
+    pixelRatio=Math.max(.9,pixelRatio*.85);changeResolution()
   }
   if(fastCount>180){
     const limit=Math.min(devicePixelRatio,2.25,Math.sqrt((touch?1900000:4150000)/(innerWidth*innerHeight)))
@@ -120,6 +127,8 @@ function fitIntro(aside){
 function project(){
   const w=innerWidth,h=innerHeight
   inspected=false
+  room?.contact?.invalidate()
+  body.classList.toggle('micro',zoom>=3.15&&!isOutside())
   body.classList.toggle('magnified',zoom>=1.85&&!isOutside())
   $('#reframe').textContent=zoom.toFixed(1)+'×'
   camera.clearViewOffset()
@@ -158,6 +167,8 @@ function clearInput(){
 }
 function dispose(old){
   if(!old)return
+  old.illuminate?.dispose()
+  old.contact?.dispose()
   old.detail?.dispose()
   const resources=new Set()
   old.scene.traverse(obj=>{
@@ -246,7 +257,7 @@ async function visit(key,fromHistory=false,name){
   if(id===key&&room){
     room.entrance=entrance
     if(!fromHistory)setLink('#'+key+(entrance?'/entrance':''),true)
-    time.sync();resetView();openLink(name);return
+    time.sync();resetView();openLink(name);survey.follow();return
   }
   const crossing=key==='kv9'&&name==='walk'&&room?.door
   const entering=!!crossing
@@ -262,7 +273,7 @@ async function visit(key,fromHistory=false,name){
     clearInput()
   }
   try{
-    const mod=await loaders[key]()
+    const [mod,lights]=await Promise.all([loaders[key](),key==='valley'?null:import('./reading-light.js')])
     const nearby=key==='kv9'&&room?.door?await room.door.take():leaving?await room.outside.take():null
     const target=nearby||(key==='valley'?await mod.createValley(renderer):await mod.createRoom())
     dispose(room)
@@ -270,13 +281,14 @@ async function visit(key,fromHistory=false,name){
     camera.far=isOutside()?2450:92
     travel=0
     if(isOutside())room.door=threshold(room,renderer,loaders.kv9,dispose)
-    else room.illuminate=readingLight(room.scene)
+    else room.illuminate=lights.readingLight(room.scene,id)
     canvas.dataset.detail=''
     if(!isOutside()){
       room.detail=detailLayer(room,id,renderer,compact)
       room.detail.enable(enhanced)
     }
     if(id==='kv9')room.outside=outward(room,renderer,loaders.valley,dispose)
+    room.contact=contactLight(renderer,room.scene,room.contactInputs||room.illuminate,compact,isOutside())
     room.dust=dust(room,id)
     time.sync()
     resetResolution()
@@ -301,6 +313,7 @@ async function visit(key,fromHistory=false,name){
     veil.classList.add('off')
     canvas.focus({preventScroll:true})
     openLink(name)
+    survey.follow()
   }catch(error){
     console.error(error)
     loading=false
@@ -475,7 +488,12 @@ function openReading(i,keepZoom=false){
   panel.append($('#eras'))
   body.classList.add('reading')
   aside.innerHTML=reading(room,id,readIndex)
+  aside.onscroll=()=>{
+    const length=aside.scrollHeight-aside.clientHeight
+    aside.style.setProperty('--line',clamp(100*aside.scrollTop/Math.max(1,length),0,100)+'%')
+  }
   adaptStory(body.classList.contains('ancient'))
+  $('#storyScan').onclick=()=>survey.open()
   $('#seeArchive').onclick=()=>{$('#compare').click();$('[data-time="1"]').click()}
   function expand(full){
     aside.classList.toggle('expanded',full)
@@ -483,6 +501,7 @@ function openReading(i,keepZoom=false){
     $('#continue').setAttribute('aria-expanded',String(full))
     $('#continue span').textContent=full?'Show less':'Read on'
     aside.scrollTop=0
+    aside.style.setProperty('--line','0%')
     if(!full)fitIntro(aside)
     project()
   }
@@ -623,10 +642,12 @@ function compass(){
   }
 }
 function controls(){
+  $('#scans').onclick=()=>survey.open()
   $('#nearby').onclick=()=>interact()
   $('#lightMode').onclick=()=>{
     setLight((lightMode+1)%3)
     if(lightMode===2)say(touch?'Tap the wall to aim the torch':'Move your pointer to aim the torch')
+    else if(touch)say(lightMode===1?'Daylight':'Warm light')
     else $('#notice').hidden=true
   }
   $('#reframe').onclick=reframe
@@ -660,8 +681,9 @@ function controls(){
   })
   addEventListener('keydown',e=>{
     if(e.altKey||e.metaKey||e.ctrlKey||loading||$('#photo').open)return
-    if(time.open)return
+    if(time.open||survey.visible)return
     const k=e.key.toLowerCase()
+    if(k==='g'&&modal.hidden&&!e.repeat){survey.open();return}
     if(k==='t'&&modal.hidden&&!e.repeat){$('#ancient').click();return}
     if(e.target.matches?.('input[type="search"]')&&k!=='escape'&&k!=='tab')return
     if(modal.hidden&&['-','+','='].includes(k)){
@@ -805,7 +827,7 @@ function walk(dt){
 }
 function animate(now){
   requestAnimationFrame(animate)
-  if(loading||!room||hidden||!modal.hidden)return
+  if(loading||!room||hidden||!modal.hidden||survey.visible)return
   if(!lastFrame)lastFrame=now-16
   const delta=(now-lastFrame)/1000
   if(delta<.001)return
@@ -816,6 +838,7 @@ function animate(now){
   const {x,y,z}=camera.position
   const key=[x,y,z,yaw,pitch,zoom,panel.hidden].join()
   if(interest!==room.interest){room.interest=interest;lookChanged=true}
+  room.illuminate?.update(now)
   if(room.scene.userData.refresh){room.scene.userData.refresh=false;lookChanged=true}
   if(key!==viewKey){
     lookChanged=true;viewKey=key;cameraStationary=0;inspected=false
@@ -851,6 +874,7 @@ function animate(now){
   room.outside?.render(camera)
   room.illuminate?.resize(renderer)
   room.update?.(totalTime,camera,panel.hidden?null:room.points[readIndex])
+  room.contact.update(camera,cameraStationary)
   room.dust(totalTime,pixelRatio,zoom,animated)
   renderer.render(room.scene,camera)
   room.lastDraw=now
@@ -862,7 +886,7 @@ compass()
 controls()
 resize()
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();say('Restoring graphics…')})
-canvas.addEventListener('webglcontextrestored',()=>{room?.bake?.();lookChanged=true})
+canvas.addEventListener('webglcontextrestored',()=>{room?.bake?.();room?.contact?.invalidate();lookChanged=true})
 addEventListener('popstate',followLink)
 followLink()
 requestAnimationFrame(animate)
