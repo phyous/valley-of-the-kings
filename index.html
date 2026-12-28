@@ -7,7 +7,7 @@
   <title>Valley of the Kings · Luxor, Egypt</title>
   <meta name="description" content="Walk through the East Valley at Luxor and read the paintings of Seti I, Tutankhamun and Ramesses V and VI in a three-dimensional reconstruction.">
   <meta property="og:title" content="Valley of the Kings · Luxor, Egypt">
-  <meta property="og:description" content="Walk inside three royal tombs and discover 160 stories in the paintings, inscriptions and objects found here.">
+  <meta property="og:description" content="Walk inside three royal tombs and discover 168 stories in the paintings, inscriptions and objects found here.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://phyous.github.io/valley-of-the-kings/">
   <meta property="og:image" content="https://phyous.github.io/valley-of-the-kings/preview.jpg">
@@ -54,6 +54,37 @@
         <button id="lightMode" title="Change lighting (L)"></button>
       </div>
     </div>
+    <div id="eras" class="glass">
+      <button id="ancient" aria-label="Ancient reconstruction" aria-pressed="false" title="Toggle ancient reconstruction (T)">
+        <i data-icon="horizon"></i><span>Ancient<small>Reconstruction</small></span>
+      </button>
+      <button id="compare" aria-label="Compare eras and view archive photos" title="Compare eras and view archive photos" data-icon="time" aria-haspopup="dialog"></button>
+    </div>
+    <dialog id="timeline" aria-label="Through time">
+      <button class="circle glass close" data-icon="close" aria-label="Back to the tour" autofocus></button>
+      <div id="album" hidden>
+        <div class="lens glass" role="group" aria-label="Archive zoom">
+          <button class="less" data-icon="minus" aria-label="Zoom out"></button>
+          <button class="scale" aria-label="Fit archive photograph"></button>
+          <button class="more" data-icon="plus" aria-label="Zoom in"></button>
+        </div>
+        <div class="object-view"><img alt="" draggable="false"></div>
+        <div id="archiveNote">
+          <button class="circle glass" id="older" aria-label="Previous photograph" data-icon="left"></button>
+          <div><strong></strong><p></p><a target="_blank" rel="noopener noreferrer"></a></div>
+          <button class="circle glass" id="newer" aria-label="Next photograph" data-icon="right"></button>
+        </div>
+      </div>
+      <div id="scrubber" class="glass">
+        <div id="eraNotes"><div class="eyebrow"></div><p></p><div id="originals"></div><a target="_blank" rel="noopener noreferrer"></a></div>
+        <input id="epoch" type="range" min="0" max="2" step="1" aria-label="Time period">
+        <div id="periods">
+          <button data-time="0">Today</button>
+          <button data-time="1">Archive</button>
+          <button data-time="2">Ancient</button>
+        </div>
+      </div>
+    </dialog>
     <dialog id="photo" aria-label="Object photograph">
       <button class="circle glass close" data-icon="close" aria-label="Close photograph" autofocus></button>
       <div class="object-view"><img draggable="false" alt=""></div>

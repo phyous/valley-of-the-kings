@@ -41,7 +41,7 @@ function visible(point, camera) {
   return !occluders.some(box => ray.intersectBox(box,hit) &&
     hit.distanceToSquared(camera.position) < target.distanceToSquared(camera.position))
 }
-const names = 'west isis staff disk nephthys sun lost lost2 back jackal white people measures osiris offering unfinished stair stars floor wood'.split(' ')
+const names = 'west isis staff disk nephthys sun lost lost2 back jackal white people measures osiris offering barque unfinished stair stars floor wood'.split(' ')
 
 function move(x, z, oldX, oldZ) {
   // Slide on the rails as well as the stone. The entrance, descending
@@ -119,6 +119,7 @@ export async function createRoom() {
       ctx.drawImage(t.image,0,0,plate.width,plate.height)
       t.image = plate
     }
+    t.name = name
     t.colorSpace = T.SRGBColorSpace
     t.anisotropy = 6
     if (['floor','wood','stars'].includes(name))
@@ -127,6 +128,17 @@ export async function createRoom() {
   }))
 
   const batches = new Map()
+  const fittings = []
+  const periodLight = []
+  function era(ancient) {
+    for (const mesh of fittings) mesh.visible = !ancient
+    for (const [geometry,today,earlier] of periodLight) {
+      const color = geometry.attributes.color
+      color.array.set(ancient ? earlier : today)
+      color.needsUpdate = true
+    }
+    scene.userData.refresh = true
+  }
   // Vertices share a world-space light model, so there are no light seams
   // between adjacent wall panels. Keep the mobile draw count per texture.
   function bake(g, name, light, tint = warm, uv = [1,1,0,0]) {
@@ -136,6 +148,14 @@ export async function createRoom() {
       const x=p.getX(i), y=p.getY(i), z=p.getZ(i), u=t.getX(i), v=t.getY(i)
       const k=typeof light === 'number' ? light : light(x,y,z,u,v)
       for (let j=0; j<3; ++j) colors[3*i+j] = tint[j]*k
+      const step = name==='floor' && g.type==='BoxGeometry'
+      const face = step ? g.attributes.normal.getY(i) : 0
+      if (step) {
+        // The stone tread catches light from above. Reproject onto its
+        // top face to avoid stretching the side texture over the step.
+        const f = .69+.60*face
+        for (let j=0; j<3; ++j) colors[3*i+j] *= f
+      }
       if (name==='wood') {
         const normal = g.attributes.normal
         const f = 1+.42*normal.getY(i) + .18*normal.getX(i)
@@ -143,7 +163,8 @@ export async function createRoom() {
         colors[3*i+1] *= f*.93
         colors[3*i+2] *= f*.58
       }
-      t.setXY(i, u*uv[0]+(uv[2]||0), v*uv[1]+(uv[3]||0))
+      if (abs(face)>.5) t.setXY(i, x*.48+.22,z*.48+.39)
+      else t.setXY(i, u*uv[0]+(uv[2]||0), v*uv[1]+(uv[3]||0))
     }
     g.setAttribute('color',new T.BufferAttribute(colors,3))
     if (!batches.has(name)) batches.set(name,[])
@@ -201,8 +222,11 @@ export async function createRoom() {
   panel('measures',-X,H/2,0,2*Z,H,PI/2)
   panel('people',X,H/2,0,2*Z,H,-PI/2)
   // Entrance (behind camera), rear gate to Fa, and dropped passage on the left.
-  panel('offering',-2.22,H/2,Z,3.30,H,PI)
-  panel('people',2.78,H/2,Z,2.18,H,PI,wallLight,[.44,1,.43,0])
+  // The matched solar boat photograph covers the two upper registers
+  // facing the descent. The lower strip is still comparative scenery.
+  panel('barque',-2.22,2.05,Z,3.30,2.14,PI)
+  panel('offering',-2.22,.49,Z,3.30,.98,PI,wallLight,[1,.314,0,0])
+  panel('offering',2.78,H/2,Z,2.18,H,PI)
   panel('unfinished',.56,2.94,Z,2.26,.36,PI,wallLight,[1,.12,0,.56])
   panel('unfinished',.56,.32,Z,2.26,.64,PI,.47,[1,.23,0,.1])
   panel('offering',-1.09,H/2,-Z,1.16,H,0,wallLight,[.40,1,.60,0])
@@ -216,8 +240,12 @@ export async function createRoom() {
     panel('unfinished',x,1.70,Z+.4,.8,2.12,s*PI/2,.42,[.42,.9,.2,0])
   plane('stars',.56,2.76,Z+.4,2.26,.8,false,.35)
   plane('floor',.56,.64,Z+.4,2.26,.8,true,.27)
+  // A recessed masonry closure and stone treads remain when the modern
+  // entrance photograph, railings and timber covers are hidden.
+  panel('unfinished',.56,1.70,Z+.82,2.26,2.12,PI,.19,[.44,.37,.44,0])
   panel('stair',.56,1.70,Z+.8,2.26,2.12,PI,.92)
   for(let i=0;i<4;i++) {
+    box(.56,.08*(i+1)-.006,3.33+.248*i,1.19,.16*(i+1),.25,'floor',.76,[1,.93,.82])
     box(.56,.08*(i+1),3.33+.248*i,1.20,.16*(i+1),.25)
     box(.56,.16*(i+1),3.33+.248*i,1.22,.027,.27,'wood',1.58)
     for (const x of [-.09,1.21])
@@ -253,6 +281,10 @@ export async function createRoom() {
   // Steps descend out of the chamber. The wooden handrail follows the drop.
   for(let i=0;i<23;i++){
     const z=-.05-.25*i, y=-.14*(i+1)
+    // The weathered lip is slightly bevelled so the edge remains visible
+    // when looking down the unrailed stairs by lamplight.
+    box(-2.75,y-.088,z,2.247,.162,.252,'floor',(.56+.055*cos(i*2.87))*exp(y*.34),pale)
+    box(-2.75,y-.033,z-.117,2.247,.043,.043,'floor',.14*exp(y*.34),pale,-.72)
     box(-2.75,y-.08,z,2.25,.16,.25,'wood',.57*exp(y*.34))
     box(-2.75,y,z,2.25,.022,.265,'wood',1.93*exp(y*.34))
     if(i%5===0) box(-1.67,y+.49,z,.068,1.04,.063,'wood',1.78)
@@ -320,11 +352,43 @@ export async function createRoom() {
     }
     const mesh=new T.Mesh(mergeGeometries(geos),mat)
     mesh.name = 'KV17 · '+(name||'fixtures')
+    mat.name = mesh.name
+    const modern = !name || name==='wood' || name==='stair'
+    mat.userData.artwork = !modern && name!=='floor'
+    if (modern) fittings.push(mesh)
+    else {
+      // The contact shadows in the visitor room follow its lamp surrounds.
+      // Recalculate them at the actual stone edges when the fittings go away.
+      const geometry=mesh.geometry
+      const {color,position}=geometry.attributes
+      const earlier=color.array.slice()
+      for (let i=0;i<position.count;i++) {
+        const x=position.getX(i), y=position.getY(i), z=position.getZ(i)
+        const edge=max(0,min(X-abs(x), Z-abs(z)))
+        const p=pillarDist(x,z,.50)
+        let factor=1
+        if (name==='floor') {
+          if (abs(y)<.0001) {
+            const falloff=.30+.70*(1-exp(-11*min(p,edge)))
+            const light=(.165+.019*sin(2.7*x+z)+.013*cos(3.7*z-x))*falloff
+            for(let j=0;j<3;j++) earlier[3*i+j]=warm[j]*light
+          } else if (y<-.02 && z<.1) factor=.65
+        } else if (name==='stars') {
+          factor=min(1.5,.72/max(.01,color.getX(i)))
+        } else if (y>=0 && abs(z)<=Z+.01) {
+          const foot=.36+.64*(1-exp(-7*y))
+          const ambient=.52+.31*exp(-.63*(y-1.72)**2)
+          factor=foot*min(1.65,ambient/max(.02,color.getX(i)))
+        }
+        for(let j=0;j<3;j++) earlier[3*i+j]*=factor
+      }
+      periodLight.push([geometry,color.array.slice(),earlier])
+    }
     scene.add(mesh)
     geos.forEach(g=>g.dispose())
   }
 
-  return {scene, spawn:[.78,eye,2.92], yaw:.64, pitch:.06, area:'Pillared chamber F', move, points, visible}
+  return {scene, spawn:[.78,eye,2.92], yaw:.64, pitch:.06, area:'Pillared chamber F', move, points, visible, era}
 }
 
 // Stories distinguish painted details, parallel scenes on the sarcophagus
@@ -445,7 +509,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 1.52, .12], zoom: 1.01, view: [.55, eye, .05],
+    at: [-X+.02, 1.52, -0.422], zoom: 1.01, view: [.55, eye, .05],
     title: 'The river between the lines', label: 'Book of Gates · Stair wall', kind: 'Scene layout',
     translation: 'Far bank above, river in the middle, near bank below.',
     story: 'In Seti’s Egypt a boat could carry you between towns, past fields and temples, with people going about their business on both banks. Egyptians gave the sun god Ra a river to travel on, too.\n\nAt sunset Ra entered the world of the dead by boat. He had twelve hours to get back to the eastern horizon. With every hour came a new gate, guarded by snakes. To get through, he needed to know the right words.\n\nThis wall tells part of that voyage in a series of pictures and texts we call the Book of Gates. From between the pillars, you can follow the route without seeing a drop of blue water. The middle row marks the course of the boat. Above it is the far bank. Below it is the near one.',
@@ -456,7 +520,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 2.43, 1.19], zoom: 1.28, view: [-2.22, eye, 1.38],
+    at: [-X+.02, 2.43, 0.513], zoom: 1.38, view: [-2.22, eye, .72],
     title: 'A field of your own', label: 'Book of Gates · Upper register', kind: 'Parallel text',
     translation: '“Take the cord, draw it tight and mark out the fields of the West.”',
     story: 'What would you eat if you had to live forever? People who depended on the harvest along the Nile had a practical answer. First, you needed some good land.\n\nThe men in this row are surveyors. Between each pair, the painter has shown the slack in a measuring cord rolled into a spiral. In a second version of the scene carved on Seti’s stone coffin, the sun god Ra tells them to pull that line tight and mark out fields for the dead. The crops will supply their food.\n\nThen came the question of who would work those fields. Egyptians sometimes put little figures called shabtis in their tombs to do the work for them. Some even came equipped with miniature digging tools and baskets.',
@@ -467,7 +531,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 2.22, -1.78], zoom: 1.73, view: [-2.15, eye, 0.42], secondary:true,
+    at: [-X+.02, 2.22, -2.082], zoom: 1.73, view: [-2.15, eye, 0.42], secondary:true,
     title: 'A fair measure', label: 'Feathers · Stair wall', kind: 'Parallel text',
     translation: '“What is right is the cord in Ament.”',
     story: 'One farmer moves a boundary a hand’s width. His neighbour loses a strip of land all the way down a field. To decide what belongs to whom, you need an honest person at each end of the measuring line.\n\nBelow the coiled rope are three shapes like upright feathers. A feather could stand for Maat, the Egyptian idea of justice. A passage on Seti’s stone coffin makes the connection between measuring and judging unusually clear.\n\nIn Ament, the western land of the dead, the sun god Ra tells the surveyors that their cord stands for what is right. Even in the next world, a family’s claim to its land depends on a fair measurement.',
@@ -478,7 +542,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.024, 1.49, -.93], zoom: 1.29, view: [-2.18, eye, .49],
+    at: [-X+.024, 1.49, -1.339], zoom: 1.29, view: [-2.18, eye, .49],
     title: 'The last coil', label: 'Book of Gates · Middle register', kind: 'Parallel text',
     translation: '“Give the serpent no way to escape, so that I may pass.”',
     story: 'Every night the sun god Ra sails through the world of the dead. At each gate along the way he needs help from the gods who live there. The pale figures in this scene must let Ra’s boat through and keep a giant snake from following it.\n\nTrace the dark line from one figure to the next. Each of those great loops belongs to the same animal. In the version carved on Seti’s stone coffin, nine gods carry it. As Ra approaches he tells them to hold it fast and leave it no way to escape.\n\nThe inscription goes on to explain how the nine survive down here. They live on the sound of Ra’s voice. The moment they hear their orders is also the moment they are fed.',
@@ -489,7 +553,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 1.45, -3.36], zoom: 2.09, view: [-2.08, eye, 0.38], secondary:true,
+    at: [-X+.02, 1.45, -3.463], zoom: 2.09, view: [-2.08, eye, 0.38], secondary:true,
     title: 'A reward for telling the truth', label: 'Beyond the serpent · Stair wall', kind: 'Parallel text',
     translation: '“There shall be breath to your nostrils.”',
     story: 'Just past the end of the snake a row of figures waits for the sun god to go by. What would you want from him if you had spent the night underground?\n\nA version of this procession on Seti’s coffin gives a surprisingly homely answer. Ra, the sun god, addresses people who spoke the truth while they were alive. He promises them air to breathe and a place to live near the judges who weigh people’s words.\n\nThe passage even gives a menu. There will be little cakes of bread to eat. And someone will pour out an offering of cool water for them.',
@@ -500,7 +564,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, .56, -3.11], zoom: 1.89, view: [-2.14, eye, .48],
+    at: [-X+.02, .56, -3.245], zoom: 1.89, view: [-2.14, eye, .48],
     title: 'How long is a life?', label: 'Book of Gates · Lower register', kind: 'Parallel text',
     translation: '“Those who make firm the span of life.”',
     story: 'In the top row of this wall a team of surveyors stretches a cord to measure fields. The men down here have taken up what looks like another cord. Follow it under the red disks to the right. Just beyond the last pair of hands, a snake lifts its head.\n\nA second version of this scene, carved on Seti’s stone coffin, explains what these gods do with a living measuring line. They set the number of days a soul may live in the world of the dead.\n\nBurial was only the beginning of the journey to eternal life. The dead still faced judgment. The text singles out the enemies of the sun god Ra for a terrible punishment. When the gods finish measuring out their time, those souls will be destroyed.',
@@ -511,7 +575,7 @@ const points = [
     ],
   },
   {
-    at: [-X+.02, 0.55, -0.603], zoom: 1.76, view: [-2.34, eye, 0.51], secondary:true,
+    at: [-X+.02, 0.55, -1.054], zoom: 1.76, view: [-2.34, eye, 0.51], secondary:true,
     title: 'Where the red came from', label: 'Red disks · Stair wall', kind: 'Paint',
     translation: 'Red ochre gets its colour from iron oxide.',
     story: 'How can a painter make red last for three thousand years? The round shapes in this row still hold a deep rusty red. That resemblance to rust gives us a clue to an Egyptian paint recipe.\n\nPainters used an earth called red ochre. Its colour comes from hematite, a mineral made of iron and oxygen. Ground into a powder and mixed with a binder to help it stick, the earth became paint.\n\nA photograph alone can’t tell us which pigment went into these circles. For a comparison, see the paintings in the nearby tomb of Nakht, where artists used ochre.',
@@ -522,7 +586,7 @@ const points = [
     ],
   },
   {
-    at: [-1.97, 2.58, Z-.02], normalAxis:'z', zoom: 1.48, view: [-2.06, eye, 2.38],
+    at: [2.946, 2.58, Z-.02], normalAxis:'z', zoom: 1.60, view: [2.92, eye, 2.51],
     title: 'Where hours are born', label: 'Book of Gates · Entrance wall', kind: 'Parallel text',
     translation: '“The place where the hours are born.”',
     story: 'In the nearby tomb of Ramesses VI there’s a chart of the night sky with a seated man beneath it. It suggests a way to tell the time. One person sat still while another watched the stars line up with his head and shoulders. At a particular hour a star might appear just above his left eye.\n\nSeti’s artists worked more than a century earlier. They gave the stars a part in the story of the sun god’s voyage through the night. See the little star in front of each man, just above the rope in his hands.\n\nOn Seti’s stone coffin a longer version shows the rope looping around twelve gods, one for each hour of the night. As the sun god arrives, the text calls this the place where the hours are born.',
@@ -533,7 +597,7 @@ const points = [
     ],
   },
   {
-    at: [-2.423, 2.383, Z-.02], normalAxis:'z', zoom: 1.67, view: [-2.444, eye, 2.58], secondary:true,
+    at: [2.646, 2.383, Z-.02], normalAxis:'z', zoom: 1.78, view: [2.67, eye, 2.68], secondary:true,
     title: 'Three strokes and a star', label: 'Below the rope · Entrance wall', kind: 'Grammar',
     translation: 'Three strokes can mark a plural.',
     story: 'There’s a tiny star between each pair of men. Now go just below the rope at their waists. Three short strokes stand side by side. Would you read them as a number?\n\nThree strokes could mean the number three. They could also do a job English often gives to the letter s. A scribe could draw a single picture, add three marks and let you know that the word stood for a whole group.\n\nHere’s the catch. In Egyptian, two things could get a special ending all to themselves. A scribe could mark a pair with two strokes. To choose between “two”, “three” and “many”, we have to read the signs around them too.',

@@ -68,6 +68,7 @@ const shared = `
 uniform highp sampler2DShadow shadowMap;
 uniform mat4 lightVP;
 uniform vec3 sun;
+uniform float dawn;
 varying vec3 wp, norm, tint;
 varying vec2 vUv;
 float occlusion(vec3 p,vec3 n){
@@ -91,7 +92,7 @@ vec3 atmosphere(vec3 c){
   float light=pow(max(dot(sun,d/ds),0.),8.);
   vec3 fog=mix(vec3(.91,.836,.743),vec3(1.08,.87,.64),light);
   c=mix(c,fog,1.-exp(-ds*(.0018+light*.0013)));
-  c*=vec3(1.14,1.17,1.21);
+  c*=mix(vec3(1.14,1.17,1.21),vec3(1.34,1.12,.95),dawn);
   c+=vec3(.015,.026,.044)*(1.-smoothstep(.18,.65,c.g));
   c=min(c,vec3(.72))+.28*(1.-exp(-max(c-.72,0.)/.28));
   return c+vec3(.32,.18,.082)*pow(light,4.)*min(ds*.019,1.);
@@ -105,7 +106,7 @@ void main(){
   vec3 geom=normalize(cross(dFdx(wp),dFdy(wp)));
   n=normalize(mix(n,geom,.24));
   float dist=distance(cameraPosition,wp);
-  float path=field.r;
+  float path=field.r*(1.-.85*dawn);
   float deposits=field.b;
   vec2 flatPos=wp.xz;
   vec3 dirt=texture2D(sand,flatPos*.36).rgb;
@@ -174,7 +175,7 @@ export async function createValley(renderer) {
   const depth=new T.WebGLRenderTarget(size,size,{depthTexture:new T.DepthTexture(size,size)})
   depth.depthTexture.compareFunction=T.LessEqualCompare
   depth.depthTexture.minFilter=depth.depthTexture.magFilter=T.LinearFilter
-  const uniforms=Object.fromEntries(Object.entries({sun,sky,surface,cliff,stone,debris,sand,blocks,
+  const uniforms=Object.fromEntries(Object.entries({sun:sun.clone(),dawn:0,sky,surface,cliff,stone,debris,sand,blocks,
       lightVP:new T.Matrix4().multiplyMatrices(sunCamera.projectionMatrix,sunCamera.matrixWorldInverse),
       shadowMap:depth.depthTexture}).map(([k,value])=>[k,{value}]))
   const land=new T.Mesh(meshFromDEM(data),new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:groundFS}))
@@ -182,12 +183,13 @@ export async function createValley(renderer) {
   const {ground,path}=groundData(grid)
   const propMat=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:propFS,vertexColors:true})
   const rubbleMat=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:propFS,defines:{ROCK:1}})
-  const {points,move,gate}=buildSite(scene,ground,path,propMat,rubbleMat)
+  const {points,move,gate,era:facilities}=buildSite(scene,ground,path,propMat,rubbleMat)
   const skyGeo=new T.SphereGeometry(1600,40,22)
   const dome=new T.Mesh(skyGeo,new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 d;
       void main(){d=position; gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}`,
-    fragmentShader:`uniform sampler2D sky; uniform vec3 sun; varying vec3 d;
+    fragmentShader:`uniform sampler2D sky; uniform vec3 sun;
+uniform float dawn; varying vec3 d;
       void main(){
         vec3 v=normalize(d);
         float u=atan(v.z,v.x)/6.283185-.415+.59;
@@ -195,11 +197,27 @@ export async function createValley(renderer) {
         float s=max(dot(sun,v),0.);
         c=mix(c,vec3(1.,.865,.68),.43*exp(-max(0.,v.y)*5.));
         c=mix(c,vec3(.23,.55,.87),.42*smoothstep(.06,.52,v.y));
+        c=mix(c,c*vec3(1.27,1.04,.84),dawn*exp(-max(0.,v.y)*3.));
         c+=vec3(.32,.19,.06)*pow(s,8.)+vec3(.93,.64,.26)*pow(s,190.)+vec3(1.)*smoothstep(.99991,.99998,s);
         gl_FragColor=vec4(c,1.);
       }`}))
-  // Freeze the shadow pass. Rebuild only if a lost WebGL context is restored.
+  // Recompute shadows only on a change of era or a context restoration.
+  function era(on){
+    if(!!uniforms.dawn.value===on)return
+    facilities(on)
+    uniforms.dawn.value=Number(on)
+    const direction=uniforms.sun.value
+    if(on)direction.set(-.69,.36,.74).normalize()
+    else direction.copy(sun)
+    sunCamera.position.copy(center).addScaledVector(direction,232)
+    sunCamera.lookAt(center)
+    sunCamera.updateMatrixWorld()
+    uniforms.lightVP.value.multiplyMatrices(sunCamera.projectionMatrix,sunCamera.matrixWorldInverse)
+    bake()
+  }
   function bake(){
+    const portal=scene.getObjectByName('threshold')
+    if(portal)portal.visible=false
     dome.visible=false
     scene.overrideMaterial=new T.MeshDepthMaterial()
     renderer.setRenderTarget(depth)
@@ -207,11 +225,12 @@ export async function createValley(renderer) {
     renderer.setRenderTarget(null)
     scene.overrideMaterial.dispose()
     scene.overrideMaterial=null
+    if(portal)portal.visible=true
     dome.visible=true
   }
   scene.add(dome)
   bake()
   const spawn=[-4,ground(-4,24)+17,24]
-  return {area:'East Valley',gate,scene,spawn,points,move,ground,yaw:2.23,pitch:-.145,bake,dispose:()=>depth.dispose(),
+  return {area:'East Valley',era,gate,scene,spawn,points,move,ground,yaw:2.23,pitch:-.145,bake,dispose:()=>depth.dispose(),
     walk:[-53,ground(-53,34)+1.64,34]}
 }

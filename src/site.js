@@ -13,8 +13,8 @@ function randomSequence(){
 const C=(r,g=r,b=r)=>new T.Color(r,g,b)
 const cream=C(1.08,1.08,1.105), coping=C(1.23,1.25,1.3), wood=C(.53,.417,.34), iron=C(.23,.235,.23), shadow=C(.077,.06,.052)
 export function buildSite(scene,ground,path,props,rocks){
-  const random=randomSequence(), statics=[], barriers=[], points=[]
-  let X,Z,Y,dx,dz,gate
+  const random=randomSequence(), statics=[], modern=[], signs=[], barriers=[], points=[]
+  let X,Z,Y,dx,dz,gate, visitor=false, past=false
   function frame(x,z,a,b){
     X=x;Z=z;Y=ground(x,z);dx=a;dz=b
   }
@@ -32,8 +32,10 @@ export function buildSite(scene,ground,path,props,rocks){
     geo.rotateX(tilt)
     geo.rotateY(Math.atan2(dx,dz))
     geo.translate(cx,cy,cz)
-    statics.push(geo)
-    if(solid) barriers.push({cx,cz,dx,dz,w:w/2+.3,l:l/2+.3})
+    const recent=visitor||tone===iron||tone===wood
+    const batch=recent?modern:statics
+    batch.push(geo)
+    if(solid) barriers.push({recent,cx,cz,dx,dz,w:w/2+.3,l:l/2+.3})
   }
   function shade(w,l){
     for(const side of [-1,1]){
@@ -64,6 +66,7 @@ export function buildSite(scene,ground,path,props,rocks){
     const face=new T.Mesh(new T.PlaneGeometry(1.08,.67),new T.MeshBasicMaterial({map:tex}))
     face.position.set(...local(sx,1.34,-.546))
     face.rotation.y=Math.atan2(dx,dz)+Math.PI
+    signs.push(face)
     scene.add(face)
   }
   for(const [key,k,x,z,a,b,l,w] of entries){
@@ -87,11 +90,11 @@ export function buildSite(scene,ground,path,props,rocks){
       for(let j=0;j<=10;j++)box(side*(half-.42),.36-depth*j/10,l*j/10,.065,1.35,.065,iron)
     }
     Y-=depth
-    const doorW=w*.61
-    const doorH=2.72
+    const doorW=key==='kv9'?2.82:w*.61
+    const doorH=key==='kv9'?3.60:2.72
     for(const side of [-1,1]){
-      box(side*(w+doorW)*.25,1.25,l,(w-doorW)*.5+.15,4.65,.88,cream,true)
-      box(side*(doorW/2+.08),1.24,l-.5,.24,3.1,.21,coping)
+      box(side*(w+doorW)*.25,doorH/2,l,(w-doorW)*.5+.15,doorH+1.93,.88,cream,true)
+      box(side*(doorW/2+.08),doorH/2,l-.5,.24,doorH+.38,.21,coping)
     }
     box(0,doorH+.36,l,w+.3,.78,1.11,coping)
     if(key==='kv9'){
@@ -112,9 +115,12 @@ export function buildSite(scene,ground,path,props,rocks){
     for(let i=0;i<=13;i++)box(doorW*(i/13-.5),1.27,l-.09,.034,2.81,.046,iron)
     }
     Y+=depth
+    visitor=true
     sign(k,w)
     if(covered)shade(w+1.35,l+.65)
+    visitor=false
   }
+  visitor=true
   // Modern visitor shelters at the junction and near KV8.
   for(const [x,z,a,b,w,l] of [[-39,46,-.286,.958,6,23],[-83,16,.961,.276,4.2,7.8],[-93.7,84,.998,.07,3.65,6]]){
     frame(x,z,a,b)
@@ -149,12 +155,18 @@ export function buildSite(scene,ground,path,props,rocks){
     }
   }
   const structures=new T.Mesh(mergeGeometries(statics),props)
-  scene.add(structures)
-  for(const geo of statics)geo.dispose()
+  const facilities=new T.Mesh(mergeGeometries(modern),props)
+  scene.add(structures,facilities)
+  for(const geo of [...statics,...modern])geo.dispose()
+  function era(on){
+    past=on
+    for(const obj of [facilities,...signs])obj.visible=!on
+  }
   scatter(scene,rocks,ground,path,random)
   const valid=(x,z,ox,oz)=>{
     if(Math.abs(x+60)>114 || Math.abs(z-65)>114)return false
-    for(const {cx,cz,dx:a,dz:b,w,l} of barriers){
+    for(const {cx,cz,dx:a,dz:b,w,l,recent} of barriers){
+      if(recent&&past)continue
       const dist=(px,pz)=>Math.max(Math.abs((px-cx)*b-(pz-cz)*a)-w,Math.abs((px-cx)*a+(pz-cz)*b)-l)
       if(dist(x,z)<Math.min(0,dist(ox,oz)))return false
     }
@@ -176,7 +188,7 @@ export function buildSite(scene,ground,path,props,rocks){
     }
     return [x,ground(x,z)+1.66,z]
   }
-  return {points,move,gate}
+  return {points,move,gate,era}
 }
 
 // Fractured outcrops, loose scree and individual path-edge chips.

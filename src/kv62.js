@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { furnishings } from './kv62-furnishings.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -748,6 +749,7 @@ const fragmentShader = `
   uniform sampler2D grit;
   uniform vec3 tint;
   uniform float kind;
+  uniform float modern;
   void main(){
     vec3 p=pos;
     vec2 uv=vec2(p.x+.68*p.y,p.z+.84*p.y);
@@ -778,7 +780,7 @@ const fragmentShader = `
     }
     vec3 lamp=mix(vec3(.65,.61,.59),vec3(1.,.77,.49),smoothstep(.10,.78,light));
     vec3 c=base*lamp*light;
-    if(p.z>3.2 || p.x>3.3){
+    if(modern>.5 && (p.z>3.2 || p.x>3.3)){
         float dg=abs(p.z-6.65);
         float rays=smoothstep(6.,11.1,p.x)*(1.-smoothstep(.83,.86,dg));
         float stripe=.4+.6*smoothstep(-.21,.07,sin(p.z*24.5-.31*p.x+1.86*p.y));
@@ -803,11 +805,12 @@ export async function createRoom() {
     texture.name = name
     textures[name] = texture
   }))
+  const modern={value:1}
   const materials = {}
   const material = (name, color) => materials[name+color] ||= new THREE.ShaderMaterial({
     side:THREE.DoubleSide, vertexShader, fragmentShader,
     uniforms:{
-      pigment:{value:textures[name]}, rock:{value:textures.rock}, grit:{value:textures.floor},
+      modern, pigment:{value:textures[name]}, rock:{value:textures.rock}, grit:{value:textures.floor},
       tint:{value:new THREE.Color(color)}, kind:{value:name==='floor'?2:name==='limestone'?0:1}
     }
   })
@@ -931,8 +934,17 @@ export async function createRoom() {
     scene.add(new THREE.Mesh(parts.length===1?parts[0]:mergeGeometries(parts),mat))
   }
   buildCasket(scene, textures)
-  fitLights(scene)
-  return {scene,lights:washers,spawn:[1.32,2.5,2.34],yaw:.355,pitch:-.14,area:'Burial chamber',move,where,points,visible}
+  const fixtures=new THREE.Group()
+  fitLights(fixtures)
+  scene.add(fixtures)
+  const readings=points.map(p=>({...p}))
+  const period=furnishings(scene,textures,fixtures,readings)
+  const era=ancient=>{
+    period.era(ancient)
+    modern.value=ancient?0:1
+  }
+  return {scene,lights:washers,spawn:[1.32,2.5,2.34],yaw:.355,pitch:-.14,area:'Burial chamber',
+    move:period.avoid(move),where,points:readings,visible,era,update:period.update}
 }
 
 function buildCasket(scene, textures) {

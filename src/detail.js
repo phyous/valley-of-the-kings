@@ -6,6 +6,8 @@ import sizes from './detail.json'
 // photographs are in view, including ceilings, surfaces at the edge of the
 // screen, tiled materials, mirrored UVs and views through a narrow doorway.
 const W=64,H=48
+const pairs=new Set(['king','incense','osiris','thoth','libate','jamb-l','jamb-r','sun-disc','h-sky'])
+const unpainted=new Set(['limestone','floor','wood','stair','rock','planks','cedar','threshold'])
 function probe(uniforms,id){
   return new T.ShaderMaterial({
     uniforms:{...uniforms,plateNumber:{value:id}},
@@ -35,12 +37,25 @@ export function detailLayer(room,id,renderer,compact){
   feedback.background=new T.Color(0)
   const target=new T.WebGLRenderTarget(W,H,{minFilter:T.NearestFilter,magFilter:T.NearestFilter})
   const plates=[null],keys=new Map(),prepared=new Set()
+  const fields=new T.TextureLoader(),copies=[]
+  function loadField(plate,type,url){
+    const u=plate.uniforms
+    if(plate[type])return
+    plate[type]=true
+    fields.load(import.meta.env.BASE_URL+url,map=>{
+      if(!alive){map.dispose();return}
+      u[type].value=map
+      u[type==='parallax'?'hasParallax':'hasGround'].value=true
+      display()
+    },undefined,()=>{plate[type]=false})
+  }
   const cache=new Map(),requests=new Map(),failed=new Map()
   const limit=compact?16500000:35500000
   let alive=true,enabled=true,wanted=[],generation=0,used=0
   scene.updateMatrixWorld(true)
   scene.traverse(mesh=>{
     if(!mesh.isMesh||mesh.material.transparent)return
+    for(let node=mesh;node;node=node.parent)if(node.userData.period)return
     const mat=mesh.material
     const map=mat.uniforms?.surface?.value||mat.uniforms?.pigment?.value||mat.map
     const key=id+'/'+(map?.name||mesh.name.split(' · ')[1])
@@ -52,13 +67,17 @@ export function detailLayer(room,id,renderer,compact){
         plateSize:{value:new T.Vector4(...size)},wrapping:{value:wrap},
         closeTiles:{value:Array(slots).fill(null)},
         tileIds:{value:new Float32Array(slots).fill(-1)},
+        plaster:{value:null},parallax:{value:null},hasGround:{value:false},
+        hasParallax:{value:false},mineral:{value:0},
         detailed:{value:false},tileScale:{value:1}
       }
       const cols=Math.ceil(size[0]/size[2]),rows=Math.ceil(size[1]/size[3])
       plate={key,cols,rows,uniforms,index:plates.length,pixels:(size[2]+24)*(size[3]+24)}
+      plate.name=key.split('/')[1]
       keys.set(key,plate)
       plates.push(plate)
     }
+    if(plate)mesh.userData.plate=key
     if(plate&&!prepared.has(mat)){
       prepared.add(mat)
       finish(mat,plate.uniforms)
@@ -70,6 +89,7 @@ export function detailLayer(room,id,renderer,compact){
     copy.matrixAutoUpdate=false
     copy.matrix.copy(mesh.matrixWorld)
     feedback.add(copy)
+    copies.push([mesh,copy])
   })
 
   canvas.dataset.plates=keys.size
@@ -92,7 +112,9 @@ export function detailLayer(room,id,renderer,compact){
       u.tileScale.value=page.medium ? .5 : 1
       loaded++
       shown.add(key)
+      if(id==='kv9'&&pairs.has(page.plate.name))loadField(page.plate,'parallax','parallax/'+page.plate.name+'.png')
     }
+    canvas.dataset.parallax=[...shown].filter(key=>keys.get(key).uniforms.hasParallax.value).join(' ')
     canvas.dataset.detail=[...shown].join(' ')
     canvas.dataset.tiles=loaded+'/'+wanted.length
     canvas.dataset.medium=wanted.filter(p=>p.medium).length
@@ -235,6 +257,28 @@ export function detailLayer(room,id,renderer,compact){
   }
   return {
     inspect,
+    // Identify the panel under the visitor’s gaze. Inspection mode uses
+    // an asymmetric frustum, so the physical gaze can be off screen centre.
+    source(camera){
+      const ray=new T.Raycaster(camera.position,camera.getWorldDirection(new T.Vector3()))
+      const objects=[]
+      scene.traverseVisible(mesh=>{if(mesh.userData.plate)objects.push(mesh)})
+      return ray.intersectObjects(objects,false)[0]?.object.userData.plate
+    },
+    era(ancient){
+      generation++
+      for(const [mesh,copy] of copies){
+        copy.visible=true
+        for(let node=mesh;node;node=node.parent)if(!node.visible)copy.visible=false
+      }
+      for(const plate of keys.values()){
+        if(unpainted.has(plate.name))continue
+        const recipe=id==='kv62'||plate.name==='unfinished'?2:plate.name==='boats'?3:1
+        plate.uniforms.mineral.value=ancient?recipe:0
+        if(ancient)loadField(plate,'plaster','grounds/'+plate.key+'.webp')
+      }
+      scene.userData.refresh=true
+    },
     enable(value){
       enabled=value
       if(!enabled){
@@ -250,7 +294,12 @@ export function detailLayer(room,id,renderer,compact){
       for(const request of requests.values())request.abort()
       for(const key of cache.keys())evict(key)
       for(const mesh of feedback.children)mesh.material.dispose()
+      for(const {uniforms:u} of keys.values()){
+        u.plaster.value?.dispose()
+        u.parallax.value?.dispose()
+      }
       target.dispose()
+      delete canvas.dataset.parallax
       delete canvas.dataset.plates
       delete canvas.dataset.relief
       delete canvas.dataset.medium

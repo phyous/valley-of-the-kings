@@ -5,3 +5,4 @@ work/
 dist/
 .cache/
 test-results/
+__pycache__/

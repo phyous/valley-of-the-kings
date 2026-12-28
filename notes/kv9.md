@@ -2,7 +2,9 @@
 
 ## Walking the route
 
-The daylight approach descends from the desert to a gate. The reconstruction connects it directly to chamber E. Choosing KV9 from the map instead takes you to the pillared hall, looking toward the double shrine of Osiris. From here, turn around to see chamber E or descend through the four pillars of F, the lower passage and corridors G and H. The walk ends in chamber I with a photographic view into burial chamber J. The navigable route covers about 38 metres of the tomb. The upper passage beyond E and the burial chamber beyond I are scenery.
+The daylight approach descends to gate B. Three upper corridors lead through gate E to the chamber beside the pillared hall. Walk between the four pillars of F and descend through the lower passage and corridors G and H. The route ends in chamber I with a photographic view into burial chamber J. About 79 metres of the tomb are navigable.
+
+The upper corridors follow the measured lengths, widths and heights of B (14.94 × 3.17 × 3.84 m), C (12.37 × 3.18 × 3.65 m) and D (10.37 × 3.18 × 3.65 m). They include the four gateways, sloping floors, paired high recesses in C and paired low recesses near the end of D. The first ceiling slopes with the passage. The changes of grade near the doorways, gate profiles, daylight and recess edges are approximate. In the ancient view the modelled wooden path, rails and light strips disappear. The underlying stone is an interpretation. The photograph beyond the final doorway still shows the present-day burial chamber, including a rail and the restored coffin described in the last stories.
 
 The [Theban Mapping Project’s KV9 plan and sections](https://thebanmappingproject.com/sites/default/files/plans/KV09_0.pdf), sheet 1, supply the scale, arrangement of spaces, changes in elevation and alignment. The rectangular approximation of the pillared hall is about 8.4 m wide, 7.2 m long and 3.7 m high. Each of the four pillars is just over a metre across. The central route drops about 2.7 m through this hall. The second long descent and the step in its ceiling follow the section below KV12. The simplified axis is straight. Door widths, stone surfaces, visitor flooring, barriers, lighting and eye height are approximations.
 
@@ -10,9 +12,15 @@ The principal pillar paintings, ceiling, double Osiris shrine and two walls of c
 
 ## Reading the scenes
 
-The 64 stops follow a route from chamber E to the threshold of the burial chamber. Names, titles, and the opening words of speeches are short readings. A symbol or gesture may convey an idea without spelling it out. A parallel text comes from another copy of the same funerary book, which can preserve words lost or hard to see on these walls. The stories supply context and interpretation. Each reading links to its source and to further material, including museum objects, translated passages and photographs. Where a museum piece comes from another period or tomb, it provides a comparison with the scene in KV9. A complete transcription would need an epigraphic edition. The names use conventional modern spellings, and Re is also written Ra.
+The 72 stops follow a route from corridor B to the threshold of the burial chamber. Names, titles, and the opening words of speeches are short readings. A symbol or gesture may convey an idea without spelling it out. A parallel text comes from another copy of the same funerary book, which can preserve words lost or hard to see on these walls. The stories supply context and interpretation. Each reading links to its source and to further material, including museum objects, translated passages and photographs. Where a museum piece comes from another period or tomb, it provides a comparison with the scene in KV9. A complete transcription would need an epigraphic edition. The names use conventional modern spellings, and Re is also written Ra.
 
 The [Theban Mapping Project’s inventory of KV9](https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi) identifies individual compositions, the original distribution of the books and the changes to earlier doorways. Its image numbers below refer to comparison material. Credits for the actual scene textures follow separately.
+
+### Corridors B, C and D
+
+The [entrance scene](https://thebanmappingproject.com/images/16327jpg) includes the king, whose [hand was recarved](https://thebanmappingproject.com/images/16329jpg). The reconstruction shows a fragment of the meeting. Compare the row of wrapped figures with the [opening and closing of the shrines](https://archive.org/details/the-egyptian-heaven-and-hell-vol-2/page/111/mode/2up). This comparison does not identify each of the painted enclosures.
+
+The [judgment scene](https://thebanmappingproject.com/images/16557jpg) runs up to gate D. The close photograph of the surveyors and serpent bearers gives better detail than the oblique view of the court beside the gate. [Budge’s comparison of several versions](https://archive.org/details/the-egyptian-heaven-and-hell-vol-2/page/161/mode/2up) supplies the name of the pig. The inscriptions in the recesses are substitute fragments of KV9. The survey identifies the original subjects, including the [story of the Heavenly Cow](https://www.ucl.ac.uk/museums-static/digitalegypt/religion/deitiescreation.html). Additional ceiling, jamb and wall fragments recur or move between corridors to cover gaps in the photographs.
 
 ### Chamber E
 
@@ -53,6 +61,8 @@ The [entry for chamber G in the survey of KV12](https://thebanmappingproject.com
 
 ## Photographs and reuse
 
+The upper corridor plates use the full photographs listed in [upper.json](../tools/upper.json). Save each under its listed path relative to `work/` and run `python tools/upper.py` with OpenCV and NumPy installed to rebuild the two aligned resolutions.
+
 The adapted images in `public/kv9`, the assembled chamber imagery and the rendered `thumb.webp` are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The table links each Wikimedia Commons photograph, its author and original license. Tim Adams’s original is [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes include cropping, projective rectification, stitching, local repairs, colour and contrast adjustments, compression as WebP, projection on the model and simulated lighting. The texture names below omit the `.webp` suffix.
 
 | Photographer | Original license | Wikimedia Commons photograph | Texture names |
@@ -92,3 +102,20 @@ The adapted images in `public/kv9`, the assembled chamber imagery and the render
 | R Prazeres | CC BY-SA 4.0 | [KV9 Tomb of Ramses V-VI DSCF2910.jpg](https://commons.wikimedia.org/wiki/File:KV9_Tomb_of_Ramses_V-VI_DSCF2910.jpg) | g-sky |
 | Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 62.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_62.jpg) | h-sky |
 | Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 49.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_49.jpg) | planks |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 3.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_3.jpg) | upper-re |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 4.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_4.jpg) | upper-guide |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 7.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_7.jpg) | upper-sleepers |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 11.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_11.jpg) | upper-court |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 10.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_10.jpg) | upper-serpent |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 9.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_9.jpg) | upper-inset |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 14.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_14.jpg) | upper-rod |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 15.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_15.jpg) | upper-name |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 16.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_16.jpg) | upper-captives |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 17.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_17.jpg) | upper-praise |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 6.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_6.jpg) | upper-cartouche |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 2.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_2.jpg) | upper-b-sky, upper-b-wall, upper-b-sun |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 8.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_8.jpg) | upper-b-script |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 12.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_12.jpg) | upper-c-sky |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 13.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_13.jpg) | upper-d-sky, upper-post, upper-osiris |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 19.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_19.jpg) | upper-wing |
+| Chabe01 | CC BY-SA 4.0 | [Tombe Ramsès V Ramsès VI Vallée Rois - Louxor (EG) - 2025-12-10 - 18.jpg](https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_18.jpg) | upper-lintel |

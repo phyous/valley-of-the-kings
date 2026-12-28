@@ -46,7 +46,11 @@ export async function plates(scene){
   }
   function finish(preview){
     image?.dispose()
-    const rank=({key})=>priority.includes(key)?priority.indexOf(key):50
+    const entrances=['upper-re','upper-guide','upper-b-sky','upper-b-script','upper-b-wall','upper-b-sun','upper-post','upper-lintel','upper-cartouche','upper-wing']
+    const rank=({key})=>{
+      if(preview&&key.startsWith('upper-'))return entrances.includes(key)?entrances.indexOf(key)-24:-1
+      return priority.includes(key)?priority.indexOf(key):50
+    }
     queue.sort((a,b)=>rank(a)-rank(b))
     let loading
     function upgrade(){

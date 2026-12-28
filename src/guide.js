@@ -1,3 +1,4 @@
+import { scan } from './scans.js'
 import { icon } from './icons.js'
 import entries from './entries.json'
 
@@ -49,6 +50,8 @@ export function reading(room,id,index){
       ${link(p.source,p.url)}
       <div class="eyebrow">Explore further</div>
       ${p.related.map(([text,url])=>link(text,url)).join('')}
+      ${link(...scan(id,p))}
+      <button id="seeArchive">Browse historical photographs ${icon('time')}</button>
     </div>
     </div>
     <div class="turn">
@@ -97,7 +100,10 @@ export function help(enhanced,air,reduced,showPins){
       <div><b>R</b> Reset the view</div>
       <div><b>Esc</b> Close a panel</div>
     </div>
-    <p>Start on the path above KV 9. Walk down the stairs or select Enter tomb to follow the path automatically. The open gate leads straight to Chamber E, skipping the upper corridors. Use the map to reach the overlook or jump to a tomb.</p>
+    <p>Start on the path above KV 9. Walk down the stairs or select Enter tomb to follow the path automatically. The open gate leads into Corridor B. Follow the three passages through to Chamber E or turn around to walk back into daylight. Use the map to reach the overlook or jump to a tomb.</p>
+    <h3>Through time</h3>
+    <p>Choose <b>Ancient</b> or press <b>T</b> to see an interpretation of the tomb around the time of burial. Tap again to return to the present. The clock opens a timeline with historical photographs. Select <b>Archive</b> and pinch to inspect the prints.</p>
+    <p>Colours are estimates from surviving paint. Some damage and later marks remain. For reading an inscription, use Today and check the linked record. In Tutankhamun’s tomb the four wall scans open in Factum’s viewer. Choose 3D there to see measured relief.</p>
     <h3>Follow the grain</h3>
     <p>Why would someone plant barley in a tomb? Start with <a href="#kv9/the-grain-gods-boat">two plants on a boat</a> in KV9. Compare <a href="#kv17/a-body-made-of-barley">the face of Osiris</a> in Seti’s tomb. Then read what the excavators found when they <a href="#kv62/a-mummy-that-sprouted">unwrapped a figure</a> in Tutankhamun’s treasury.</p>
     <h3>Picture settings</h3>

@@ -1,9 +1,10 @@
+import { timeline } from './time.js'
 import * as T from 'three'
 import { icon, icons } from './icons.js'
 import { stops, atlas, help, reading, stories } from './guide.js'
 import { soundscape } from './sound.js'
 import { objectView } from './object-view.js'
-import { threshold } from './threshold.js'
+import { threshold, outward } from './threshold.js'
 import { detailLayer } from './detail.js'
 import { dust } from './particles.js'
 import { readingLight } from './reading-light.js'
@@ -35,7 +36,7 @@ const stick=new T.Vector2(), velocity=new T.Vector2()
 const vec=new T.Vector3(), screen=new T.Vector3()
 const baseFov=()=>innerHeight>innerWidth*1.2?82:65
 const isOutside=()=>id==='valley'
-const locked=()=>loading || !modal.hidden || !panel.hidden
+const locked=()=>loading || time.open || !modal.hidden || !panel.hidden
 const home='valley'
 const loaders={
   kv9:()=>import('./kv9.js'),kv62:()=>import('./kv62.js'),kv17:()=>import('./kv17.js'),
@@ -48,6 +49,25 @@ let activeTouch, dragDistance=0, focusOverride=-1, interest=-1
 let guided=false,inView=false
 let hidden=false, lookChanged=true, viewKey='', cameraStationary=0
 
+const time=timeline(()=>{
+  const direction=camera.getWorldDirection(new T.Vector3())
+  const wall=Math.abs(direction.x)>Math.abs(direction.z)?
+    direction.x>0?'East':'West':direction.z>0?'South':'North'
+  return {id,z:camera.position.z,point:panel.hidden?null:room.points[readIndex],wall,source:room.detail?.source(camera)}
+},ancient=>{
+  if(!room)return
+  room.era?.(ancient)
+  if(!panel.hidden)adaptStory(ancient)
+  room.illuminate?.era(ancient)
+  room.detail?.era(ancient)
+  room.door?.era(ancient)
+  room.outside?.era(ancient)
+  room.scene.userData.refresh=true
+  canvas.dataset.era=ancient?'ancient':'today'
+  inspected=false
+  lookChanged=true
+})
+$('#compare').addEventListener('click',clearInput)
 function initRenderer(){
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
   if(!gl){
@@ -219,28 +239,31 @@ function followLink(){
 }
 async function visit(key,fromHistory=false,name){
   if(!Object.hasOwn(loaders,key))return
+  time.dismiss()
   if(!panel.hidden)closeReading(!fromHistory)
   if(!modal.hidden)hideModal()
   const entrance=key==='valley'&&name==='entrance'
   if(id===key&&room){
     room.entrance=entrance
     if(!fromHistory)setLink('#'+key+(entrance?'/entrance':''),true)
-    resetView();openLink(name);return
+    time.sync();resetView();openLink(name);return
   }
   const crossing=key==='kv9'&&name==='walk'&&room?.door
   const entering=!!crossing
+  const leaving=key==='valley'&&name==='exit'&&id==='kv9'
+  const lateral=camera.position.x
   const local=crossing?.local?.(camera.position)
-  const angle=entering?yaw-crossing.yaw:0
+  const angle=entering?yaw-crossing.yaw:yaw
   const tilt=pitch
   loading=true
   guided=false
   if(!entering){
-    veil.classList.remove('off')
+    if(!leaving)veil.classList.remove('off')
     clearInput()
   }
   try{
     const mod=await loaders[key]()
-    const nearby=key==='kv9'&&room?.door?await room.door.take():null
+    const nearby=key==='kv9'&&room?.door?await room.door.take():leaving?await room.outside.take():null
     const target=nearby||(key==='valley'?await mod.createValley(renderer):await mod.createRoom())
     dispose(room)
     id=key;room=target;room.entrance=entrance
@@ -253,13 +276,19 @@ async function visit(key,fromHistory=false,name){
       room.detail=detailLayer(room,id,renderer,compact)
       room.detail.enable(enhanced)
     }
+    if(id==='kv9')room.outside=outward(room,renderer,loaders.valley,dispose)
     room.dust=dust(room,id)
+    time.sync()
     resetResolution()
     resetView()
     if(entering){
-      setView([clamp(local.x,-.79,.79),1.9,5.22],angle,tilt)
+      setView(room.move(local.x,46.1),angle,tilt)
       focusOverride=-1
-      $('#area').textContent=room.where(0,5.22)
+      $('#area').textContent=room.where(0,46.1)
+    }
+    if(leaving){
+      const {x,z}=room.door.outside(lateral,.84)
+      setView(room.move(x,z,x,z),angle+room.door.yaw,tilt)
     }
     makeMarkers()
     sound.change(isOutside())
@@ -399,6 +428,11 @@ function interact(i=selected){
       zoom=1;project()
       return
     }
+    if(p.key==='kv9'&&Math.abs(local.x)<1.6&&local.z>.3&&local.z<19){
+      yaw=room.door.yaw
+      pitch=-.055
+      return visit('kv9',false,'walk')
+    }
     visit(p.key)
   }else openReading(i,zoom>=1.85&&inView&&i===selected)
 }
@@ -409,6 +443,17 @@ function step(dir){
   guided=false
   focusOverride=selected
   face(p.view,p.focus??p.at,isOutside()?1:1.03)
+}
+function adaptStory(ancient){
+  const p=room.points[readIndex]
+  const lead=panel.querySelector('.story')
+  if(!lead||!p.label.includes('visitors in Roman Egypt'))return
+  const greek=p.slug==='a-doctor-with-a-torch'
+  lead.textContent=ancient?(greek?
+    'Look at the gap beneath the seated gods. More than a thousand years will pass before a visitor named Pamonthes writes his name here twice. Switch off Ancient to see his Greek letters in red.':
+    'The plaster above the women’s heads has no Latin letters yet. Centuries from now a visitor called Januarius will use that space to tell us what he thought of the tomb. Switch off Ancient to find his three lines.'):
+    p.story.split('\n')[0]
+  fitIntro(panel.querySelector('aside'))
 }
 function openReading(i,keepZoom=false){
   clearInput()
@@ -427,8 +472,11 @@ function openReading(i,keepZoom=false){
   const aside=panel.querySelector('aside')
   const continued=!panel.hidden&&aside.classList.contains('expanded')
   panel.hidden=false
+  panel.append($('#eras'))
   body.classList.add('reading')
   aside.innerHTML=reading(room,id,readIndex)
+  adaptStory(body.classList.contains('ancient'))
+  $('#seeArchive').onclick=()=>{$('#compare').click();$('[data-time="1"]').click()}
   function expand(full){
     aside.classList.toggle('expanded',full)
     $('#continuation').hidden=!full
@@ -473,7 +521,7 @@ function setLight(n){
   lightMode=n
   const names=['Warm','Daylight','Torch']
   const b=$('#lightMode')
-  b.innerHTML=icon(n===2?'torch':'sun')+names[n]
+  b.innerHTML=icon(n===2?'torch':'sun')+'<span>'+names[n]+'</span>'
   b.setAttribute('aria-label',names[n]+' lighting. Switch to '+names[(n+1)%3])
   room.illuminate.setMode(n)
   aimLight()
@@ -492,6 +540,7 @@ function closeReading(updateLink=true){
   $('#photo').close()
   clearInput()
   panel.hidden=true
+  panel.after($('#eras'))
   body.classList.remove('reading')
   $('#notice').hidden=true
   room.illuminate.point(null)
@@ -611,7 +660,9 @@ function controls(){
   })
   addEventListener('keydown',e=>{
     if(e.altKey||e.metaKey||e.ctrlKey||loading||$('#photo').open)return
+    if(time.open)return
     const k=e.key.toLowerCase()
+    if(k==='t'&&modal.hidden&&!e.repeat){$('#ancient').click();return}
     if(e.target.matches?.('input[type="search"]')&&k!=='escape'&&k!=='tab')return
     if(modal.hidden&&['-','+','='].includes(k)){
       e.preventDefault();magnify(k==='-'?1/1.2:1.2);return
@@ -733,6 +784,9 @@ function walk(dt){
     focusOverride=-1
     travel+=dist
     sound.foot(dist)
+    if(id==='kv9'&&c.z>=46.09&&velocity.y>.12){
+      visit('valley',false,'exit');return
+    }
     if(isOutside()&&dist>0){
       const next=room.door.local(c)
       if(next.z<.17&&next.z>-.5&&Math.abs(next.x)<1.34){
@@ -757,7 +811,7 @@ function animate(now){
   if(delta<.001)return
   const dt=Math.min(delta,.10)
   lastFrame=now;totalTime+=dt
-  if(panel.hidden)walk(dt)
+  if(panel.hidden&&!time.open)walk(dt)
   if(loading)return
   const {x,y,z}=camera.position
   const key=[x,y,z,yaw,pitch,zoom,panel.hidden].join()
@@ -794,8 +848,9 @@ function animate(now){
   if(!lookChanged&&still&&(!animated||now-(room.lastDraw||0)<39))return
   if(!still){adaptiveResolution(delta);motionRatio=pixelRatio}
   room.door?.render(camera)
+  room.outside?.render(camera)
   room.illuminate?.resize(renderer)
-  room.update?.(totalTime,camera)
+  room.update?.(totalTime,camera,panel.hidden?null:room.points[readIndex])
   room.dust(totalTime,pixelRatio,zoom,animated)
   renderer.render(room.scene,camera)
   room.lastDraw=now

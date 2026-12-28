@@ -76,7 +76,7 @@ def align(key, base):
     factor=1.55
     if room=='kv9':
         factor=2.1
-        if name in ['boats','rites','passage','columns','guardians','amduat','spell','words','sun-disc','crossing','g-sky','h-sky','daylight','frontal']:
+        if name in ['boats','rites','passage','columns','guardians','amduat','spell','words','sun-disc','crossing','g-sky','h-sky','frontal']:
             factor=3.1
         if name in ['cedar','planks','coils','cobra','osiris','vulture','nut','gates','caverns']:
             factor=1.65
@@ -86,7 +86,11 @@ def align(key, base):
     if name in ['floor','limestone','wood','rock']:factor=1.1
     if key=="kv9/rock":factor=2.4
     W,H=round(w*factor),round(h*factor)
-    if key in CROPS:
+    if key.startswith('kv9/upper-'):
+        image=cv.imread(str(Path('work/upper/hi')/(name+'.png')))
+        if image is None:raise FileNotFoundError(key)
+        H,W=image.shape[:2]
+    elif key in CROPS:
         image=warp(room,CROPS[key],W,H)
         if key=='kv9/planks':
             image=cv.addWeighted(image,1,cv.GaussianBlur(image,(0,0),25),-1,104)

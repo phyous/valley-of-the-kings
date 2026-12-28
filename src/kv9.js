@@ -8,11 +8,24 @@ const clamp = T.MathUtils.clamp
 const mix = T.MathUtils.lerp
 const H = 3.68, F = 7.19, G = 10.46, span = 1.56
 const hallH=17.7, hallI=28.02, doorJ=33.29
-const floor = z => z > 0 ? min(.2,z*.06) :
+// Running from the threshold down the straight upper axis. The final
+// centimetres needed to join the pre-existing model are taken up in gate E.
+const approach = [
+  [46.42,1.67],[45.68,1.67],[33.02,.91],[30.74,.63],[29.98,.63],
+  [20.39,.63],[17.61,.41],[16.85,.41],[8.62,.41],[6.48,.2],[5.7,.2]
+]
+function upperFloor(z) {
+  for(let i=1;i<approach.length;i++){
+    const [a,y]=approach[i-1],[b,v]=approach[i]
+    if(z>=b)return mix(y,v,clamp((a-z)/(a-b),0,1))
+  }
+  return .2
+}
+const floor = z => z > 5.7 ? upperFloor(z) : z > 0 ? min(.2,z*.06) :
   z > -F ? z*2.72/F : z > -G ? -2.72+(z+F)*.51/(G-F) :
   z > -16.35 ? -3.23 : z > -28.8 ? -3.23+(z+16.35)*2.22/12.45 : -5.45
 const eye = z => 1.7 + floor(z)
-// In walking order from chamber E to the threshold of the burial chamber.
+// In walking order from corridor B to the threshold of the burial chamber.
 // Comparisons with other copies of a funerary book are identified in the story.
 const gallery = id => 'https://thebanmappingproject.com/images/' + id
 const met = id => 'https://www.metmuseum.org/art/collection/search/' + id
@@ -20,6 +33,94 @@ const ucl = path => 'https://www.ucl.ac.uk/museums-static/digitalegypt/' + path
 const book = (volume,page) =>
   'https://archive.org/details/the-egyptian-heaven-and-hell-vol-'+volume+'/page/'+page+'/mode/2up'
 const points = [
+  {
+    at:[-1.575,4.35,43.75], view:[.15,eye(43.65),43.65], zoom:1.27,
+    label:'Corridor B · entrance scene', title:'The king who changed hands',
+    kind:'Divine name', translation:'Re-Horakhty · Re, Horus of the two horizons',
+    story:'A visitor walking down from the glare of the valley would meet the sun again just inside the tomb. You can still make out the hooked beak of a falcon beneath the damaged round disk of the sun.\n\nThis is Re-Horakhty, the sun god who appears on the eastern horizon in the morning and disappears in the west at dusk. In the full scene, a king stands before him. Which king depends on when you arrived.\n\nThe artists first carved Ramesses V here. When Ramesses VI took over the tomb they had to change the portrait. Follow the survey photograph beyond this fragment and you can see how far the revisions went. Someone even went back to work on the king’s hand.',
+    source:'See the entrance scene in the Theban Mapping Project', url:gallery('16327jpg'),
+    related:[
+      ['Examine the changes to the king’s hand in close-up',gallery('16329jpg')],
+      ['Open Chabe01’s full photograph of the falcon god','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_3.jpg'],
+    ],
+  },
+  {
+    at:[-1.575,2.63,36.63], view:[.31,eye(36.71),36.71], zoom:1.47,
+    label:'Corridor B · painted figures', title:'When the doors close',
+    kind:'Parallel text', translation:'The sun brings light and breath to the gods inside their shrines.',
+    story:'What would a sunrise lasting only a few minutes feel like? The small upright figures in their separate compartments bring to mind a moving episode in the Book of Gates, the story of the sun’s journey through the night.\n\nIn that episode a serpent guards a row of closed shrines. Re, the sun god, hears weeping inside. He calls for the doors to open so his light can reach the gods and they can breathe again.\n\nThey greet him joyfully. Then he has to leave to bring morning to the living. The last sound in the story is the gods crying as their doors swing shut.',
+    source:'Explore the painted rows in Chabe01’s photograph', url:'https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_7.jpg',
+    related:[
+      ['Read what the gods hear when the sun moves on',book(2,111)],
+      ['Follow the sun through the gates of the night','https://en.wikipedia.org/wiki/Book_of_Gates'],
+    ],
+  },
+  {
+    at:[-2.14,3.12,26.63], view:[.64,eye(26.57),26.57], zoom:1.29,
+    label:'Corridor C · high recess', title:'Writing around a corner',
+    kind:'Architecture', translation:'The fourth hour of the Book of Gates continues into the south recess.',
+    story:'Above head height the wall suddenly retreats by more than half a metre. Stand in the middle of the passage and there is a matching opening across from you. What went on these high shelves?\n\nWe know much more about what the painters put inside them. On this side they carried the story of the fourth hour of night into the recess. Across the passage they were working on another account of the underworld called the Book of Caverns.\n\nThe lettering here comes from another photographed stretch of wall. The survey records an intriguing result of the original arrangement. To follow the writing through this passage a reader had to stop and peer inside.',
+    source:'Read the survey of corridor C and its two recesses', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
+    related:[
+      ['Compare the recess on the opposite wall',gallery('19172jpg')],
+      ['See the serpent that swallows the hours in this corridor',gallery('16568jpg')],
+    ],
+  },
+  {
+    at:[-1.58,3.66,22.42], view:[.2,eye(22.41),22.41], zoom:1.75,
+    label:'Corridor C · the measuring cord', title:'A field of your own',
+    kind:'Parallel text', translation:'Draw the cord tight and mark out the boundaries of the fields.',
+    story:'Even in paradise you would want to know where your neighbour’s field ended and yours began. Here, high on the wall, a team is already at work measuring the land.\n\nFollow the line through their hands and notice the loops of spare cord. In the Book of Gates twelve gods have the job of stretching that measuring line. The sun god orders them to lay out fields for the spirits who have passed judgment.\n\nFor a family depending on the coming harvest, a few paces of ground could make a real difference. The text gives the surveyors’ tool a remarkable meaning. In the land of the dead, the cord stands for justice itself.',
+    source:'Read the sun god’s instructions to the surveyors', url:book(2,150),
+    related:[
+      ['Trace the cord across Chabe01’s full photograph','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_11.jpg'],
+      ['Visit the fields in a painting at the Metropolitan Museum',met('548574')],
+    ],
+  },
+  {
+    at:[-1.58,3.03,23.20], view:[.04,eye(23.17),23.17], zoom:1.59, secondary:true,
+    label:'Corridor C · serpent bearers', title:'The serpent at the gate',
+    kind:'Parallel text', translation:'The serpent may reach the gateway but cannot go beyond it.',
+    story:'Two teams on this wall seem to be doing much the same job. Both grip something long and thin. The team above has a measuring cord. The nine wrapped figures below have their hands full of live snake.\n\nIn the Book of Gates the serpent can travel as far as the next gateway. To get through safely the sun god needs all nine guards to keep it there.\n\nHow do they keep up their strength through the night? The text gives these guards an extraordinary diet. Simply hearing the voice of the passing sun god is enough to feed them.',
+    source:'Read the orders given to the serpent bearers', url:book(2,145),
+    related:[
+      ['Compare the two long lines in the original photograph','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_11.jpg'],
+      ['Study the drawing of the bearers in the Book of Gates',book(2,141)],
+    ],
+  },
+  {
+    at:[-1.58,3.35,18.62], view:[.13,eye(18.78),18.78], zoom:1.54,
+    label:'Corridor C · judgment of Osiris', title:'A pig in court',
+    kind:'Parallel scene', translation:'Osiris presides as the deeds of the dead are weighed.',
+    story:'The little boat above the steps is sailing away from a courtroom. Its passengers are hard to see in the worn paint. Other copies of this scene give us a chance to catch up with them.\n\nIn the Book of Gates, Osiris, ruler of the dead, sits high above a flight of nine steps. A god stands on each step. At the top a balance weighs the deeds of someone who has died.\n\nAnd in the boat? A baboon wielding a stick drives a pig away from the court. An inscription on the stone coffin of an earlier king, Seti I, even supplies a name for the pig. It is called Eater of the Arm.',
+    source:'See the court scene recorded in this tomb', url:gallery('16557jpg'),
+    related:[
+      ['Read about the extraordinary passengers in the boat',book(2,161)],
+      ['Find the scene beside the doorway in the full photograph','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_13.jpg'],
+    ],
+  },
+  {
+    at:[-1.58,3.72,7.96], view:[.16,eye(8.23),8.23], zoom:1.93, secondary:true,
+    label:'Corridor D · royal inscription', title:'A bee above a king',
+    kind:'Royal title', translation:'Nesu-bity · King of Upper and Lower Egypt',
+    story:'A bee and a plant can tell you which of a king’s names you are about to read. Find the wings of the insect above the long oval enclosing the royal name.\n\nBeside the bee is a sedge, a plant associated with Upper Egypt, the southern Nile valley. The bee represented Lower Egypt, the broad river delta in the north.\n\nTogether they announce the ruler of both lands. The name that follows is the one he took on becoming king. His familiar personal name, Ramesses, had a different introduction, Son of Re.',
+    source:'Magnify the bee and plant on the original wall', url:'https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_15.jpg',
+    related:[
+      ['Explore the five titles of an Egyptian king','https://en.wikipedia.org/wiki/Ancient_Egyptian_royal_titulary'],
+      ['Compare both royal names of Ramesses VI','https://pharaoh.se/ancient-egypt/pharaoh/ramesses-vi/'],
+    ],
+  },
+  {
+    at:[-2.19,1.41,7.13], view:[.48,eye(7.18),7.18], zoom:1.96,
+    label:'Corridor D · low recess', title:'The beer that saved humanity',
+    kind:'Recorded text', translation:'The Book of the Heavenly Cow tells how Re withdrew to the sky.',
+    story:'You could walk straight past this little recess near the floor and miss the story of how the human race nearly came to an end. The survey records part of the Book of the Heavenly Cow here. The writing in this reconstruction comes from elsewhere in the tomb.\n\nIn the story, people rebel against the sun god Re. He sends his own eye to punish them. It takes the form of a ferocious goddess called Sekhmet, who comes close to killing everyone.\n\nThe gods find a way to save the survivors. They dye a lake of beer red as blood. Sekhmet drinks her fill and her fury subsides. Humanity survives, but Re leaves the earth to live in the sky.',
+    source:'Find the Book of the Heavenly Cow in the survey of corridor D', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
+    related:[
+      ['Read the story of the goddess and the red beer at UCL',ucl('religion/deitiescreation.html')],
+      ['Locate the low recesses on the measured plan of KV9','https://thebanmappingproject.com/sites/default/files/plans/KV09_0.pdf'],
+    ],
+  },
   {
     at:[2.07,2.92,5.23], focus:[2.07,2.69,5.17], view:[-.46,eye(4.67),4.67], zoom:1.2,
     label:'Chamber E · Book of Caverns', title:'The Mysterious One',
@@ -734,8 +835,17 @@ function visible(point, camera) {
   const {x,y,z} = camera.position
   const [tx,ty,tz] = point.at
   // The fronts of pillars and lintels face back toward the entrance.
-  if (abs(z-tz)>8.25 || (point.front && z<tz+.04)) return false
-  for(const [plane,width,h] of [[1.19,1.34,3.49],[0,1.34,3.49],[-F,span,.76],[-7.99,span,.51],[-9.83,1.34,.46],[-G,1.34,.46],
+  if (abs(z-tz)>(tz>30.74?10:8.25) || (point.front && z<tz+.04)) return false
+  // The two recessed inscriptions can only be seen through their mouths.
+  if(tx < -2.1 && tz>6.48){
+    const t=(-1.59-x)/(tx-x)
+    const depth=mix(z,tz,t), height=mix(y,ty,t)
+    const [near,far,low,high]=tz>17.61?[25.24,27.83,2.66,3.77]:[6.78,7.48,.51,1.71]
+    if(depth<near||depth>far||height<low||height>high)return false
+  }
+  for(const [plane,width,h] of [[46.42,1.38,5.27],[45.68,1.38,5.27],
+    [30.74,1.405,4.12],[29.98,1.405,4.12],[17.61,1.36,3.89],[16.85,1.36,3.89],
+    [6.48,1.37,3.72],[5.7,1.37,3.72],[1.19,1.34,3.49],[0,1.34,3.49],[-F,span,.76],[-7.99,span,.51],[-9.83,1.34,.46],[-G,1.34,.46],
     [-17.7,1.34,.08],[-18.31,1.34,.08],[-25.34,span,-.11],
     [-hallI,1.34,-1.77],[-28.8,1.34,-1.77]]){
     const t=(plane-z)/(tz-z)
@@ -757,7 +867,7 @@ const vertexShader = /* glsl */`
 `
 const fragmentShader = /* glsl */`
   uniform sampler2D surface;
-  uniform float varnish;
+  uniform float varnish, oilLamp;
   varying vec2 tex;
   varying vec3 wp, irradiance;
   void main(){
@@ -770,12 +880,15 @@ const fragmentShader = /* glsl */`
     // Keep view-dependent sheen faint on chalky pigment, stronger on varnish.
     float grazing=pow(1.-clamp(dot(n,v),0.,1.),4.);
     c += vec3(1.,.84,.69)*grazing*(.013+varnish*.052);
-    // Spill from the open doorway of the shortened visitor route.
-    float reach=1.-smoothstep(0.,4.8,5.7-wp.z);
-    float edge=abs(wp.x+.23*(5.7-wp.z));
-    float aperture=1.-smoothstep(.94,1.58,edge);
-    float skylight=reach*(.18+.88*aperture)*(1.-smoothstep(2.4,3.65,wp.y));
-    c*=irradiance+vec3(.79,.85,.98)*skylight;
+    // Diffuse daylight and a narrow band of direct sun through gate B.
+    float reach=1.-smoothstep(0.,8.6,46.42-wp.z);
+    float edge=abs(wp.x+.21*(46.42-wp.z));
+    float aperture=1.-smoothstep(1.15,1.46,edge);
+    float skylight=reach*(.16+.34*aperture)*(1.-smoothstep(3.9,5.5,wp.y));
+    // The light strips and the shadows of the railings belong to today.
+    // Retain a little contact shading beneath the travelling lamp.
+    vec3 indirect=mix(irradiance,vec3(.59,.51,.44),.84*oilLamp);
+    c*=indirect+vec3(.79,.85,.98)*skylight;
 
     c=mix(c,vec3(.25,.157,.087),.052*(1.-exp(-.007*d*d)));
     if(varnish>.5){
@@ -796,7 +909,7 @@ function light(x,y,z,type){
   const a=abs(x)
   const entry= z>0, lower=z<-F, offset=floor(z)
   const h= y-offset
-  const fade=exp(-max(0,z-5.3)*.10) * (z < -10.46 && z > -28 ? .88 : 1)
+  const fade=z < -10.46 && z > -28 ? .88 : 1
   let power=.5
   if (type==='ceiling'){
     if (entry || lower) {
@@ -849,6 +962,23 @@ function light(x,y,z,type){
     power=.52+.13*cos(z*1.56)+.09*gaussian((a-.8)/.24)
     if(a>1.02) power*=1.7
   }
+  if(z>5.7){
+    const portal=min(abs(z-6.08),abs(z-17.23),abs(z-30.36),abs(z-46.05))
+    const recessDepth=max(0,a-1.59)
+    const pool=.53+.47*cos((z-6.12)*1.27)
+    if(type==='wall'){
+      power=.49+.17*pool+1.09*gaussian((h-.49)/.89)+.79*gaussian((h-3.49)/.44)
+      power*=1-.36*gaussian((portal-.38)/.23)
+      power*=1-.55*gaussian(h/.3)
+    }
+    if(type==='ceiling')power=.58+.13*pool+.98*gaussian((1.58-a)/.46)
+    if(type==='portal')power=.88+.43*gaussian((h-2.86)/.91)
+    if(type==='reveal')power=.36+.29*gaussian(h-1.97)
+    if(type==='niche')power=.62+.22*gaussian(h-2.4)
+    if(type==='sky')power=12
+    power*=1-.57*(1-exp(-6*recessDepth))
+    if(type!=='portal'&&type!=='sky'&&type!=='rim')power*=1-.31*gaussian(portal/.54)
+  }
   if(type==='wood')power*=1-.62*gaussian(h/.24)*gaussian((a-.9)/.2)
   if(type==='photo')power=1.1
   const p=power*fade*.79
@@ -858,7 +988,7 @@ function light(x,y,z,type){
 
 // Build indexed grids in world coordinates. Static illumination, falloff and
 // contact shadows sit on vertices so a phone can render each plate in one draw.
-async function model(scene,preview) {
+async function model(scene,preview,oilLamp) {
   const batches = new Map()
   let seed=107
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
@@ -870,8 +1000,9 @@ async function model(scene,preview) {
     const length=Math.hypot(x1-x0,z1-z0)
     const nx=max(1,ceil(length*steps))
     const ny=max(1,ceil(max(abs(t0-b0),abs(t1-b1))*steps))
-    const b=batches.get(name) || {pos:[],uv:[],rgb:[],ix:[]}
-    batches.set(name,b)
+    const group=type==='rim'?'rim':name
+    const b=batches.get(group) || {pos:[],uv:[],rgb:[],ix:[]}
+    batches.set(group,b)
     const start=b.pos.length/3
     for(let iy=0;iy<=ny;iy++){
       const v=iy/ny
@@ -910,7 +1041,7 @@ async function model(scene,preview) {
   wall('gates',-2.08,5.7,1.19,3.87,1.07)
   wall('caverns',2.08,1.19,5.7,3.87,1.07)
   for(const s of [-1,1]){
-    wall('columns',2.08*s,5.7,1.19,1.07,.1,'wall',{uv:[0,.69,1,1]})
+    wall('columns',2.08*s,5.7,1.19,1.07,.035,'wall',{uv:[0,.69,1,1]})
     front(s<0?'jamb-l':'jamb-r',1.19,s<0?-2.08:1.34,s<0?-1.34:2.08,3.87,0)
     front('columns',0,s<0?-1.34:4.2,s<0?-4.2:1.34,H)
     wall('columns',1.34*s,1.19,0,3.49,-.15)
@@ -969,10 +1100,6 @@ async function model(scene,preview) {
     front('columns',-G,s*span,s*1.34,.5,-3.3)
     wall('columns',1.34*s,-9.83,-G,.45,-3.3)
     wall(s<0?'boats':'rites',s*span,s<0?-G:-17.7,s<0?-17.7:-G,.5,-3.4,'wall',{uv:[0,0,1.5,1]})
-    front('columns',5.7,s<0?-1.34:2.08,s<0?-2.08:1.34,3.87)
-    wall('columns',1.34*s,5.7,6.46,3.61)
-    front('jamb-l',6.46,1.34*s,span*s,3.87)
-    wall(s<0?'guardians':'columns',s*span,6.46,15.8,3.87,0,'wall',{uv:[0,0,2,1]})
   }
   front('frontal',-9.83,-1.34,1.34,.51,.45)
   front('frontal',-G,-1.34,1.34,.5,.45)
@@ -980,11 +1107,84 @@ async function model(scene,preview) {
   lid('vulture',-span,span,-7.99,-9.83,.51,.51,'ceiling',{uv:[1,.82,0,0]})
   lid('crown',-1.34,1.34,-9.83,-G,.45)
   lid('g-sky',span,-span,-17.7,-G,.5)
-  front('crown',5.7,1.34,-1.34,3.87,3.61)
-  front('crown',6.46,-1.34,1.34,3.87,3.61)
-  lid('frontal',-1.34,1.34,5.7,6.46,3.61)
-  lid('night',-span,span,6.46,15.8,3.87,3.87,'ceiling',{uv:[0,0,1,2]})
-  front('daylight',15.8,span,-span,3.87,0,'photo')
+  // The sloping ceiling of B levels out in C and D. The short ramps at the
+  // ends of the corridors descend independently of the ceiling.
+  const bTop=z=>mix(4.47,5.51,(z-30.74)/14.94)
+  const ceiling=z=>z>30.73?bTop(z):z>17.6?4.28:4.06
+  function gate(a,b,w,opening,wa,wb,ha,hb) {
+    const f=floor(a), y=f+opening
+    for(const s of [-1,1]){
+      if(wa)front('upper-post',a,s<0?-wa:w,s<0?-w:wa,ha,f,'portal')
+      front('upper-post',b,s<0?-w:wb,s<0?-wb:w,hb,f,'portal')
+      wall('upper-cartouche',w*s,a,b,y,f,'reveal',{uv:[.33,0,.61,1]})
+    }
+    if(wa)front('upper-lintel',a,-w,w,ha,y,'portal')
+    front('upper-lintel',b,w,-w,hb,y,'portal')
+    lid('upper-wing',-w,w,a,b,y,y,'portal')
+  }
+  gate(46.42,45.68,1.38,3.60,0,1.585,0,5.51)
+  gate(30.74,29.98,1.405,3.49,1.585,1.59,4.47,4.28)
+  gate(17.61,16.85,1.36,3.48,1.59,1.59,4.28,4.06)
+  gate(6.48,5.7,1.37,3.52,1.59,2.08,4.06,3.87)
+  // Backs of the upper gate and the daylight at the head of the ramp.
+  for(const s of [-1,1])wall('rock',s*1.38,46.42,49,6,1.67,'wall')
+  lid('rock',-1.38,1.38,46.42,49,1.67,2,'floor')
+  lid('rock',-1.38,1.38,46.42,49,5.27,6,'sky')
+  front('rock',49,1.38,-1.38,6,1.67,'sky')
+
+  lid('upper-b-sky',-1.585,1.585,45.68,30.74,5.51,4.47,'ceiling',{uv:[0,0,1,4]})
+  lid('upper-c-sky',-1.59,1.59,29.98,17.61,4.28,4.28,'ceiling',{uv:[0,0,1,4]})
+  lid('upper-d-sky',-1.59,1.59,16.85,6.48,4.06,4.06,'ceiling',{uv:[0,0,1,2]})
+
+  // Rectified fragments follow the books on the two walls. Where the
+  // photographs stop at the modern railing the lower band uses donor stone.
+  function panel(s,a,b,name,uv=[0,0,1,1],base=1){
+    const x=s*(a>30.74?1.585:1.59)
+    const top=[ceiling(a),ceiling(b)], low=[floor(a),floor(b)]
+    const bottom=top.map(v=>v-2.89)
+    wall(name.startsWith('@')?name.slice(1):'upper-'+name,x,a,b,top,bottom,'wall',{uv,base})
+    wall('columns',x,a,b,bottom,bottom.map(v=>v-.38),'wall',{uv:[0,.77,(a-b)/2.7,.975],base:.91})
+    wall('rock',x,a,b,bottom.map(v=>v-.38),low,'wall',{uv:[0,0,(a-b)/2,1],base:.73})
+  }
+  panel(-1,45.68,44.62,'cartouche',[.24,0,.7,1])
+  panel(-1,44.62,41.88,'re')
+  panel(-1,41.88,38.11,'b-wall')
+  panel(-1,38.11,34.21,'sleepers')
+  panel(-1,34.21,30.74,'b-script')
+  panel(1,45.68,43.18,'guide')
+  panel(1,43.18,39.56,'b-sun')
+  panel(1,39.56,36.07,'b-script')
+  panel(1,36.07,32.02,'inset')
+  panel(1,32.02,30.74,'cartouche',[.14,0,.73,1])
+  // C has a pair of high horizontal recesses. D's narrower pair is low
+  // beside the final ramp. Return surfaces and soffits are real geometry.
+  function niche(s,a,b,lo,hi,depth,back,above,below) {
+    const x=s*1.59, inner=x+s*depth
+    const low=hi<2
+    wall(above,x,a,b,[ceiling(a),ceiling(b)],hi,'wall',{uv:low?[.23,0,.42,1]:[0,0,1,.41]})
+    wall(below,x,a,b,lo,[floor(a),floor(b)],'wall',{uv:[0,.46,1,1]})
+    wall(back,inner,a,b,hi,lo,'niche',{uv:low?[.26,.24,.52,.86]:[0,.21,1,.88]})
+    for(const z of [a,b])front('rock',z,x,inner,hi,lo,'niche')
+    for(const y of [lo,hi])lid('rock',x,inner,a,b,y,y,'niche')
+  }
+  for(const s of [-1,1]){
+    panel(s,29.98,27.83,s<0?'serpent':'b-script')
+    niche(s,27.83,25.24,2.66,3.77,.56,s<0?'upper-inset':'columns','columns','upper-b-script')
+    niche(s,7.48,6.78,.51,1.71,.61,'columns',s<0?'upper-praise':'columns','rock')
+    panel(s,6.78,6.48,'post')
+  }
+  panel(-1,25.24,20.36,'court')
+  panel(-1,20.36,19.36,'cartouche',[.24,0,.7,1])
+  panel(-1,19.36,17.61,'osiris')
+  panel(1,25.24,21.71,'inset')
+  panel(1,21.71,18.61,'@columns',[0,.02,1,.81])
+  panel(1,18.61,17.61,'name',[.25,0,.76,1])
+  panel(-1,16.85,12.46,'praise')
+  panel(-1,12.46,8.48,'court',[.18,0,1,1])
+  panel(-1,8.48,7.48,'name',[.25,0,.76,1])
+  panel(1,16.85,14.78,'rod')
+  panel(1,14.78,10.56,'captives')
+  panel(1,10.56,7.48,'@columns',[0,0,1,.78])
   // Gate H and the pitched second descent. The step in the ceiling below
   // KV12 follows the longitudinal section in sheet 1 of the TMP survey.
   front('gate-h',-hallH,-span,span,.5,.08)
@@ -1017,17 +1217,21 @@ async function model(scene,preview) {
 
   // The timber ramp stays on the measured gradient. Battens and the balustrade
   // form separate geometry so close passes and oblique views keep their depth.
-  const sections=[15.8,5.7,0,-F,-G,-16.35,-28.8,-33.84]
+  const sections=[...approach.map(([z])=>z),0,-F,-G,-16.35,-28.8,-33.84]
   for(let j=0;j<sections.length-1;j++){
     const start=sections[j],end=sections[j+1],length=start-end
     const n=ceil(length/.33), nPosts=ceil(length/.43)
     const y0=floor(start),y1=floor(end)
-    lid('rock',-2.08,2.08,start,end,y0-.055,y1-.055,'floor',{uv:[0,0,2,16]})
+    // Run the limestone continuously beneath the removable deck. Let the
+    // edges disappear into the walls, including the wider chamber E.
+    const level=z=>floor(z)+(z>5.7?.004:.009)
+    const side=start<=0&&start>-F?span:2.09
+    lid('rock',-side,side,start,end,level(start),level(end),'floor',{uv:[-side*.58,-start*.65,side*.58,-end*.65]})
     for(let i=0;i<10;i++){
       const x=-1+.2*i, t=rnd()
       lid('planks',x,x+.198,start,end,y0+.073,y1+.073,'wood',{uv:[i/10,t/9,(i+1)/10,length/3.9+t/9],base:.94+.12*rnd(),steps:7})
     }
-    if(j===2 || j===5)for(let i=0;i<n;i++){
+    if(start===0 || start===-16.35)for(let i=0;i<n;i++){
       const z=mix(start,end,(i+.45)/n), y=floor(z)
       front('planks',z,-1,1,y+.102,y+.072,'wood',{base:.34,steps:2})
       lid('planks',-1,1,z,z-.065,y+.102,y+.102-.065*(y0-y1)/length,'wood',{base:1.33,steps:2,uv:[0,.48,1,.499]})
@@ -1053,8 +1257,8 @@ async function model(scene,preview) {
       lid('rock',s*1.22,s*1.27,start,end,y0+.025,y1+.025,'rim',{steps:1,base:2})
     }
   }
-  // Visitor barriers terminate the walk beside the two photographic views.
-  for(const z of [5.92,-33.47]){
+  // Barrier at the sightline into the burial chamber.
+  for(const z of [-33.47]){
       const y=floor(z)
       front('cedar',z,-1,1,y+1.06,y+1,'wood')
       lid('cedar',-1,1,z-.043,z+.043,y+1.06,y+1.06,'wood')
@@ -1064,7 +1268,8 @@ async function model(scene,preview) {
       }
   }
   const textures=await plates(scene)
-  await Promise.all([...batches].map(async ([key,b])=>{
+  await Promise.all([...batches].map(async ([batch,b])=>{
+    const key=batch==='rim'?'rock':batch
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.Float32BufferAttribute(b.pos,3))
     geometry.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2))
@@ -1072,11 +1277,12 @@ async function model(scene,preview) {
     geometry.setIndex(b.ix)
     const map=await textures.create(key)
     const material=new T.ShaderMaterial({
-      uniforms:{surface:{value:map},varnish:{value:key==='cedar'?1:0}},
+      uniforms:{surface:{value:map},oilLamp,varnish:{value:key==='cedar'?1:0}},
       vertexShader,fragmentShader, side:T.DoubleSide
     })
     const mesh=new T.Mesh(geometry,material)
     mesh.name='KV9 · '+key
+    mesh.userData.modern=batch==='rim'||key==='planks'||key==='cedar'
     scene.add(mesh)
     textures.defer(key,material.uniforms.surface)
   }))
@@ -1086,14 +1292,20 @@ async function model(scene,preview) {
 export async function createRoom(preview=false){
   const scene=new T.Scene()
   scene.background=new T.Color(0x160f0a)
-  const textures=await model(scene,preview)
+  const oilLamp={value:0}
+  const textures=await model(scene,preview,oilLamp)
   return {
     ...textures,
     scene,points,spawn:[0,eye(.12),.12],yaw:0,pitch:-.08,area:'Pillared hall',visible,
+    era(ancient){
+      oilLamp.value=Number(ancient)
+      for(const mesh of scene.children)if(mesh.userData.modern)mesh.visible=!ancient
+      scene.userData.refresh=true
+    },
     move(x,z){
-      z=clamp(z,-32.94,5.3)
+      z=clamp(z,-32.94,46.1)
       return [clamp(x,-.79,.79),eye(z),z]
     },
-    where(x,z){return z>1.19?'Chamber E':z<-hallI?'Chamber I':z<-hallH?'Corridor H':z<-G?'Corridor G':z<-F?'Lower passage':'Pillared hall'}
+    where(x,z){return z>30.74?'Corridor B':z>17.61?'Corridor C':z>6.48?'Corridor D':z>1.19?'Chamber E':z<-hallI?'Chamber I':z<-hallH?'Corridor H':z<-G?'Corridor G':z<-F?'Lower passage':'Pillared hall'}
   }
 }

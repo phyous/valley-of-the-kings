@@ -56,3 +56,21 @@ for(const file of files('finds')){
   assert(object.every((d,i)=>d>=preview[i]*2),file)
 }
 console.log(files('finds').length,'full-size object and excavation photographs')
+
+// Every painted plate has a local illumination estimate for the reconstruction.
+// No runtime request should depend on a private archive or a missing file.
+for(const key of Object.keys(plates)){
+  if(!/\/(limestone|floor|wood|stair|rock|planks|cedar|threshold)$/.test(key))dimensions('grounds/'+key)
+}
+const originals=JSON.parse(readFileSync('src/photos.json','utf8'))
+for(const name of readdirSync(root+'parallax')){
+  const key='kv9/'+name.replace(/\.png$/,'')
+  assert.equal(originals[key]?.length,2,key)
+  assert.equal(readFileSync(root+'parallax/'+name).toString('ascii',1,4),'PNG')
+}
+const archive=JSON.parse(readFileSync('src/archive.json','utf8'))
+for(const [key,url] of Object.entries(archive)){
+  assert.match(url,/^https:\/\//)
+  dimensions('archive/'+key)
+}
+console.log(Object.keys(archive).length,'historical images and',Object.keys(originals).length,'surface photograph records')

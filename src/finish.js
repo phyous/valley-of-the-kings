@@ -29,6 +29,48 @@ uniform bool detailed;
 uniform float tileScale;
 #define PAINTED_SURFACE
 vec3 photograph;
+uniform sampler2D plaster, parallax;
+uniform bool hasGround, hasParallax;
+uniform float mineral;
+vec2 reliefSlope;
+vec3 restorePaint(vec3 ink,vec2 st){
+  // Work in approximate perceptual space. Remove the local cast of the
+  // plaster, then separate chalk, carbon, ochre and blue-green pigment.
+  vec3 ground=hasGround ? texture2D(plaster,st).rgb : vec3(.91,.84,.74);
+  vec3 c=sqrt(max(ink,vec3(0.)))*vec3(.96,.925,.85)/max(ground,vec3(.55));
+  float density=dot(c,vec3(.25,.62,.13));
+  float red=smoothstep(.055,.23,c.r-c.g);
+  float gold=smoothstep(.064,.28,c.g-c.b);
+  float blue=smoothstep(.015,.15,c.b-c.r);
+  float turquoise=smoothstep(.03,.16,c.g-c.r);
+  float ochre=max(red,gold);
+  vec3 neutral=vec3(1.,.968,.878);
+  float base=smoothstep(.24,.84,density);
+  vec3 lime=mix(vec3(.071,.063,.059),neutral,base);
+  vec3 rich=clamp(vec3(density)+(c-density)*1.42,0.,1.);
+  rich=mix(rich,vec3(.83,.245,.107)*(.53+.74*density),red*.67);
+  rich=mix(rich,vec3(.97,.68,.104)*(.35+.86*density),gold*(1.-red)*.83);
+  rich=mix(rich,vec3(.052,.34,.69)*(.45+1.02*density),blue*.76);
+  rich=mix(rich,vec3(.04,.613,.53)*(.56+.87*density),turquoise*(1.-blue)*.82);
+  vec3 paint=mix(lime,rich,smoothstep(.0,.55,max(ochre,max(blue,turquoise))));
+  // Preserve linework and changes of hand at every level of magnification.
+  paint=mix(c,paint,mineral==2.?.46:.76);
+  if(mineral==3.){
+    // Two later red signatures over a lost patch in Corridor G. Leave
+    // the underlying lacuna blank instead of conjecturing signs.
+    vec2 q=vec2(st.x,1.-st.y);
+    vec2 a=abs((q-vec2(.640,.523))/vec2(.094,.032));
+    vec2 b=abs((q-vec2(.756,.594))/vec2(.062,.036));
+    float edge=min(max(a.x,a.y),max(b.x,b.y));
+    float mask=1.-smoothstep(.77,1.39,edge);
+    // Neutralise the red pigment locally, preserving the stone around
+    // and between strokes. Do not extend a smooth fill over the scene.
+    float stroke=smoothstep(.045,.145,c.r-c.g)*(.43+.57*(1.-base));
+    vec3 plasterColour=neutral*(.71+.24*density);
+    paint=mix(paint,plasterColour,mask*(.24+.76*stroke));
+  }
+  return max(paint*paint,vec3(.001));
+}
 vec4 readTile(sampler2D plate, vec2 coords){
   vec4 original=texture2D(plate,coords);
   if(!detailed)return original;
@@ -47,12 +89,21 @@ vec4 readTile(sampler2D plate, vec2 coords){
 }
 vec4 pigmentSample(sampler2D imageMap,vec2 pointUV){
   vec4 sampled=readTile(imageMap,pointUV);
+  vec2 st=pagePosition(pointUV)/plateSize.xy;
+  st.y=1.-st.y;
+  reliefSlope=vec2(0.);
+  if(hasParallax){
+    vec3 slope=texture2D(parallax,st).rgb;
+    reliefSlope=(slope.rg-.502)*slope.b;
+  }
+  if(mineral>.5)sampled.rgb=restorePaint(sampled.rgb,st);
   photograph=sampled.rgb;
   return sampled;
 }
 `
 
 export function finish(mat,uniforms){
+  mat.needsUpdate=true
   const before=mat.onBeforeCompile
   const key=mat.customProgramCacheKey()
   mat.customProgramCacheKey=()=>key+'-photographs'

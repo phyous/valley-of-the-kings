@@ -1,6 +1,6 @@
 // Object photographs use separate full-size files so reading a story costs
 // only the preview. Keep the detail under the pointer fixed as scale changes.
-export function objectView(dialog){
+export function zoomable(dialog,limit=4){
   const viewport=dialog.querySelector('.object-view')
   const image=dialog.querySelector('img')
   const reset=dialog.querySelector('.scale')
@@ -18,7 +18,7 @@ export function objectView(dialog){
     const rect=viewport.getBoundingClientRect()
     const u=clientX==null?0:clientX-rect.left-rect.width/2
     const v=clientY==null?0:clientY-rect.top-rect.height/2
-    const next=Math.max(1,Math.min(4,to))
+    const next=Math.max(1,Math.min(limit,to))
     x=u+(x-u)*next/scale
     y=v+(y-v)*next/scale
     scale=next
@@ -46,8 +46,6 @@ export function objectView(dialog){
   dialog.querySelector('.less').onclick=()=>zoom(scale/1.5)
   dialog.querySelector('.more').onclick=()=>zoom(scale*1.5)
   reset.onclick=()=>zoom(1)
-  dialog.querySelector('.close').onclick=()=>dialog.close()
-  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
   dialog.onkeydown=e=>{
     if(e.key==='+'||e.key==='=')zoom(scale*1.5)
     else if(e.key==='-')zoom(scale/1.5)
@@ -60,14 +58,25 @@ export function objectView(dialog){
     draw()
   }
   new ResizeObserver(draw).observe(viewport)
-  dialog.onclose=()=>{fingers.clear();image.removeAttribute('src')}
+  return ()=>{
+    fingers.clear()
+    zoom(1)
+  }
+}
+
+export function objectView(dialog){
+  const fit=zoomable(dialog)
+  const image=dialog.querySelector('img')
+  dialog.querySelector('.close').onclick=()=>dialog.close()
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+  dialog.onclose=()=>{fit();image.removeAttribute('src')}
   return (point,preview)=>{
     image.alt=point.caption
-    image.onload=draw
+    image.onload=fit
     image.onerror=()=>{image.onerror=null;image.src=preview}
     image.src=import.meta.env.BASE_URL+'objects/'+point.image+'.webp'
     dialog.querySelector('p').textContent=point.caption
     dialog.showModal()
-    zoom(1)
+    fit()
   }
 }

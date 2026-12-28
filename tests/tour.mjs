@@ -67,9 +67,9 @@ async function tour(mobile) {
   await click('#audio')
   assert.equal(await page.locator('#audio').getAttribute('aria-pressed'),'true')
   await click('#audio')
-  for (const [id,title,n] of [['kv9','Ramesses',64],['kv17','Seti I',46],['kv62','Tutankhamun',50]]) {
+  for (const [id,title,n] of [['kv9','Ramesses',72],['kv17','Seti I',46],['kv62','Tutankhamun',50]]) {
     if(id!=='kv9')await destination(id,title)
-    assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:46,kv17:20,kv62:7})[id])
+    assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:66,kv17:21,kv62:7})[id])
     assert(await page.locator('.mark:visible').count()<=(mobile?1:2))
     await click('#explain')
     assert(!await page.locator('#continuation').isVisible())
