@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {cheek} from './entry-stone.js'
+import {cheek,cap} from './entry-stone.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -230,18 +230,16 @@ export function buildSite(scene,ground,path,props,rocks,relief){
         scene.add(new T.Mesh(cheek(side,half,brow,local,top,relief),props))
         box(side*(half+.42),0,brow*.5,.69,8,brow+.008,plaster,true,0,t=>[-2.6,top(t)])
         box(side*(half+.375),0,(brow+l+.23)*.5,.75,8,l+.25-brow,plaster,true,0,t=>[-2.6,top(t)])
-        // Individually bedded capstones, with a small overhang and a worn lip.
+        // The backing and individual bedding heights continue under a
+        // weathered mortar cap. Preserve the deterministic site sequence.
+        const beds=[]
         for(let a=0;a<brow;){
-          let b=Math.min(brow,a+.65+.56*detail())
-          if(brow-b<.31)b=brow
-          const width=.825+.037*detail(),h=.083+.03*detail()
-          const lift=.018*(detail()-.5)
-          box(side*(half+.354),0,(a+b)/2,width,h,b-a-.001,stone,false,0,t=>{
-            const y=top(t)+lift+.007*Math.cos(4.2*t+side)
-            return [y-h*.55,y+h*.45]
-          })
-          a=b
+          let end=Math.min(brow,a+.65+.56*detail())
+          if(brow-end<.31)end=brow
+          beds.push({end,wear:detail(),scale:detail(),raise:.009*(detail()-.5),tint:detail()})
+          a=end
         }
+        scene.add(new T.Mesh(cap(side,half,brow,local,top,beds),props))
         const width=(w-doorW)/2
         box(side*(doorW+width)*.5,.35,l+.116,width+.035,5.71,.34,plaster,true)
         // Working opening between two folded grille leaves. Keep daylight
@@ -528,13 +526,14 @@ function scatter(scene,mat,ground,path,rnd){
         const x=ex+along*a+across*b,z=ez+along*b-across*a
         const h=(top-ground(x,z)+1.42)*.68
         const yaw=Math.atan2(-a,-b)
-        place(x,top-h,z,width,h,depth,yaw+(rnd()-.5)*1.31,.24,.96)
+        // A recessed backing behind the continuous relief in banks().
+        place(x,top-h-2.45,z,width,h,depth,yaw+(rnd()-.5)*1.31,.24,.96)
         // Interlock the shoulders of the outcrop with the sloping bank.
         for(const side of [-1,1]){
           const offset=(1.06+.66*rnd())*side
           const u=x+a*offset*depth+b*width*.47,v=z+b*offset*depth-a*width*.47
           const base=ground(u,v),rise=1.34+.45*(top-base)
-          place(u,base+.14*rise,v,width*1.15,rise*.83,depth*.95,yaw+rnd(),.28,.89)
+          place(u,base-.20*rise,v,width*1.15,rise*.83,depth*.95,yaw+rnd(),.28,.89)
         }
       }
     }

@@ -90,20 +90,44 @@ struct Ray{
   return hit.t!=-1;
  }
 };
-struct Source {V p,c;float radius;bool up;};
+struct Source {V p,c;float radius;bool up;float share=1;};
 vector<Source> lights;
 void lamp(float x,float y,float z,float power,float radius=.48f,bool up=true,V c={1,.776f,.536f}){
  lights.push_back({{x,y,z},c*power,radius,up});
 }
+// Height of the KV9 visitor route. Evaluate at each sample so a wide
+// source follows changes in pitch without disappearing under the floor.
+float ground(float z){
+ constexpr float path[][2]={{45.68,1.67},{33.02,.91},{30.74,.63},{20.39,.63},
+  {17.61,.41},{8.62,.41},{6.48,.2},{3.333,.2},{0,0},{-7.19,-2.72},
+  {-10.46,-3.23},{-16.35,-3.23},{-28.8,-5.45},{-31.5,-5.55},{-33.29,-5.63},{-33.83,-5.66}};
+ auto prev=path[0];
+ for(auto point:path){
+  if(z>=point[0]){
+   if(prev==point)return point[1];
+   return point[1]+(prev[1]-point[1])*(z-point[0])/(prev[0]-point[0]);
+  }
+  prev=point;
+ }
+ return prev[1];
+}
 void rig(string id){
  if(id=="kv9"){
-  auto ground=[](float z){
-   return z>30?.63f+(z-30)*.067f:z>17?.60f:z>6?.4f:z>0?.2f:z>-7.19?z*.3783f:z>-10.46?-2.72f+(z+7.19f)*.156f:z>-16.35?-3.23f:z>-28.8?-3.23f+(z+16.35f)*.178f:z>-31.5?-5.45f+(z+28.8f)*.03704f:-5.55f+(z+31.5f)*.0447f;
-  };
   for(float s:{-1.f,1.f}){
+   // Approximate the long diffused uplights on either side of the deck
+   // with equal-area strata across their virtual emitting strips. A single
+   // point per 2.42 m projected a repeated, razor-sharp rail onto the roof.
+   // Stagger samples across the width so the same few rays don't line up
+   // with a post. Trace each sample before applying its radiometric weight.
+   constexpr int samples=24;
    for(float z=44.63;z>-33;z-=2.42f){
     if(z<0&&z>-7.19)continue;
-    lamp(s*1.14f,ground(z)+.22f,z,1.56f,.64f);
+    for(int j=0;j<samples;j++){
+     float u=(j+.5f)/samples-.5f,v=((7*j)%samples+.5f)/samples-.5f;
+     float along=z+2.42f*v;
+     lamp(s*(1.14f+.24f*u),ground(along)+.22f,along,1.56f,.64f);
+     lights.back().share=1.f/samples;
+    }
    }
    for(float z:{-2.22f,-4.99f})for(float t:{-1.f,1.f}){
     lamp(s*2.1f,.198f,z+t*.679f,1.45f,.50f);
@@ -113,6 +137,16 @@ void rig(string id){
     lamp(s*3.78f,.19f,z,1.3f);
     lamp(s*1.22f,ground(z)+.23f,z,1.21f);
    }
+   // Low-level strips either side of the display and the raised ledges in J.
+   for(float z:{-37.65f,-39.55f,-41.7f}){
+    lamp(s*6.06f,-4.31f,z,2.2f,.92f);
+    lamp(s*2.72f,-4.38f,z,1.8f,.81f);
+   }
+   for(float z:{-42.49f,-43.67f,-44.68f}){
+    lamp(s*1.04f,-5.16f,z,1.40f,.72f);
+   }
+   lamp(s*1.13f,-5.58f,-35.24f,1.51f,.70f);
+   lamp(s*.81f,-5.92f,-44.61f,2.95f,.94f);
    lamp(s*1.72f,.24f,-6.68f,1.88f);
    lamp(s*.93f,3.32f,46.09f,8.f,1.14f,false,{.81f,.91f,1.06f});
   }
@@ -167,6 +201,7 @@ void direct(int k){
   if(amount*l.c.x<.002f)continue;
   Hit h{r-.01f};
   if(Ray(p+n*(cosine<0?-.004f:.004f),d).traverse<true>(0,h))continue;
+  amount*=l.share;
   colour+=l.c*amount;
   axis+=d*(l.c.x*amount);
  }
@@ -233,7 +268,9 @@ int main(int argc,char **argv){
  secondary.resize(pos.size());sky.resize(pos.size());
  for(auto p:pos){
   V colour=id=="kv62"?V{.724f,.532f,.297f}:V{.71f,.608f,.497f};
-  if(!ancient&&id=="kv9"&&abs(p.x)<1.08)colour={.35f,.194f,.104f};
+  // The wood is below handrail height. Reflecting the centre of the roof
+  // as timber would reintroduce a darker band in the diffuse field.
+  if(!ancient&&id=="kv9"&&abs(p.x)<1.08&&p.y<ground(p.z)+1.1f)colour={.35f,.194f,.104f};
   if(id=="kv17"&&p.y>3.03)colour={.184f,.228f,.326f};
   reflectance.push_back(colour);
  }

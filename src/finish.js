@@ -15,10 +15,17 @@ vec2 pagePosition(vec2 uv){
   vec2 xy=clamp(uv,0.,1.);
   if(wrapping>1.5)xy=1.-abs(mod(uv,2.)-1.);
   else if(wrapping>.5)xy=fract(uv);
-  return min(vec2(xy.x,1.-xy.y)*plateSize.xy,plateSize.xy-.001);
+  return min(vec2(xy.x,1.-xy.y)*plateSize.xy,plateSize.xy-.125);
+}
+// On Metal an exact grid such as 3960 / 1320 can round just above 3.
+// Count the cell containing the final texel. Both passes use this stride.
+vec2 gridSize(float scale){
+  return floor((plateSize.xy*scale-.5)/plateSize.zw)+1.;
 }
 float pageIndex(vec2 page){
-  return page.x+page.y*ceil(plateSize.x/plateSize.z);
+  vec2 grid=gridSize(1.);
+  page=min(page,grid-1.);
+  return page.x+page.y*grid.x;
 }
 `
 
@@ -108,8 +115,9 @@ vec4 readTile(sampler2D plate, vec2 coords){
   vec4 original=texture2D(plate,coords);
   if(!detailed)return original;
   vec2 pixel=pagePosition(coords)*tileScale;
-  vec2 page=floor(pixel/plateSize.zw);
-  float number=page.x+page.y*ceil(plateSize.x*tileScale/plateSize.z);
+  vec2 grid=gridSize(tileScale);
+  vec2 page=min(floor(pixel/plateSize.zw),grid-1.);
+  float number=page.x+page.y*grid.x;
   // The 12-pixel gutter, including real neighbours, supports anisotropic
   // mip filtering. Differentiate the continuous UV before wrapping it.
   vec2 size=plateSize.zw+24.;

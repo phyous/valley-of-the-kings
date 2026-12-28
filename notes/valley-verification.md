@@ -28,7 +28,7 @@ The foot and the outstretched hand appeared twice because two photographs contai
 | Seti I | [Pillar positions, stairs and deities](kv17-verification.md) | [Wall mosaics, pillars and star pattern](kv17-audit.md) |
 | Tutankhamun | [Annex orientation, treasury, levels, shrines and guardians](kv62-verification.md) | [Boundaries and photographic records](kv62-audit.md) |
 
-See the [two other entrances](approaches.md) for dimensions and the limits of the paths. The nine additional exterior landmarks provide context. Their approaches have not had the same survey reconstruction. Copernicus elevation samples about 30 m apart constrain the large landforms. They cannot locate individual boulders. The ancient setting retains the modern access cuts and estimates colour, objects and lamplight. The view beyond Gate J in KV9 is a single photograph.
+See the [two other entrances](approaches.md) for dimensions and the limits of the paths. The nine additional exterior landmarks provide context. Their approaches have not had the same survey reconstruction. Copernicus elevation samples about 30 m apart constrain the large landforms. They cannot locate individual boulders. The ancient setting retains the modern access cuts and estimates colour, objects and lamplight. See the [exterior study](kv9-exterior.md) for the reconstructed ramp and the [chamber record](chamber-j.md) for the geometry beyond Gate J.
 
 ## Light and verification
 

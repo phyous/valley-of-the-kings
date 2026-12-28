@@ -77,6 +77,9 @@ try{
         detail.era(ancient)
         const groups=new Map(),issues=[]
         room.scene.traverseVisible(mesh=>{
+          if(mesh.isMesh)for(const [name,attr] of Object.entries(mesh.geometry.attributes)){
+            if(!attr.array.every(Number.isFinite))throw Error(mesh.name+' invalid '+name)
+          }
           const key=mesh.userData.plate
           if(!key||excluded.test(key))return
           if(!groups.has(key))groups.set(key,[])

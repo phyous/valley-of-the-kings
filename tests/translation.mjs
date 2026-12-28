@@ -53,7 +53,7 @@ try{
       await checkScreen()
     }
     await click('#ancient')
-    await p.waitForSelector('#world[data-lit="82/82"]')
+    await p.waitForSelector('#world[data-lit="88/88"]')
     await p.waitForFunction(()=>!document.querySelector('#english').dataset.kind||!/Pamonthes|Januarius/.test(document.querySelector('#meaning').textContent))
     await click('#ancient')
     await expect('Pamonthes')

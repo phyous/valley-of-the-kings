@@ -289,10 +289,11 @@ async function visit(key,fromHistory=false,name){
   const angle=entering?yaw-crossing.yaw:yaw
   const tilt=pitch
   const approachSpeed=entering?velocity.length():0
+  const departure=leaving?velocity.clone():null
   loading=true
   guided=false
-  if(!entering){
-    if(!leaving)veil.classList.remove('off')
+  if(!entering&&!leaving){
+    veil.classList.remove('off')
     clearInput()
   }
   try{
@@ -300,19 +301,22 @@ async function visit(key,fromHistory=false,name){
     const nearby=key==='kv9'&&room?.door?await room.door.take():leaving?await room.outside.take():null
     const target=nearby||(key==='valley'?await mod.createValley(renderer):await mod.createRoom())
     const old=room
-    if(entering)requestAnimationFrame(()=>requestAnimationFrame(()=>dispose(old)))
+    // Crossing the real gate transfers the adjacent scene to the reverse
+    // view. A map jump still releases everything from the previous stop.
+    if(entering)old.door.detach()
+    else if(leaving)old.outside.detach()
     else dispose(old)
     id=key;room=target;room.entrance=entrance
     camera.far=isOutside()?2450:92
     travel=0
     canvas.dataset.detail=''
     if(isOutside()){
-      room.door=threshold(room,renderer,loaders.kv9,dispose,setupTomb)
-      room.contact=contactLight(renderer,room.scene,room.contactInputs,compact,true)
-      room.dust=dust(room,id)
+      room.door=threshold(room,renderer,loaders.kv9,dispose,setupTomb,leaving?old:null)
+      room.contact??=contactLight(renderer,room.scene,room.contactInputs,compact,true)
+      room.dust??=dust(room,id)
     }else if(!room.illuminate)setupTomb(room,id,lights)
     else room.detail.enable(enhanced)
-    if(id==='kv9')room.outside=outward(room,renderer,loaders.valley,dispose)
+    if(id==='kv9')room.outside=outward(room,renderer,loaders.valley,dispose,entering?old:null)
     $('#compare').before($('#lightMode'))
     $('#lightMode').hidden=isOutside()
     if(!isOutside())setLight(lightMode)
@@ -329,6 +333,9 @@ async function visit(key,fromHistory=false,name){
     if(leaving){
       const {x,z}=room.door.outside(lateral,.84)
       setView(room.move(x,z,x,z),angle+room.door.yaw,tilt)
+      const a=room.door.yaw
+      velocity.set(departure.x*Math.cos(a)+departure.y*Math.sin(a),
+        departure.y*Math.cos(a)-departure.x*Math.sin(a))
     }
     makeMarkers()
     sound.change(isOutside())
@@ -338,7 +345,9 @@ async function visit(key,fromHistory=false,name){
     // Compile both screen and portal variants during the opening fade.
     // On slow links the outdoor tour remains usable without waiting for KV9.
     if(entrance){
-      const hall=await Promise.race([room.door.prepare(),new Promise(r=>setTimeout(r,950))])
+      const opening=room.door.prepare()
+      room.door.primeExit(camera)
+      const hall=await Promise.race([opening,new Promise(r=>setTimeout(r,950))])
       // Some drivers create the final pipeline only at first draw. Submit
       // that draw to the real framebuffer before the exterior paints over it.
       if(hall){

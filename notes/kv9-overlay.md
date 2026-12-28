@@ -1,6 +1,6 @@
 # KV9 · English readings in the camera
 
-The [reading index](../src/readings/kv9.json) marks 379 places in 81 photographs and assembled plates. A place can be a word, a sign, a group of repeated titles, or a scene for which another copy preserves the words. This count includes repeated occurrences of the same name. The photographs and their licences are listed in the [KV9 documentation](kv9.md).
+The [reading index](../src/readings/kv9.json) marks 382 places in 86 photographs and assembled plates. A place can be a word, a sign, a group of repeated titles, or a scene for which another copy preserves the words. This count includes repeated occurrences of the same name. The photographs and their licences are listed in the [KV9 documentation](kv9.md).
 
 The index uses the image as stored in `public/kv9`. The four coordinates give the left, top, right and bottom edges as fractions of the image width and height, measured from the top left. The index follows each photographed mark through the crop and projection onto the wall. Distinct inscriptions can repeat the same words. The [placement review](kv9-verification.md) explains where the original position can be checked against a wider view.
 
@@ -10,7 +10,7 @@ The index uses the image as stored in `public/kv9`. The four coordinates give th
 - **Name** covers 65 royal, divine and personal names. The English may shorten a long title. The note gives the rest where the spelling can be identified.
 - **Sign** covers 81 individual hieroglyphs and emblems. An ankh in a hand has a symbolic meaning. The same form within a column can write a word. A phonetic value in isolation does not translate the surrounding sentence.
 - **From another copy** covers 64 passages and captions. The marker identifies the figure or scene to which the comparison applies. The English is a short modern rendering of a published parallel. Its exact wording and location in the columns of KV9 can differ.
-- **Uncertain reading** marks 17 damaged or ambiguous groups. The 98 **Scene guide** entries identify a subject visually.
+- **Uncertain reading** marks 17 damaged or ambiguous groups. The 101 **Scene guide** entries identify a subject visually.
 
 ## Evidence and reading order
 

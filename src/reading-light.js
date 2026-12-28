@@ -25,7 +25,7 @@ export function readingLight(scene,id){
       previous.call(this,shader,renderer)
       const label=object.userData.plate?.split('/')[1]
       const kind=object.userData.modern&&!['cedar','planks'].includes(label)?3:
-        ['wood','cedar','planks','stair'].includes(label)?2:['rock','floor','limestone','threshold'].includes(label)?1:0
+        ['wood','cedar','planks','stair'].includes(label)?2:['rock','floor','limestone'].includes(label)?1:0
       Object.assign(shader.uniforms,{lampMix:live.lampMix,surfaceClass:{value:kind},contactMap,contact,ancient:object.userData.studyPeriod?{value:0}:ancient,inspection:focus,studyMode:mode,lightTarget:cursor,viewportSize:resolution})
       shader.vertexShader=`
         attribute vec4 indirectField,directionField;

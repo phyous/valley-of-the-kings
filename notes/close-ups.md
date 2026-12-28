@@ -4,7 +4,7 @@ Start with [the red writing under the gods in KV9](https://phyous.github.io/vall
 
 ## How we chose where to add pixels
 
-For each of 168 modern story cameras we traced the central sightline to the nearest visible surface. For the 142 that hit a painted image we projected the triangle’s texture coordinates into the camera. We used the direction with the fewest texture samples per display pixel, since a panel at an angle can look sharp in one direction and blurred in the other. The comparison assumes the finest tiles have arrived.
+In the earlier sampling study, for each of 168 modern story cameras we traced the central sightline to the nearest visible surface. For the 142 that hit a painted image we projected the triangle’s texture coordinates into the camera. We used the direction with the fewest texture samples per display pixel, since a panel at an angle can look sharp in one direction and blurred in the other. The comparison assumes the finest tiles have arrived.
 
 | Test at 4× | Views with less than one texture sample per two display pixels before | After |
 | --- | ---: | ---: |
@@ -31,9 +31,9 @@ The [close-up pass](../tools/deep_zoom.py) uses the [clean SPAN weights](https:/
 
 ## Checks on the released assets
 
-- [Registration check](../tools/check-tiles.py) decoded 1,579 fine tiles and 412 intermediate tiles for 112 surfaces. Across 2,832 joins the worst mean difference between the two encodings of the same overlap was 2.96 grey levels out of 255. The lowest correlation with the corresponding base image after resizing and smoothing was 0.9458.
-- [Geometry check](../tests/uv.mjs) covered 413,782 painted triangles on 104 images in each era. No painted triangle interiors overlapped within an image or exceeded its bounds. The [photograph review](valley-verification.md) separately checked for two different photographs showing the same scene.
-- [Reading check](../tests/anchors.mjs) found one placement for each of 723 English labels and a clear sightline to every target. This checks placement. The translations depend on the cited publications.
+- [Registration check](../tools/check-tiles.py) decoded 2,000 fine tiles and 541 intermediate tiles for 117 surfaces. Across 3,731 joins the worst mean difference between the two encodings of the same overlap was 2.99 grey levels out of 255. The lowest correlation with the corresponding base image after resizing and smoothing was 0.9458.
+- [Geometry check](../tests/uv.mjs) covered 544,676 painted triangles on 109 images in each era. No painted triangle interiors overlapped within an image or exceeded its bounds. The [photograph review](valley-verification.md) separately checked for two different photographs showing the same scene.
+- [Reading check](../tests/anchors.mjs) found one placement for each of 726 English labels and a clear sightline to every target. This checks placement. The translations depend on the cited publications.
 - [Browser walkthrough](../tests/zoom.mjs) opened all 168 stories at both 4× and 8× in desktop WebKit and mobile-emulated Chromium. The checks cover loading, framing and image delivery. They do not measure performance on a physical phone.
 
 See the [rebuild instructions](../README.md#regenerating-close-ups) and [recordings with measured relief](rendering.md).

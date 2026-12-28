@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {pavingShader} from './paving.js'
 import { buildSite } from './site.js'
+import { banks,bankWalk } from './entry-stone.js'
 
 const prefix = import.meta.env.BASE_URL + 'valley/'
 const sun = new T.Vector3(-.72,.51,.44).normalize()
@@ -129,7 +130,7 @@ vec3 atmosphere(vec3 c){
 }
 `
 const groundFS=shared+`
-uniform sampler2D surface, cliff, stone, debris, sand;
+uniform sampler2D surface, cliff, stone, debris, sand, stone9;
 void main(){
   vec3 field=texture2D(surface,vUv).rgb;
   vec3 n=normalize(norm);
@@ -162,33 +163,64 @@ void main(){
   vec3 bounce=vec3(.19,.122,.067)*(1.-.62*n.y)*(.54+.46*field.g);
   vec3 direct=vec3(.625,.48,.274)*sunlit;
   vec3 result=(direct+sky+bounce)*albedo;
+  // Pale spoil washed downslope from the cut. It crosses the boundary
+  // of the added relief so the two surfaces share a mineral colour.
+  vec2 local9=wp.xz-vec2(-83.21,58.6);
+  float t=dot(local9,vec2(-.9376836,-.3474903));
+  float u=abs(dot(local9,vec2(-.3474903,.9376836)));
+  float shoulder=smoothstep(-.93,2.,t)*(1.-smoothstep(17.4,22.1,t))
+    *smoothstep(2.,2.84,u)*(1.-smoothstep(4.,12.1,u));
+  if(shoulder>.001){
+    vec2 p=vec2(u,t)+vec2(wash.r,chips.g)*.28;
+    vec2 a=abs(fract(p*vec2(.137,.19)+vec2(.1,.04))-.5);
+    vec2 b=abs(fract(mat2(.103,-.174,.137,.113)*p+vec2(.72,.33))-.5);
+    vec3 first=texture2D(stone9,vec2(.003,.746)+a*vec2(.987,-.482)).rgb;
+    vec3 other=texture2D(stone9,vec2(.003,.746)+b*vec2(.987,-.482)).rgb;
+    result*=mix(vec3(1.),vec3(1.12,1.19,1.31)*(.6+.81*mix(first,other,smoothstep(.295,.63,wash.b))),shoulder);
+  }
   gl_FragColor=vec4(atmosphere(result),1.);
 }`
 const propFS=shared+`
-uniform sampler2D blocks, cliff, grain, cedar, approach;
+uniform sampler2D blocks, cliff, grain, cedar, approach, stone9;
 #ifdef ROCK
   uniform sampler2D surface;
 #endif
 ${pavingShader}
 // Rectified bands of the two retaining walls and three separate faces.
 // All coordinates are local metres along or across the KV9 approach.
-vec2 record(float along,float across,float y,vec3 n){
-  if(along<-.05||along>16.1||abs(across)>5.29)return vec2(1.,0.);
+vec4 record(float along,float across,float y,vec3 n){
+  if(along<-.05||along>16.1||abs(across)>5.29)return vec4(1.,1.,1.,0.);
   float height=1.58+4.96*min(1.,along/12.95)-y;
   float lateral=abs(dot(n.xz,vec2(-.3474903,.9376836)));
   vec2 uv;
   float weight;
+  vec3 chalk=vec3(1.);
+  float stoneMix=0.;
   if(along<12.949&&(abs(across)<1.99||along<.06)&&abs(across)>1.65){
     float north=1.-step(0.,across);
-    // Stretch the continuous upper rubble run over the unseen ends.
-    // Keep the lower plaster tied to the calibrated photograph.
+    // Use the same parameter for rubble and plaster. Varying it with
+    // height would pull bottom stones sideways at the material boundary.
     float rubble=1.-smoothstep(1.02,2.4,height);
     float corner=along<.06?max(0.,abs(across)-1.825):0.;
-    float u=mix((along-1.8)/11.15,.008+(.84+along-corner)*mix(.943,.728,north)/13.79,rubble);
+    float z=along*(1.+.31*(1.-along/12.95));
+    float u=.008+(.84+z-corner)*mix(.943,.728,north)/13.79;
     uv=vec2(clamp(u,.002,.998),.375*(north+clamp(height*.25,.003,.997)));
     weight=smoothstep(1.8,2.55,along)*(1.-smoothstep(mix(11.4,9.25,north),mix(12.8,10.9,north),along))
       *smoothstep(.005,.09,height)*(1.-smoothstep(3.3,3.98,height));
     weight=mix(weight,(1.-smoothstep(12.68,13.0,along))*smoothstep(.01,.06,height),rubble);
+    // Match the two walls to the same source coordinates as the relief.
+    // Suppress the directional light already present in the photograph.
+    vec2 faceUv=vec2(clamp(u/mix(.96,.795,north),.003,.997),
+      1.-(.5+.25*(north+clamp(height/1.72,.012,.986))));
+    vec3 stone=texture2D(stone9,faceUv).rgb;
+    chalk=clamp(.112+1.74*stone,.185,1.56);
+    stoneMix=1.-smoothstep(.91,1.33,height);
+    // The source image already had a diagonal cast across the plaster.
+    // Mask its penumbra before the renderer applies the moving shadow.
+    if(north>.5){
+      float penumbra=1.3535+.2047*(1.8+11.15*u+1.45)/14.4;
+      weight*=smoothstep(.012,.072,abs(height-penumbra));
+    }
     if(along>.06)weight*=1.-smoothstep(1.86,2.05,abs(across));
   }else if(abs(n.y)<.15 && along>12.7&&lateral<.25){
     float w=clamp(.5-across/3.65,.004,.996);
@@ -202,8 +234,9 @@ vec2 record(float along,float across,float y,vec3 n){
       uv=vec2(.25*w,.75+.25*clamp((3.1-y)/1.72,.015,.985));
       weight=smoothstep(1.38,1.44,y);
     }
-  }else return vec2(1.,0.);
-  return vec2(clamp(.11+1.78*texture2D(approach,vec2(uv.x,1.-uv.y)).r,.24,1.8),weight);
+  }else return vec4(1.,1.,1.,0.);
+  float plaster=clamp(.20+1.59*texture2D(approach,vec2(uv.x,1.-uv.y)).r,.28,1.59);
+  return vec4(mix(vec3(plaster),chalk,stoneMix),weight);
 }
 // Two nearest irregular stones determine the width of the recessed joint.
 // Coordinates follow the cut, so the courses continue over mesh boundaries.
@@ -247,6 +280,44 @@ void main(){
     }else if(finishId<2.5){
       albedo*=.83+.56*relief.w;
       shine=.28;
+    }else if(finishId>6.5){
+      vec4 secondary=projections(cliff,wp*.41,base);
+      if(finishId<7.5){
+        // One continuous chalk cap per side, with its own photographed
+        // strip, and higher frequencies fixed in metres on the stone.
+        float right=step(0.,dot(wp.xz-vec2(-83.21,58.6),vec2(.3474903,-.9376836)));
+        float along=clamp(vUv.x/12.95,.004,.996);
+        float across=clamp(vUv.y/.79,.035,.96);
+        vec2 st=vec2(.5+.5*mix(along,1.-along,right),.75-.0625*(right+across));
+        vec3 mortar=texture2D(stone9,st).rgb;
+        float age=.11*(secondary.w-.47)+.39*(relief.w-.46);
+        albedo*=vec3(1.09,1.16,1.24)*(.74+mortar*.49+age);
+        n=normalize(n+.83*relief.xyz+.24*secondary.xyz);
+      }else if(finishId<8.5){
+        // Two differently oriented footprints avoid rows of identical
+        // chips. Both sample the sloping apron, away from the masonry.
+        vec2 p=vUv+vec2(.32*secondary.w,.20*relief.w);
+        vec2 a=abs(fract(p*vec2(.137,.19)+vec2(.1,.04))-.5);
+        vec2 b=abs(fract(mat2(.103,-.174,.137,.113)*p+vec2(.72,.33))-.5);
+        vec3 patchA=texture2D(stone9,vec2(.003,.746)+a*vec2(.987,-.482)).rgb;
+        vec3 patchB=texture2D(stone9,vec2(.003,.746)+b*vec2(.987,-.482)).rgb;
+        vec3 mixStone=mix(patchA,patchB,smoothstep(.29,.63,secondary.w));
+        float shoulder=smoothstep(-.7,2.,vUv.y)*(1.-smoothstep(4.,11.4,abs(vUv.x)));
+        vec3 dust=mix(vec3(.88,.87,.848),vec3(.96,.986,1.04),shoulder);
+        albedo*=dust*(.486+.84*mixStone+.21*(relief.w-.43));
+        n=normalize(n+.74*relief.xyz+.28*secondary.xyz);
+      }else if(abs(finishId-10.)<.5){
+        albedo*=vec3(.965,.948,.933)*(.76+.48*relief.w);
+        n=normalize(n+relief.xyz*.72);
+      }else{
+        float right=step(10.5,finishId);
+        vec2 p=vec2(.5*(right+clamp(vUv.x,.004,.996)),1.-.25*clamp(vUv.y,.012,.987));
+        vec3 cliffFace=texture2D(stone9,p).rgb;
+        float head=smoothstep(.002,.062,vUv.y)*(1.-smoothstep(.70,.93,base.y));
+        albedo*=vec3(.89,.888,.902)*(.78+.47*secondary.w)
+          *mix(vec3(1.),.34+cliffFace*1.27,head);
+        n=normalize(n+.73*secondary.xyz+.64*relief.xyz);
+      }
     }else if(finishId>3.5){
       bool paving=finishId<4.5;
       vec2 axis=vec2(-.9376836,-.3474903);
@@ -268,12 +339,25 @@ void main(){
       float returnLight=smoothstep(-1.,1.72,across)*(1.-smoothstep(4.,13.,along));
       float threshold=smoothstep(11.7,15.8,along)*(1.-smoothstep(2.9,5.3,wp.y));
       ambientCut=(vec3(.176,.138,.117)+vec3(.348,.289,.217)*sky+
-        vec3(.094,.078,.064)*returnLight)*(1.-.47*threshold);
+        vec3(.094,.078,.064)*returnLight)*(1.-.38*threshold);
       cut=ramp;
-      vec2 plate=paving?vec2(1.,0.):record(along,across,wp.y-.15,base);
-      albedo*=mix(1.,plate.x,plate.y*.82);
-      if(paving && base.y>.8) pavingFinish(albedo,n,vec2(across,along),relief,weather);
-      if(finishId>4.5&&finishId<5.5&&plate.y<1.){
+      // Cool skylight reflected from a sunlit plaster wall. The minerals
+      // stay pale even where the sun washes the exposed rubble.
+      albedo*=mix(vec3(1.),vec3(.973,1.,1.061),ramp);
+      ambientCut*=vec3(.934,.972,1.042);
+      vec4 plate=paving?vec4(1.,1.,1.,0.):record(along,across,wp.y-.15,base);
+      albedo*=mix(vec3(1.),plate.rgb,plate.a*.83);
+      if(finishId>5.5&&ramp>.5){
+        vec2 p=vec2((along+across)*.38,wp.y*.89)+.32*weather.xz;
+        vec2 panel=vec2(.752,.56)+.42*vec2(1.,.24)*(abs(fract(p)-.5)-.25);
+        vec3 plaster=texture2D(stone9,panel).rgb;
+        albedo*=.82+.36*plaster;
+      }
+      if(paving && base.y>.8){
+        vec2 pos=vec2(across,along)*mix(vec2(1.),vec2(.762,.84),ramp);
+        pavingFinish(albedo,n,pos,relief,weather);
+      }
+      if(finishId>4.5&&finishId<5.5&&plate.a<1.){
         vec2 p=paving?vec2(across*2.88,along*3.22):vec2((along+across)*2.58,wp.y*4.6);
         vec2 pair=courses(p+relief.xy*.35+weather.xy*.36);
         float edge=pair.x;
@@ -281,8 +365,8 @@ void main(){
         float seam=1.-smoothstep(.022-blur,.035+blur,edge);
         vec2 gradient=vec2(dFdx(edge),dFdy(edge));
         vec3 facet=normalize(dFdx(wp)*gradient.x+dFdy(wp)*gradient.y+vec3(.0000001));
-        n=normalize(n-.56*facet*(1.-smoothstep(.01,.13,edge))*(1.-plate.y));
-        albedo*=mix((.875+.25*pair.y)*(1.-(paving?.27:.41)*seam),1.,plate.y);
+        n=normalize(n-.56*facet*(1.-smoothstep(.01,.13,edge))*(1.-plate.a));
+        albedo*=mix((.875+.25*pair.y)*(1.-(paving?.27:.41)*seam),1.,plate.a);
       }
     }else{
       albedo*=.69+.54*relief.w;
@@ -300,7 +384,7 @@ void main(){
     shade*=.53+.47*texture2D(surface,uv).g;
   #endif
   shade=mix(shade,ambientCut,cut);
-  vec3 direct=mix(vec3(.625,.49,.30),vec3(.59,.497,.385),cut)*sunlit;
+  vec3 direct=mix(vec3(.625,.49,.30),vec3(.49,.425,.34),cut)*sunlit;
   float gloss=pow(max(dot(normalize(sun+v),n),0.),48.);
   float rim=pow(1.-facing,4.);
   vec3 specular=shine*(vec3(1.,.79,.56)*gloss*sunlit+vec3(.36,.37,.41)*rim);
@@ -324,35 +408,66 @@ function sunMap(size,radius){
 
 export async function createValley(renderer) {
   const loader=new T.TextureLoader()
-  const tex=async name=>{
-    const t=await loader.loadAsync(prefix+name+'.webp'+import.meta.env.VITE_DATASET)
-    if(name!=='surface'&&!name.endsWith('approach')) t.wrapS=t.wrapT=T.RepeatWrapping
+  const tex=async (name,detail=false)=>{
+    const file=prefix+name+'.webp'+import.meta.env.VITE_DATASET
+    let t
+    // Flip during asynchronous decode. Uploading a large DOM image
+    // directly can force an extra synchronous conversion on the GL thread.
+    if((detail||name.startsWith('start/'))&&typeof createImageBitmap==='function'){
+      try{
+        const response=await fetch(file)
+        if(response.ok){
+          const data=await createImageBitmap(await response.blob(),{
+            imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'
+          })
+          t=new T.Texture(data)
+          t.flipY=false
+          t.needsUpdate=true
+          // Previews can be uploaded again after the GPU allocation is
+          // released. Keep their decoded bitmap until the scene is gone.
+          if(detail)t.addEventListener('dispose',()=>data.close())
+        }
+      }catch{/* A browser without WebP bitmap support can still use img. */}
+    }
+    t??=await loader.loadAsync(file)
+    if(name!=='surface'&&!name.endsWith('approach')&&!name.endsWith('kv9-field')) t.wrapS=t.wrapT=T.RepeatWrapping
     t.anisotropy=8
     return t
   }
-  const [data,grid,relief,surface,cliff,stone,debris,sand,blocks,sky,grain,cedar,approach] = await Promise.all([
-    unpack('valley'), unpack('ground'), unpack('rubble'), ...['surface','start/cliff_side','start/rock_face_03','start/dry_ground_rocks','start/gravelly_sand','start/blocks','sky','start/sandstone_cracks','../kv9/cedar','start/approach'].map(tex)])
+  const [data,grid,relief,surface,cliff,stone,debris,sand,blocks,sky,grain,cedar,approach,stone9] = await Promise.all([
+    unpack('valley'), unpack('ground'), unpack('rubble'), ...['surface','start/cliff_side','start/rock_face_03','start/dry_ground_rocks','start/gravelly_sand','start/blocks','sky','start/sandstone_cracks','../kv9/cedar','start/approach','start/kv9-field'].map(name=>tex(name))])
   const scene=new T.Scene()
   const size=Math.min(renderer.capabilities.maxTextureSize,innerWidth<700?2048:4096)
   const broad=sunMap(size,112), close=sunMap(size===2048?1280:2048,11)
-  const uniforms=Object.fromEntries(Object.entries({sun:sun.clone(),dawn:0,sky,surface,cliff,stone,debris,sand,blocks,grain,cedar,approach,
+  const uniforms=Object.fromEntries(Object.entries({sun:sun.clone(),dawn:0,sky,surface,cliff,stone,debris,sand,blocks,grain,cedar,approach,stone9,
       contactMap:null,contact:new T.Vector3(),lightVP:broad.vp,nearVP:close.vp,nearShadow:close.target.depthTexture,shadowMap:broad.target.depthTexture
     }).map(([k,value])=>[k,{value}]))
   // Keep first paint cheap. Upload the near field first and never put
   // late results back into a scene the visitor has already left.
-  let disposed=false
-  const backlog=Object.entries({approach:'approach',grain:'sandstone_cracks',sand:'gravelly_sand',cliff:'cliff_side',
+  // Keep the terrain mesh and shader programs for backtracking. Release
+  // the large outdoor images and both shadow maps deep inside the tomb.
+  // A generation prevents an old download overwriting a later visit.
+  let disposed=false,dormant=false,generation=0
+  const maps=Object.entries({approach:'approach',stone9:'kv9-field',grain:'sandstone_cracks',sand:'gravelly_sand',cliff:'cliff_side',
     blocks:'blocks',stone:'rock_face_03',debris:'dry_ground_rocks'})
-  async function refine(){
-    while(backlog.length&&!disposed){
+  const previews=new Map(maps.map(([key])=>[key,uniforms[key].value]))
+  let backlog=maps.slice()
+  async function refine(token=generation){
+    while(backlog.length&&!disposed&&token===generation){
       const [key,name]=backlog.shift()
-      const map=await tex(name).catch(()=>null)
+      const map=await tex(name,true).catch(()=>null)
       if(!map)continue
-      if(disposed){map.dispose();return}
+      if(disposed||token!==generation){map.dispose();return}
       const slot=uniforms[key]
       slot.value.dispose()
       slot.value=map
       scene.userData.refresh=true
+      // On the way out the camera may still face the tomb. Stage the
+      // uploads so they do not all land in the first visible frame.
+      if(token>0){
+        renderer.initTexture(map)
+        await new Promise(requestAnimationFrame)
+      }
     }
   }
   const land=new T.Mesh(meshFromDEM(data),new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:groundFS}))
@@ -361,6 +476,9 @@ export async function createValley(renderer) {
   const propMat=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:propFS,vertexColors:true})
   const rubbleMat=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:propFS,defines:{ROCK:1}})
   const {points,move,gate,era:facilities}=buildSite(scene,ground,path,propMat,rubbleMat,relief)
+  const approachBanks=new T.Mesh(banks(ground),propMat)
+  approachBanks.name='KV9 limestone and scree'
+  scene.add(approachBanks)
   const skyGeo=new T.SphereGeometry(1600,40,22)
   const dome=new T.Mesh(skyGeo,new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 d;
@@ -386,7 +504,7 @@ uniform float dawn; varying vec3 d;
     const direction=uniforms.sun.value
     if(on)direction.set(-.69,.36,.74).normalize()
     else direction.copy(sun)
-    bake()
+    if(!dormant)bake()
   }
   function bake(){
     const portal=scene.getObjectByName('threshold')
@@ -405,10 +523,34 @@ uniform float dawn; varying vec3 d;
     if(portal)portal.visible=true
     dome.visible=true
   }
+  function suspend(){
+    if(dormant||disposed)return
+    dormant=true
+    generation++
+    for(const [key,preview] of previews){
+      uniforms[key].value.dispose()
+      uniforms[key].value=preview
+    }
+    broad.target.dispose()
+    close.target.dispose()
+  }
+  function resume(){
+    if(!dormant||disposed)return
+    dormant=false
+    bake()
+    backlog=maps.slice()
+    scene.userData.refresh=true
+    refine()
+  }
   scene.add(dome)
   bake()
   for(let i=0;i<3;i++)refine()
   const spawn=[-4,ground(-4,24)+17,24]
-  return {area:'East Valley',contactInputs:uniforms,era,gate,scene,spawn,points,move,ground,yaw:2.23,pitch:-.145,bake,dispose(){disposed=true;broad.target.dispose();close.target.dispose()},
+  return {area:'East Valley',suspend,resume,contactInputs:uniforms,era,gate,scene,spawn,points,move:bankWalk(approachBanks.geometry,move),ground,yaw:2.23,pitch:-.145,bake,dispose(){
+      disposed=true
+      for(const preview of previews.values())preview.image.close?.()
+      broad.target.dispose()
+      close.target.dispose()
+    },
     walk:[-53,ground(-53,34)+1.64,34]}
 }

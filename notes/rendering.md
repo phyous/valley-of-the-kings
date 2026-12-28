@@ -6,13 +6,13 @@ In [Tutankhamun’s burial chamber](https://phyous.github.io/valley-of-the-kings
 
 ## What the viewer shows
 
-**Scans** opens a collection of 23 records. The camera direction or the story suggests a starting record. Check its title before drawing a conclusion about the scene. A photographed face can recur on another pillar in this reconstruction. For some stories, particularly in KV9, the closest record covers a different surface altogether.
+**Scans** opens a collection of 23 records. The camera direction or the story suggests a starting record. Check its title before drawing a conclusion about the scene. For some stories, particularly in KV9, the closest record covers a different surface altogether.
 
 | Subject | What is available |
 | --- | --- |
 | Seti I, KV17 | Factum’s combined relief and colour for the south wall of chamber F and eight additional records including detached fragments and the Hall of Beauties. Three further walls and all four pillar records in chamber F offer colour alone. |
 | Tutankhamun, KV62 | Colour and surface relief of all four burial chamber walls. |
-| Ramesses V and VI, KV9 | David Anderson’s [photogrammetry of two adjacent pillars](https://sketchfab.com/3d-models/pillars-in-tomb-of-rameses-v-vi-valley-of-kings-6d91adc01197478d894e2e1285197b9f). This model was made from 50 photographs. Its detail differs from the laser recordings. |
+| Ramesses V and VI, KV9 | David Anderson’s [photogrammetry of two adjacent pillars](https://sketchfab.com/3d-models/pillars-in-tomb-of-rameses-v-vi-valley-of-kings-6d91adc01197478d894e2e1285197b9f). This model was made from 50 photographs. Its detail differs from the laser recordings. The separate [multiview study](kv9-multiview.md) recovered local geometry from photographs of the tomb. |
 | Seti I, British Museum | A [red granite temple relief](https://phyous.github.io/valley-of-the-kings/?scan=seti#kv17) gives an independent comparison. Seti’s renewal inscription runs between two older scenes of Amenhotep II making offerings. The object comes from a temple outside this tour. |
 | Tutankhamun, KV62 | A [canopic chest](https://phyous.github.io/valley-of-the-kings/?scan=canopic#kv62/four-more-burials) protects four compartments. Turn the corner in the model and follow the arms of a goddess along the adjacent sides. |
 
@@ -72,4 +72,4 @@ done
 
 The opening preview and the full walk share one KV9 scene. Geometry construction yields between sections. The preview starts the lighting fetch and compiles the screen programs before the descent. Drivers that wait until the first draw see a small scissored draw behind the loading screen. Full-size photographs decode ahead of use, then replace the preview one per animation frame. The opening view has a short time budget so a slow connection can still show the valley while KV9 loads.
 
-For oblique views the tour projects the interior onto the door. When the four corner rays of the camera clear both jambs, it renders the room straight to the screen at walking resolution. The old outdoor scene is released after the handoff. On a slow network a visitor may still see the lower-resolution preview while photographs arrive.
+For oblique views the tour projects the interior onto the door. When the four corner rays of the camera clear both jambs, it renders the room straight to the screen at walking resolution. Walking into B hands the outdoor scene to the reverse view. Past 19 metres, the large images and the two shadow buffers are released. The mesh stays in memory for the return. See the [timings and limits](kv9-release.md#frame-times-and-motion). On a slow network a visitor may still see the lower-resolution preview while photographs arrive.

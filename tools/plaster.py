@@ -10,7 +10,7 @@ import numpy as np
 root=Path('public/grounds')
 for key in json.loads(Path('src/detail.json').read_text()):
     room,name=key.split('/')
-    if name in {'limestone','floor','stair','wood','rock','cedar','planks','threshold'}:continue
+    if name in {'limestone','floor','stair','wood','rock','cedar','planks'}:continue
     image=cv.imread('public/'+key+'.webp')
     h,w=image.shape[:2]
     ratio=512/max(w,h)

@@ -2,6 +2,7 @@
 // the measured sections, photographic plates, and limits of the reconstruction.
 import * as T from 'three'
 import { entranceUV } from './entrance.js'
+import { burial } from './burial.js'
 import { plates } from './plates.js'
 
 const { abs, max, min, exp, cos, ceil } = Math
@@ -26,9 +27,13 @@ const floor = z => z > 5.7 ? upperFloor(z) : z > 0 ? min(.2,z*.06) :
   z > -F ? z*2.72/F : z > -G ? -2.72+(z+F)*.51/(G-F) :
   z > -16.35 ? -3.23 : z > -28.8 ? -3.23+(z+16.35)*2.22/12.45 :
   z > -31.50 ? -5.45+(z+28.8)*.10/2.70 :
-  z > -doorJ ? -5.55+(z+31.50)*.08/1.79 : -5.63+(z+doorJ)*.03/.54
-const eye = z => 1.7 + floor(z)
-// In walking order from corridor B to the threshold of the burial chamber.
+  z > -doorJ ? -5.55+(z+31.50)*.08/1.79 :
+  z > -33.83 ? -5.63+(z+doorJ)*.03/.54 :
+  z > -34.32 ? -5.66+(z+33.83)*.26/.49 : max(-6.76,-5.92+(z+34.32)*.32)
+// The boards continue between the two piers to a landing clear of the pit.
+const deck = z => z > -33.83 ? floor(z) : max(-5.78,-5.66+(z+33.83)*.038)
+const eye = z => 1.7 + deck(z)
+// In walking order from corridor B to the burial chamber.
 // Comparisons with other copies of a funerary book are identified in the story.
 const gallery = id => 'https://thebanmappingproject.com/images/' + id
 const met = id => 'https://www.metmuseum.org/art/collection/search/' + id
@@ -71,7 +76,7 @@ const points = [
     ],
   },
   {
-    at:[-1.58,3.66,22.42], view:[.2,eye(22.41),22.41], zoom:1.75,
+    at:[-1.58,3.66,21.96], view:[.2,eye(21.95),21.95], zoom:1.75,
     label:'Corridor C · the measuring cord', title:'A field of your own',
     kind:'Parallel text', translation:'Draw the cord tight and mark out the boundaries of the fields.',
     story:'Even in paradise you would want to know where your neighbour’s field ended and yours began. Here, high on the wall, a team is already at work measuring the land.\n\nFollow the line through their hands and notice the loops of spare cord. In the Book of Gates twelve gods have the job of stretching that measuring line. The sun god orders them to lay out fields for the spirits who have passed judgment.\n\nOne of the people who knew how much depended on those measurements was a man called Menna. The paintings in his own tomb at Thebes show the work of bringing in the harvest. A life-size copy of one scene is now in New York.\n\nFor a family depending on the coming harvest, a few paces of ground could make a real difference. The text gives the surveyors’ tool a remarkable meaning. In the land of the dead, the cord stands for justice itself.\n\nAt the end of the passage the spirits have homesteads. The account goes to the trouble of telling us that they are content with their share.',
@@ -82,7 +87,7 @@ const points = [
     ],
   },
   {
-    at:[-1.58,3.03,23.20], view:[.04,eye(23.17),23.17], zoom:1.59, secondary:true,
+    at:[-1.58,3.03,22.57], view:[.04,eye(22.54),22.54], zoom:1.59, secondary:true,
     label:'Corridor C · serpent bearers', title:'The serpent at the gate',
     kind:'Parallel text', translation:'The serpent may reach the gateway but cannot go beyond it.',
     story:'Two teams on this wall seem to be doing much the same job. Both grip something long and thin. The team above has a measuring cord. The nine wrapped figures below have their hands full of live snake.\n\nCount the elbows. Each man brings his arms out in front of the gold wrapping, making a little bend above the dark line. The arms of the standing men in the next group hang straight down. The change is easiest to see at the very end of the snake.\n\nIn the Book of Gates the serpent can travel as far as the next gateway. To get through safely the sun god needs all nine guards to keep it there.\n\nRe gives precise orders as he draws level with the men. They must strike the serpent and leave it no route of escape. At the very moment the sun needs a door to swing open, the guards have to keep another traveller out.\n\nHow do they keep up their strength through the night? The text gives these guards an extraordinary diet. Simply hearing the voice of the passing sun god is enough to feed them.',
@@ -93,7 +98,7 @@ const points = [
     ],
   },
   {
-    at:[-1.58,3.35,18.62], view:[.13,eye(18.78),18.78], zoom:1.54,
+    at:[-1.58,3.36,18.55], view:[.13,eye(18.78),18.78], zoom:1.54,
     label:'Corridor C · judgment of Osiris', title:'A pig in court',
     kind:'Parallel scene', translation:'Osiris presides as the deeds of the dead are weighed.',
     story:'The little boat above the steps is sailing away from a courtroom. Its passengers are hard to see in the worn paint. Other copies of this scene give us a chance to catch up with them.\n\nIn the Book of Gates, Osiris, ruler of the dead, sits high above a flight of nine steps. A god stands on each step. At the top a balance weighs the deeds of someone who has died.\n\nThere is a puzzle in the weighing scene too. In one familiar Egyptian picture of judgment, a heart fills one pan and a feather stands for truth in the other. In a version of this scene from the Book of Gates, one of the weights is a little bird associated with wrongdoing.\n\nAnd in the boat? A baboon wielding a stick drives a pig away from the court. An inscription on the stone coffin of an earlier king, Seti I, even supplies a name for the pig. It is called Eater of the Arm.\n\nA detail like that explains why the two pictures make such good companions. You can use the steps on this wall to find your way into the story, and a few surviving signs in a different tomb to identify a passenger.',
@@ -816,10 +821,10 @@ const points = [
     ],
   },
   {
-    at:[.03,-2.82,-34.31], view:[.03,eye(-31.79),-31.79], front:true, zoom:1.76, secondary:true,
-    label:'View into the burial chamber · ceiling', title:'A whole day above the coffin',
+    at:[.03,.17,-40.085], view:[.03,eye(-37.78),-37.78], front:true, zoom:1.76, secondary:true,
+    label:'Burial chamber · ceiling', title:'A whole day above the coffin',
     kind:'Funerary books', translation:'The Book of the Day and the Book of the Night share the burial chamber ceiling.',
-    story:'From the doorway you can see a band of gold figures against deep blue, high above the broken stone coffin. The opening hides most of the painting. Beyond it the roof curves over the burial place like the sky.\n\nThe artists used this great curved surface to bring two illustrated books together. One follows the sun during the hours when people on earth could see it. The other covers the journey they could only imagine.\n\nFrom the lowest part of the burial chamber the roof rises to nearly seven metres. Across the vault two long figures of Nut, goddess of the sky, lie back to back. Follow one body through the daylight hours. Turn to the other and the story can continue through the dark without a break.\n\nThe walls around the burial pit carry another text, the Book of the Earth. Imagine the view from the coffin. To either side are the mysteries of the world underground. Directly overhead the sky is wide open.\n\nThe doors of the tomb could be sealed and the last lamp carried away. Above Ramesses the painters had provided for a full day of sunlight every day.',
+    story:'Stand at the end of the walkway and look up. Above the broken coffin, hundreds of tiny gold figures cross a blue sky. Two enormous women bend over them. Both women are Nut, the goddess of the sky.\n\nThe artists used this great curved surface to bring two illustrated books together. One follows the sun during the hours when people on earth could see it. The other covers the journey they could only imagine.\n\nFrom the lowest part of the burial chamber the roof rises to nearly seven metres. Across the vault two long figures of Nut, goddess of the sky, lie back to back. Follow one body through the daylight hours. Turn to the other and the story can continue through the dark without a break.\n\nThe walls around the burial pit carry another text, the Book of the Earth. Imagine the view from the coffin. To either side are the mysteries of the world underground. Directly overhead the sky is wide open.\n\nThe doors of the tomb could be sealed and the last lamp carried away. Above Ramesses the painters had provided for a full day of sunlight every day.',
     source:'Theban Mapping Project · See the ceiling above the broken granite coffin', url:gallery('15080jpeg'),
     related:[
       ['Begin the daylight journey at the first scenes on the ceiling',gallery('15072jpeg')],
@@ -827,8 +832,8 @@ const points = [
     ],
   },
   {
-    at:[.01,-4.51,-34.31], focus:[.01,-4.44,-34.31], view:[0,eye(-32.08),-32.08], front:true, zoom:1.55,
-    label:'View into the burial chamber', title:'The missing face',
+    at:[.03,-4.57,-44.1], focus:[0,-4.63,-44.10], view:[.34,eye(-37.78),-37.78], front:true, zoom:2.21,
+    label:'Burial chamber', title:'The missing face',
     kind:'Archaeology', translation:'The inner stone coffin of Ramesses VI, reassembled in 2004.',
     story:'The face at the far end of the shattered lid looks remarkably intact. There is a reason. It is a cast. The original stone face has been in the British Museum in London since 1823.\n\nThe coffin was cut from a block of green conglomerate, a rock full of pieces of older stones cemented together by nature. Nearly three metres long, it fitted inside a much larger box of red granite. The builders had to widen the pit to get the outer box into place.\n\nAncient tomb robbers probably broke the inner coffin into hundreds of pieces. In a restoration unveiled in 2004, conservators brought together about 250 fragments. Steel rods help hold parts of the sides in place. The long gaps in the lid show how much is still missing.\n\nTen specialists from Egypt, Canada and the United States spent two years on the reconstruction. Some of the decoration is hard to see for a reason that has nothing to do with the damage. Oil once poured over the coffin has turned black, obscuring the fine lines cut into its surface.\n\nFrom the rail you can see the decision the restorers made. They let the missing stone show. But they gave the king back the one part of the coffin that would let a visitor standing here recognise a human face.',
     source:'Salah Nasrawi · The restoration team unveils the coffin in 2004', url:'https://www.nbcnews.com/id/wbna4579973',
@@ -859,7 +864,7 @@ function visible(point, camera) {
     [30.74,1.405,4.12],[29.98,1.405,4.12],[17.61,1.36,3.89],[16.85,1.36,3.89],
     [6.48,1.37,3.72],[5.7,1.37,3.72],[1.19,1.34,3.49],[0,1.34,3.49],[-F,span,.76],[-7.99,span,.51],[-9.83,1.34,.46],[-G,1.34,.46],
     [-17.7,1.34,.08],[-18.31,1.34,.08],[-25.34,span,-.11],
-    [-hallI,1.34,-1.77],[-28.8,1.34,-1.77]]){
+    [-hallI,1.34,-1.77],[-28.8,1.34,-1.77],[-doorJ,1.31,-2.19],[-33.83,1.31,-2.19],[-34.32,1.49,-2]]){
     const t=(plane-z)/(tz-z)
     if(t>0 && t<1 && (abs(mix(x,tx,t))>=width || mix(y,ty,t)>h)) return false
   }
@@ -876,6 +881,10 @@ const vertexShader = /* glsl */`
     attribute vec4 margins;
     varying vec4 edges;
   #endif
+  #ifdef FRAGMENT
+    attribute vec3 stoneTint;
+    varying vec3 tint;
+  #endif
   attribute vec3 baked;
   void main(){
     #ifdef TRIM
@@ -883,6 +892,9 @@ const vertexShader = /* glsl */`
     #endif
     #ifdef MASONRY
       edges=margins;
+    #endif
+    #ifdef FRAGMENT
+      tint=stoneTint;
     #endif
     wp=position;
     tex=uv;
@@ -894,10 +906,13 @@ const fragmentShader = /* glsl */`
   uniform sampler2D surface;
   #ifdef MASONRY
     varying vec4 edges;
-    uniform sampler2D limestone;
   #endif
+  uniform sampler2D limestone;
   #ifdef REGISTERED
     uniform sampler2D neighbour;
+  #endif
+  #ifdef FRAGMENT
+    varying vec3 tint;
   #endif
   uniform float varnish, oilLamp;
   varying vec2 tex;
@@ -934,12 +949,25 @@ const fragmentShader = /* glsl */`
       vec3 lime=(broad*.68+fine*.32)*vec3(1.12,1.10,1.04);
       float mm=min(min(edges.x,edges.y),min(edges.z,edges.w));
       float erosion=smoothstep(.32,.60,fine.r*.72+broad.r*.28);
-      float coverage=smoothstep(.032*erosion,.036+.158*erosion,mm);
+      float coverage=smoothstep(.003,.028+.027*erosion,mm);
       c=mix(lime,c,coverage);
       #ifdef PAINTED_SURFACE
         photograph=c;
         captureBalance=mix(vec3(1.),captureBalance,coverage);
         reliefSlope*=coverage;
+      #endif
+    #endif
+    #ifdef FRAGMENT
+      // Grain follows the stone in metres, including the broken returns.
+      vec3 weights=n*n;
+      vec3 local=wp*1.53;
+      vec3 mineral=weights.x*texture2D(limestone,local.zy).rgb
+                  +weights.y*texture2D(limestone,local.xz).rgb
+                  +weights.z*texture2D(limestone,local.xy).rgb;
+      vec3 flecks=texture2D(limestone,local.xz*2.11+local.yy).rgb;
+      c=(vec3(.058,.055,.047)+mineral*.78+flecks*.14)*tint;
+      #ifdef PAINTED_SURFACE
+        photograph=c;
       #endif
     #endif
     vec3 v=cameraPosition-wp;
@@ -1073,7 +1101,12 @@ function light(x,y,z,type){
     if(type!=='portal'&&type!=='sky'&&type!=='rim')power*=1-.31*gaussian(portal/.54)
   }
   if(type==='wood')power*=1-.62*gaussian(h/.24)*gaussian((a-.9)/.2)
-  if(type==='photo')power=1.1
+  if(z < -34.32 && type!=='rim' && type!=='wood'){
+    const rim=max(a-4,0)
+    power=.76+.24*gaussian((y+4.3)/1.55)+.14*rim
+    if(y> -1.28)power=.81+.13*gaussian((z+40)/1.48)
+    if(type==='floor')power=.39
+  }
   const p=power*fade*.79
   if(type==='ceiling')return [p*1.01,p*.91,p*.85]
   return [p*1.08,p*.817,p*.595]
@@ -1129,14 +1162,40 @@ async function model(scene,preview,oilLamp) {
           let down=t==null?v:(t-y)/(t-mix(b0,b1,u))
           // Register boundaries measured at the shared vertical cut in H.
           // Preserve both photograph edges and all three bands of figures.
+          // H, south side. At the cut the matched horizontal rules in
+          // the two views fall at (.341,.766) and (.170,.542). Preserve
+          // their shared physical height, easing into each camera frame.
+          if(name==='amduat'||name==='upper-h-descent'){
+            const [a,b]=name==='amduat'?[.341,.766]:[.170,.542]
+            const edge=v<.254?v*a/.254:v<.651?a+(v-.254)*(b-a)/.397:b+(v-.651)*(1-b)/.349
+            // Distribute the correction across the whole photograph so
+            // sloping rules remain straight, right up to the junction.
+            const f=clamp(1-abs(z+23)/4.69,0,1)
+            down=mix(down,edge,f)
+          }
+          // 174 looks down D at a steep angle. Pin its slanted upper
+          // rule to the one on 171. The final text column leans to
+          // the right, so follow its outer edge at each height.
+          let across=mix(uv[0],uv[2],rotate?v:u)
+          if(name==='upper-d-west'&&uv[0]<.38){
+            const rule=mix(.478,.53,u)
+            const row=v<.659?v*rule/.659:mix(rule,mix(.751,.763,u),(v-.659)/.341)
+            across=(1-u)*(.318+.033*row)
+            down=row
+          }else if(name==='upper-d-west'){
+            // Keep the leading column, clear of the adjacent crop.
+            across+=u*.007*max(0,1-v/.66)
+          }
           if(name==='upper-h-boat'){
             down=v<.295?v*.365/.295:v<.637?.365+(v-.295)*.325/.342:
               v<.93?.69+(v-.637)*.26/.293:.95+(v-.93)*.05/.07
           }
-          b.uv.push(mix(uv[0],uv[2],rotate?v:u),1-mix(uv[1],uv[3],rotate?u:down))
+          b.uv.push(across,1-mix(uv[1],uv[3],rotate?u:down))
         }
         const height=abs(mix(t0-b0,t1-b1,u))
-        b.margins.push(bare?0:cuts.includes('a')?u*length:1,cuts.includes('b')?(1-u)*length:1,
+        // Two disjoint studies in D meet at a narrow plaster edge.
+        const run=name==='upper-d-west'?length*2.2:length
+        b.margins.push(bare?0:cuts.includes('a')?u*run:1,cuts.includes('b')?(1-u)*run:1,
           cuts.includes('t')?v*height:1,cuts.includes('f')?(1-v)*height:1)
         const c=light(x,y,z,type)
         const f=base
@@ -1425,15 +1484,30 @@ async function model(scene,preview,oilLamp) {
   panel(-1,38.11,34.21,'sleepers')
   panel(-1,34.21,30.74,'b-damage')
   panel(1,45.68,43.18,'guide',undefined,'af')
-  panel(1,43.18,39.01,'b-sun',undefined,'bf')
-  panel(1,39.01,34.85,'b-script')
-  panel(1,34.85,30.74,'inset')
+  // A continuous register. Both sides share the same source column
+  // at z=39.01, including its vertical perspective under entranceUV.
+  panel(1,43.18,39.01,'b-sun',undefined,'f')
+  panel(1,39.01,30.74,'b-script',undefined,'bf')
   // The recesses have separate reveals. Only use letters where there
   // is a photographed fragment to support them.
   function niche(s,a,b,lo,hi,depth,back) {
     const x=s*1.59, inner=x+s*depth
     wall('rock',x,a,b,hi<2?4.06:4.28,hi)
-    wall('rock',x,a,b,lo,[floor(a)-.01,floor(b)-.01])
+    // Photograph 254 shares the right jamb of the high recess with 114.
+    if(back==='upper-c-names'){
+      // The smaller opening beside the text is visible in both 84 and
+      // 209. Its width and height are estimates relative to the recess.
+      const outside=27.76, inside=26.97, cap=2.32, sill=1.9, rear=x-.36
+      wall('rock',x,a,outside,lo,floor(a)-.01)
+      wall('rock',x,inside,26.91,lo,floor(a)-.01)
+      wall('rock',x,outside,inside,lo,cap)
+      wall('rock',x,outside,inside,sill,floor(a)-.01)
+      wall('rock',rear,outside,inside,cap,sill,'niche')
+      for(const z of [outside,inside])front('rock',z,x,rear,cap,sill,'niche')
+      for(const y of [sill,cap])lid('rock',x,rear,outside,inside,y,y,'niche')
+      wall('upper-inset',x,26.91,b,lo,1.39,'wall',{cuts:'abf'})
+      wall('rock',x,26.91,b,1.39,floor(b)-.01)
+    }else wall('rock',x,a,b,lo,[floor(a)-.01,floor(b)-.01])
     if(hi>2){
       // Only the central part is visible between the reveals in 84.
       wall('rock',inner,a,a-.55,hi,lo,'niche')
@@ -1448,19 +1522,27 @@ async function model(scene,preview,oilLamp) {
     niche(s,7.48,6.78,.51,1.71,.61,s<0?'upper-d-recess':'rock')
     wall('rock',s*1.59,6.78,6.48,4.06,.15)
   }
-  panel(-1,29.98,27.83,'serpent')
+  panel(-1,29.98,27.83,'serpent',[0,0,.375,1])
   panel(1,29.98,27.83,'c-band')
-  panel(-1,25.24,20.36,'court')
-  panel(-1,20.36,19.36,'c-east',[.671,0,.99,1])
-  panel(-1,19.36,17.61,'osiris')
-  panel(1,25.24,20.88,'c-west',[.135,0,1,1])
-  panel(1,20.88,17.61,'rod')
+  panel(-1,25.24,24.15,'serpent',[.375,0,1,1])
+  panel(-1,24.15,20.36,'court')
+  // The court and the text facing it each span two registered photographs.
+  // The frontal photograph stops at the gold rule beneath Osiris. Retain
+  // only the recorded broad tones below it where fine strokes are lost.
+  panel(-1,20.36,19.21,'c-east',undefined,'af')
+  panel(-1,19.21,17.61,'osiris',undefined,'bf')
+  panel(1,25.24,19.45,'c-west',undefined,'af')
+  panel(1,19.45,17.61,'rod',undefined,'bf')
   panel(-1,16.85,11.34,'praise')
   panel(-1,11.34,8.48,'d-east')
   panel(-1,8.48,7.48,'name',[.25,0,.76,1])
-  panel(1,16.85,11.51,'captives')
-  wall('rock',1.59,11.51,10.56,4.06,.36)
-  panel(1,10.56,7.48,'d-west')
+  // The silhouettes and the two red disks share a registered boundary.
+  // Nearer the recess the photographs have no usable common edge.
+  panel(1,16.85,12.29,'captives',undefined,'af')
+  panel(1,12.29,9.08,'d-west',[.3775,0,1,1],'bf')
+  // The low camera in 174 sees a further band beneath the hands.
+  // Stay above that band. Its upper rule meets the sleepers at 66%.
+  panel(1,9.08,7.48,'d-west',[0,0,.34,1],'af')
   if(preview)await pause()
   // Gate H and the pitched second descent. The step in the ceiling below
   // KV12 follows the longitudinal section in sheet 1 of the TMP survey.
@@ -1479,13 +1561,13 @@ async function model(scene,preview,oilLamp) {
     wall('rock',s*1.34,-hallH,-18.31,.08,-3.68)
     const split=s<0?-23:-21.46
     const name=s<0?'upper-h-descent':'upper-h-procession'
-    wall(s<0?'amduat':'upper-h-boat',s*span,-18.31,split,.25,[floor(-18.31),floor(split)],'wall',{cuts:'b'})
+    wall(s<0?'amduat':'upper-h-boat',s*span,-18.31,split,.25,[floor(-18.31),floor(split)],'wall',{cuts:s<0?'':'b'})
     // The ceiling drops by 36 cm under KV12. Keep the same vertical
     // registration on the two sides of the step and clip the hidden top.
     const mid=(-25.34-split)/(-hallI-split)
     const u=t=>s<0?t:1-t
     wall(name,s*span,split,-25.34,.25,[floor(split),floor(-25.34)],'wall',
-      {uv:[u(0),0,u(mid),1],cuts:'a'})
+      {uv:[u(0),0,u(mid),1],cuts:s<0?'':'a'})
     wall(name,s*span,-25.34,-hallI,[-.11,-.35],[floor(-25.34),floor(-hallI)],'wall',
       {uv:[u(mid),0,u(1),1],clipTop:.25})
     front('rock',-hallI,s*span,s*1.34,-1.77,-5.47)
@@ -1509,10 +1591,7 @@ async function model(scene,preview,oilLamp) {
   lid('rock',-1.31,1.31,-doorJ,-33.83,-2.19)
   front('rock',-33.83,-1.31,1.31,-2,-2.19)
   lid('rock',-1.49,1.49,-33.83,-34.32,-2)
-  front('rock',-33.83,-1.31,1.31,-5.651,-5.82)
-  lid('rock',-1.49,1.49,-33.83,-34.32,-5.82,-5.92,'floor')
-  // Photographic sightline beyond the end of the walkable model.
-  front('threshold',-34.32,-1.49,1.49,-2,-5.92,'photo',{uv:[.108,0,.892,1]})
+  burial({batches,front,wall,lid,light,luminaire,sweep,slot:lowerRail})
 
   if(preview)await pause()
   // Broad boards laid with a small expansion gap. Separate bevels on the
@@ -1522,29 +1601,30 @@ async function model(scene,preview,oilLamp) {
     [-.096,0,0,1,1],[-.09985,-.002,-1,0,.58],[-.09985,-.035,-1,0,.22]
   ]
   const cleat=section(.065,.032,.004,1)
-  const sections=[...approach.map(([z])=>z),0,-F,-G,-16.35,-28.8,-31.5,-doorJ,-33.83]
+  const stop=-38.24,landing=-37.015
+  const sections=[...approach.map(([z])=>z),0,-F,-G,-16.35,-28.8,-31.5,-doorJ,-33.83,-34.32,-36.95,landing]
   for(let j=0;j<sections.length-1;j++){
     if(preview&&j%3===0)await pause()
     const start=sections[j],end=sections[j+1],length=start-end
     const n=ceil(length/.33), nPosts=ceil(length/.43)
-    const y0=floor(start),y1=floor(end)
+    const y0=deck(start),y1=deck(end)
     // Run the limestone continuously beneath the removable deck.
     const level=z=>floor(z)+(z>5.7?.004:.009)
-    const side=start<=-31.5?1.31:start<=0&&start>-F?span:2.09
-    lid('rock',-side,side,start,end,level(start),level(end),'floor',{uv:[-side*.58,-start*.65,side*.58,-end*.65]})
+    const side=start<=-33.83?(start<=-34.32?1.34:1.49):start<=-31.5?1.31:start<=0&&start>-F?span:2.09
+    if(start>-36.95)lid('rock',-side,side,start,end,level(start),level(end),'floor',{uv:[-side*.58,-start*.65,side*.58,-end*.65]})
     for(let i=0;i<10;i++){
       const x=-.9+.2*i
       const span=2.45+.72*rnd()
       for(let z=start;z>end;z-=span){
         const b=max(end,z-span)
         if(z-b<.003)break
-        sweep('planks',board,[x,floor(z)+.073,z],[x,floor(b)+.073,b+.002],{
+        sweep('planks',board,[x,deck(z)+.073,z],[x,deck(b)+.073,b+.002],{
           row:(i+.5)/10,phase:rnd(),strength:.84+.16*rnd(),steps:2,ends:true
         })
       }
     }
     if(start===0 || start===-16.35)for(let i=0;i<n;i++){
-      const z=mix(start,end,(i+.54)/n), y=floor(z)
+      const z=mix(start,end,(i+.54)/n), y=deck(z)
       sweep('cedar',cleat,[-.951,y+.087,z],[.951,y+.087,z],{axis:'x',strength:.81,steps:5})
       for(const t of [-.83,.83])fixing(t,y+.1032,z,'y',1,.008)
     }
@@ -1552,7 +1632,7 @@ async function model(scene,preview,oilLamp) {
       const x=s*.975
       for(let i=0;i<nPosts;i++){
         const z=mix(start,end,i/nPosts)
-        upright(x,floor(z),z)
+        upright(x,deck(z),z)
       }
       sweep('cedar',lowerRail,[x,y0+.097,start],[x,y1+.097,end])
       sweep('cedar',topRail,[x,y0+1.032,start],[x,y1+1.032,end],{ends:j===0||j===sections.length-2})
@@ -1560,22 +1640,41 @@ async function model(scene,preview,oilLamp) {
       const count=ceil(length/1.65)
       for(let i=0;i<count;i++){
         const a=mix(start,end,i/count)-.014, b=mix(start,end,(i+1)/count)+.014
-        luminaire([s*1.245,floor(a)+.041,a],[s*1.245,floor(b)+.041,b])
+        luminaire([s*1.245,deck(a)+.041,a],[s*1.245,deck(b)+.041,b])
       }
     }
   }
-  // Barrier at the sightline into the burial chamber.
-  const stop=-33.47, base=floor(stop)
-  sweep('cedar',topRail,[-.953,base+1.032,stop],[.953,base+1.032,stop],{axis:'x'})
-  sweep('cedar',lowerRail,[-.953,base+.097,stop],[.953,base+.097,stop],{axis:'x'})
-  for(let i=-3;i<4;i++)upright(i*.25,base,stop)
+  // T-shaped viewing platform behind the pillars. The deck spans the
+  // rock-cut stairs. Do not let its elevation change the ancient floor.
+  const base=deck(stop)
+  for(let i=0;i<30;i++){
+    const x=-2.9+.2*i
+    sweep('planks',board,[x,base+.073,landing],[x,base+.073,stop],{
+      row:(i%10+.5)/10,phase:rnd(),strength:.84+.16*rnd(),steps:2,ends:true
+    })
+  }
+  function guard(a,b,axis){
+    const n=ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.34)
+    for(const [profile,h] of [[topRail,1.032],[lowerRail,.097]]){
+      sweep('cedar',profile,[a[0],base+h,a[1]],[b[0],base+h,b[1]],{axis,ends:true})
+    }
+    for(let i=0;i<n;i++)upright(mix(a[0],b[0],i/n),base,mix(a[1],b[1],i/n))
+  }
+  guard([-2.96,stop],[2.96,stop],'x')
+  upright(2.96,base,stop)
+  for(const s of [-1,1]){
+    guard([2.96*s,landing],[2.96*s,stop],'z')
+    guard([.975*s,landing],[2.96*s,landing],'x')
+    for(const x of [.9,2.64])sweep('cedar',post,[s*x,-6.76,stop],[s*x,base+.054,stop],{axis:'y',ends:true})
+  }
   if(preview)await pause()
   const textures=await atlas
   await Promise.all([...batches].map(async ([batch,b])=>{
-    const key=batch==='rim'?'rock':batch
+    const key=['rim','grit','display'].includes(batch)?'rock':batch
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.Float32BufferAttribute(b.pos,3))
     geometry.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2))
+    if(b.tint)geometry.setAttribute('stoneTint',new T.Float32BufferAttribute(b.tint,3))
     if(b.masonry)geometry.setAttribute('margins',new T.Float32BufferAttribute(b.margins,4))
     geometry.setAttribute('baked',new T.Float32BufferAttribute(b.rgb,3))
     if(b.normals)geometry.setAttribute('normal',new T.Float32BufferAttribute(b.normals,3))
@@ -1583,13 +1682,13 @@ async function model(scene,preview,oilLamp) {
     const map=await textures.create(key)
     if(batch==='upper-b-sun')neighbour.value=map
     const material=new T.ShaderMaterial({
-      defines:b.normals?(batch==='rim'?{TRIM:1,LUMINAIRE:1}:{TRIM:1,WOOD:1}):{...(b.masonry?{MASONRY:1}:{}),...(batch==='upper-guide'?{REGISTERED:1}:{})},
+      defines:b.normals?(batch==='rim'?{TRIM:1,LUMINAIRE:1}:{TRIM:1,WOOD:1}):{...(b.tint?{FRAGMENT:1}:{}),...(b.masonry?{MASONRY:1}:{}),...(batch==='upper-guide'?{REGISTERED:1}:{})},
       uniforms:{surface:batch==='upper-b-sun'?neighbour:{value:map},limestone,neighbour,oilLamp,varnish:{value:key==='cedar'?1:0}},
       vertexShader,fragmentShader, side:T.DoubleSide
     })
     const mesh=new T.Mesh(geometry,material)
     mesh.name='KV9 · '+key
-    mesh.userData.modern=batch==='rim'||key==='planks'||key==='cedar'
+    mesh.userData.modern=batch==='rim'||batch==='display'||key==='planks'||key==='cedar'
     scene.add(mesh)
     textures.defer(key,material.uniforms.surface)
   }))
@@ -1609,10 +1708,13 @@ export async function createRoom(preview=false){
       for(const mesh of scene.children)if(mesh.userData.modern)mesh.visible=!ancient
       scene.userData.refresh=true
     },
-    move(x,z){
-      z=clamp(z,-32.94,46.1)
-      return [clamp(x,-.79,.79),eye(z),z]
+    move(x,z,oldX=0){
+      // Slide along the return rail until the visitor is back at the
+      // aisle. Never snap sideways across the deck when backing up.
+      z=clamp(z,-37.85,abs(oldX)>.79?-37.26:46.1)
+      const width=z<=-37.26?2.66:.79
+      return [clamp(x,-width,width),eye(z),z]
     },
-    where(x,z){return z>30.74?'Corridor B':z>17.61?'Corridor C':z>6.48?'Corridor D':z>1.19?'Chamber E':z<-hallI?'Chamber I':z<-hallH?'Corridor H':z<-G?'Corridor G':z<-F?'Lower passage':'Pillared hall'}
+    where(x,z){return z<-34.32?'Burial chamber':z>30.74?'Corridor B':z>17.61?'Corridor C':z>6.48?'Corridor D':z>1.19?'Chamber E':z<-hallI?'Chamber I':z<-hallH?'Corridor H':z<-G?'Corridor G':z<-F?'Lower passage':'Pillared hall'}
   }
 }

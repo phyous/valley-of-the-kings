@@ -1,0 +1,2277 @@
+{
+  "walk-desktop": {
+    "browser": "161.0.8219.4",
+    "cpu": "Apple M4 Max",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "opts": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "isMobile": false,
+      "hasTouch": false,
+      "deviceScaleFactor": 1
+    },
+    "summary": {
+      "active": {
+        "n": 2890,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 566.7,
+        "over50": 3,
+        "cpu95": 0.9,
+        "cpuMax": 322.4
+      },
+      "approach": {
+        "n": 291,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 50,
+        "over50": 0,
+        "cpu95": 24,
+        "cpuMax": 57.7
+      },
+      "crossing": {
+        "n": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 1.1
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.8,
+        "cpuMax": 1.1
+      },
+      "turn": {
+        "n": 367,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 566.7,
+        "over50": 1,
+        "cpu95": 0.8,
+        "cpuMax": 322.4
+      },
+      "zoom": {
+        "n": 292,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 266.7,
+        "over50": 2,
+        "cpu95": 0.8,
+        "cpuMax": 268.3
+      },
+      "landing": {
+        "n": 187,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.9,
+        "cpuMax": 1
+      },
+      "settle": {
+        "n": 8,
+        "p50": 565.1,
+        "p95": 781.7,
+        "p99": 781.7,
+        "max": 781.7,
+        "over50": 8
+      }
+    },
+    "started": 1801.9000000357628,
+    "lit": "89/91",
+    "browserErrors": 0,
+    "browserWarnings": 1
+  },
+  "reverse-desktop": {
+    "browser": "161.0.8219.4",
+    "cpu": "Apple M4 Max",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "opts": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "isMobile": false,
+      "hasTouch": false,
+      "deviceScaleFactor": 1
+    },
+    "summary": {
+      "active": {
+        "n": 2916,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 50.1,
+        "over50": 1,
+        "cpu95": 0.9,
+        "cpuMax": 57.9
+      },
+      "approach": {
+        "n": 292,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 50.1,
+        "over50": 1,
+        "cpu95": 24.2,
+        "cpuMax": 57.9
+      },
+      "crossing": {
+        "n": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.8,
+        "cpuMax": 1
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.8,
+        "cpuMax": 1.5
+      },
+      "turn": {
+        "n": 372,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.7,
+        "cpuMax": 24.6
+      },
+      "zoom": {
+        "n": 312,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.7,
+        "cpuMax": 5.3
+      },
+      "landing": {
+        "n": 187,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.9,
+        "cpuMax": 1
+      },
+      "settle": {
+        "n": 8,
+        "p50": 566.4,
+        "p95": 799.4,
+        "p99": 799.4,
+        "max": 799.4,
+        "over50": 8
+      }
+    },
+    "started": 1677.800000011921,
+    "lit": "89/91",
+    "browserErrors": 0,
+    "browserWarnings": 1
+  },
+  "walk-touch": {
+    "browser": "161.0.8219.4",
+    "cpu": "Apple M4 Max",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "opts": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2
+    },
+    "summary": {
+      "active": {
+        "n": 2894,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 366.7,
+        "over50": 4,
+        "cpu95": 0.9,
+        "cpuMax": 269.9
+      },
+      "approach": {
+        "n": 295,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 50.1,
+        "over50": 1,
+        "cpu95": 24.4,
+        "cpuMax": 58.1
+      },
+      "crossing": {
+        "n": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.9,
+        "cpuMax": 1.1
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.8,
+        "cpuMax": 1
+      },
+      "turn": {
+        "n": 367,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 366.7,
+        "over50": 1,
+        "cpu95": 0.8,
+        "cpuMax": 145.5
+      },
+      "zoom": {
+        "n": 292,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 266.6,
+        "over50": 2,
+        "cpu95": 0.6,
+        "cpuMax": 269.9
+      },
+      "landing": {
+        "n": 187,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.8,
+        "cpuMax": 0.9
+      },
+      "settle": {
+        "n": 8,
+        "p50": 565,
+        "p95": 640.8,
+        "p99": 640.8,
+        "max": 640.8,
+        "over50": 8
+      }
+    },
+    "started": 1685.199999988079,
+    "lit": "89/91",
+    "browserErrors": 0,
+    "browserWarnings": 1
+  },
+  "reverse-touch": {
+    "browser": "161.0.8219.4",
+    "cpu": "Apple M4 Max",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "opts": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2
+    },
+    "summary": {
+      "active": {
+        "n": 2919,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 50,
+        "over50": 0,
+        "cpu95": 0.9,
+        "cpuMax": 58.1
+      },
+      "approach": {
+        "n": 295,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 50,
+        "over50": 0,
+        "cpu95": 24.3,
+        "cpuMax": 58.1
+      },
+      "crossing": {
+        "n": 60,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.9,
+        "cpuMax": 1.2
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.8,
+        "cpuMax": 1.5
+      },
+      "turn": {
+        "n": 372,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.8,
+        "cpuMax": 25.8
+      },
+      "zoom": {
+        "n": 312,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.6,
+        "cpuMax": 1
+      },
+      "landing": {
+        "n": 187,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "cpu95": 0.9,
+        "cpuMax": 1
+      },
+      "settle": {
+        "n": 8,
+        "p50": 549.5,
+        "p95": 566.5,
+        "p99": 566.5,
+        "max": 566.5,
+        "over50": 8
+      }
+    },
+    "started": 1680.5999999642372,
+    "lit": "89/91",
+    "browserErrors": 0,
+    "browserWarnings": 1
+  },
+  "walk-webkit": {
+    "browser": "27.2",
+    "cpu": "Apple M4 Max",
+    "gpu": "Apple GPU",
+    "opts": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2
+    },
+    "summary": {
+      "active": {
+        "n": 2901,
+        "p50": 17,
+        "p95": 18,
+        "p99": 23,
+        "max": 785,
+        "over50": 6,
+        "cpu95": 1,
+        "cpuMax": 771
+      },
+      "approach": {
+        "n": 282,
+        "p50": 17,
+        "p95": 30,
+        "p99": 56,
+        "max": 68,
+        "over50": 3,
+        "cpu95": 27,
+        "cpuMax": 64
+      },
+      "crossing": {
+        "n": 61,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 19,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 2
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 19,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 1
+      },
+      "turn": {
+        "n": 366,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 785,
+        "over50": 3,
+        "cpu95": 1,
+        "cpuMax": 771
+      },
+      "zoom": {
+        "n": 313,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 19,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 1
+      },
+      "landing": {
+        "n": 186,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 34,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 1
+      },
+      "settle": {
+        "n": 8,
+        "p50": 550,
+        "p95": 568,
+        "p99": 568,
+        "max": 568,
+        "over50": 8
+      }
+    },
+    "started": 1899,
+    "lit": "89/91",
+    "browserErrors": 0,
+    "browserWarnings": 1
+  },
+  "reverse-webkit": {
+    "browser": "27.2",
+    "cpu": "Apple M4 Max",
+    "gpu": "Apple GPU",
+    "opts": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2
+    },
+    "summary": {
+      "active": {
+        "n": 2905,
+        "p50": 17,
+        "p95": 18,
+        "p99": 23,
+        "max": 67,
+        "over50": 3,
+        "cpu95": 1,
+        "cpuMax": 64
+      },
+      "approach": {
+        "n": 282,
+        "p50": 17,
+        "p95": 30,
+        "p99": 55,
+        "max": 67,
+        "over50": 3,
+        "cpu95": 27,
+        "cpuMax": 64
+      },
+      "crossing": {
+        "n": 60,
+        "p50": 17,
+        "p95": 17,
+        "p99": 18,
+        "max": 18,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 2
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 24,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 2
+      },
+      "turn": {
+        "n": 371,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 34,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 27
+      },
+      "zoom": {
+        "n": 312,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "max": 19,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 2
+      },
+      "landing": {
+        "n": 187,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 19,
+        "over50": 0,
+        "cpu95": 1,
+        "cpuMax": 1
+      },
+      "settle": {
+        "n": 8,
+        "p50": 549,
+        "p95": 566,
+        "p99": 566,
+        "max": 566,
+        "over50": 8
+      }
+    },
+    "started": 1927,
+    "lit": "89/91",
+    "browserErrors": 0,
+    "browserWarnings": 1
+  },
+  "native-chrome": {
+    "browser": "159.0.8154.113",
+    "cpu": "Apple M4 Max",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "opts": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "isMobile": false,
+      "hasTouch": false,
+      "deviceScaleFactor": 1
+    },
+    "summary": {
+      "active": {
+        "n": 2887,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 233.3,
+        "over50": 2,
+        "elapsed95": 18.1,
+        "elapsed99": 26.8,
+        "elapsedMax": 237.6,
+        "cpu95": 0.9,
+        "cpuMax": 237
+      },
+      "approach": {
+        "n": 276,
+        "p50": 16.7,
+        "p95": 33.4,
+        "p99": 50,
+        "max": 66.7,
+        "over50": 1,
+        "elapsed95": 35.5,
+        "elapsed99": 56.1,
+        "elapsedMax": 67.2,
+        "cpu95": 34.9,
+        "cpuMax": 66.7
+      },
+      "crossing": {
+        "n": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18,
+        "elapsed99": 18.4,
+        "elapsedMax": 18.4,
+        "cpu95": 0.9,
+        "cpuMax": 1.4
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18.1,
+        "elapsed99": 18.4,
+        "elapsedMax": 18.8,
+        "cpu95": 0.8,
+        "cpuMax": 1.6
+      },
+      "turn": {
+        "n": 359,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 233.3,
+        "over50": 1,
+        "elapsed95": 18,
+        "elapsed99": 18.6,
+        "elapsedMax": 237.6,
+        "cpu95": 0.8,
+        "cpuMax": 237
+      },
+      "zoom": {
+        "n": 312,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 17.5,
+        "elapsed99": 18.5,
+        "elapsedMax": 18.6,
+        "cpu95": 0.7,
+        "cpuMax": 5.7
+      },
+      "refine": {
+        "n": 194,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 50,
+        "max": 100,
+        "over50": 1,
+        "elapsed95": 26.5,
+        "elapsed99": 49.3,
+        "elapsedMax": 103.5,
+        "cpu95": 26,
+        "cpuMax": 103
+      },
+      "landing": {
+        "n": 187,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18.1,
+        "elapsed99": 18.1,
+        "elapsedMax": 18.1,
+        "cpu95": 0.9,
+        "cpuMax": 1
+      }
+    },
+    "started": 4952.099999964237,
+    "lit": "91/91",
+    "browserErrors": 0,
+    "browserWarnings": 0
+  },
+  "prime-chrome": {
+    "browser": "159.0.8154.113",
+    "cpu": "Apple M4 Max",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "opts": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "isMobile": false,
+      "hasTouch": false,
+      "deviceScaleFactor": 1
+    },
+    "summary": {
+      "active": {
+        "n": 2896,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 50,
+        "over50": 0,
+        "elapsed95": 18.4,
+        "elapsed99": 25.6,
+        "elapsedMax": 66.4,
+        "cpu95": 0.9,
+        "cpuMax": 65.9
+      },
+      "approach": {
+        "n": 273,
+        "p50": 16.7,
+        "p95": 33.3,
+        "p99": 50,
+        "max": 50,
+        "over50": 0,
+        "elapsed95": 34.6,
+        "elapsed99": 56.7,
+        "elapsedMax": 66.4,
+        "cpu95": 32.6,
+        "cpuMax": 65.9
+      },
+      "crossing": {
+        "n": 59,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18.6,
+        "elapsed99": 18.7,
+        "elapsedMax": 18.7,
+        "cpu95": 1,
+        "cpuMax": 1.4
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18.3,
+        "elapsed99": 18.6,
+        "elapsedMax": 19,
+        "cpu95": 0.8,
+        "cpuMax": 1.6
+      },
+      "turn": {
+        "n": 372,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18.3,
+        "elapsed99": 18.6,
+        "elapsedMax": 26.8,
+        "cpu95": 0.8,
+        "cpuMax": 26.2
+      },
+      "zoom": {
+        "n": 312,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18.2,
+        "elapsed99": 18.5,
+        "elapsedMax": 18.7,
+        "cpu95": 0.7,
+        "cpuMax": 6.4
+      },
+      "refine": {
+        "n": 202,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.2,
+        "max": 33.3,
+        "over50": 0,
+        "elapsed95": 23.7,
+        "elapsed99": 29.6,
+        "elapsedMax": 31.3,
+        "cpu95": 23.2,
+        "cpuMax": 30.2
+      },
+      "landing": {
+        "n": 187,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18.3,
+        "elapsed99": 18.6,
+        "elapsedMax": 18.6,
+        "cpu95": 0.9,
+        "cpuMax": 1
+      }
+    },
+    "started": 1881.5999999642372,
+    "lit": "91/91",
+    "browserErrors": 0,
+    "browserWarnings": 0
+  },
+  "ship-chrome": {
+    "browser": "159.0.8154.113",
+    "cpu": "Apple M4 Max",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "opts": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "isMobile": false,
+      "hasTouch": false,
+      "deviceScaleFactor": 1
+    },
+    "summary": {
+      "active": {
+        "n": 2896,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 66.6,
+        "over50": 1,
+        "elapsed95": 17.8,
+        "elapsed99": 25.8,
+        "elapsedMax": 67.6,
+        "cpu95": 0.9,
+        "cpuMax": 67
+      },
+      "approach": {
+        "n": 272,
+        "p50": 16.7,
+        "p95": 33.3,
+        "p99": 50,
+        "max": 66.6,
+        "over50": 1,
+        "elapsed95": 39.1,
+        "elapsed99": 57.4,
+        "elapsedMax": 67.6,
+        "cpu95": 37,
+        "cpuMax": 67
+      },
+      "crossing": {
+        "n": 60,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 16.8,
+        "elapsed99": 17.8,
+        "elapsedMax": 17.8,
+        "cpu95": 0.9,
+        "cpuMax": 1.5
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 16.8,
+        "elapsed99": 18.1,
+        "elapsedMax": 18.7,
+        "cpu95": 0.8,
+        "cpuMax": 2.2
+      },
+      "turn": {
+        "n": 372,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 16.8,
+        "elapsed99": 18.1,
+        "elapsedMax": 18.2,
+        "cpu95": 0.8,
+        "cpuMax": 2.9
+      },
+      "zoom": {
+        "n": 312,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18,
+        "elapsed99": 18.1,
+        "elapsedMax": 18.2,
+        "cpu95": 0.7,
+        "cpuMax": 6.4
+      },
+      "refine": {
+        "n": 199,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 33.4,
+        "over50": 0,
+        "elapsed95": 24,
+        "elapsed99": 33.2,
+        "elapsedMax": 46,
+        "cpu95": 23.4,
+        "cpuMax": 44.7
+      },
+      "landing": {
+        "n": 187,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50": 0,
+        "elapsed95": 18,
+        "elapsed99": 18.1,
+        "elapsedMax": 18.1,
+        "cpu95": 0.9,
+        "cpuMax": 0.9
+      }
+    },
+    "started": 1089,
+    "lit": "92/92",
+    "zooms": [
+      {
+        "z": 39.01173158916618,
+        "zoom": 4,
+        "tiles": "3/3",
+        "detail": "kv9/upper-b-sun kv9/upper-b-script",
+        "ms": 566.3999999761581
+      },
+      {
+        "z": 39.01173158916618,
+        "zoom": 8,
+        "tiles": "2/2",
+        "detail": "kv9/upper-b-sun kv9/upper-b-script",
+        "ms": 566.3999999761581
+      },
+      {
+        "z": 9.342694536315392,
+        "zoom": 4,
+        "tiles": "5/5",
+        "detail": "kv9/upper-d-west",
+        "ms": 549.8000000119209
+      },
+      {
+        "z": 9.342694536315392,
+        "zoom": 8,
+        "tiles": "3/3",
+        "detail": "kv9/upper-d-west",
+        "ms": 566.3999999761581
+      },
+      {
+        "z": -15.108898956350812,
+        "zoom": 4,
+        "tiles": "4/4",
+        "detail": "kv9/boats",
+        "ms": 549.5
+      },
+      {
+        "z": -15.108898956350812,
+        "zoom": 8,
+        "tiles": "4/4",
+        "detail": "kv9/boats",
+        "ms": 549.6999999880791
+      },
+      {
+        "z": -37.85,
+        "zoom": 4,
+        "tiles": "23/23",
+        "detail": "kv9/rock kv9/j-lid kv9/j-west kv9/cedar",
+        "ms": 766.1999999880791
+      },
+      {
+        "z": -37.85,
+        "zoom": 8,
+        "tiles": "14/14",
+        "detail": "kv9/rock kv9/j-lid kv9/cedar",
+        "ms": 566.5
+      }
+    ],
+    "errors": [],
+    "warnings": []
+  },
+  "ship-webkit": {
+    "browser": "27.2",
+    "cpu": "Apple M4 Max",
+    "gpu": "Apple GPU",
+    "opts": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2
+    },
+    "summary": {
+      "active": {
+        "n": 2887,
+        "p50": 17,
+        "p95": 18,
+        "p99": 28,
+        "max": 147,
+        "over50": 9,
+        "elapsed95": 18,
+        "elapsed99": 28,
+        "elapsedMax": 147,
+        "cpu95": 1,
+        "cpuMax": 144
+      },
+      "approach": {
+        "n": 263,
+        "p50": 17,
+        "p95": 42,
+        "p99": 67,
+        "max": 147,
+        "over50": 9,
+        "elapsed95": 42,
+        "elapsed99": 67,
+        "elapsedMax": 147,
+        "cpu95": 37,
+        "cpuMax": 144
+      },
+      "crossing": {
+        "n": 60,
+        "p50": 17,
+        "p95": 17,
+        "p99": 19,
+        "max": 19,
+        "over50": 0,
+        "elapsed95": 17,
+        "elapsed99": 19,
+        "elapsedMax": 19,
+        "cpu95": 1,
+        "cpuMax": 4
+      },
+      "walk": {
+        "n": 1693,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 19,
+        "over50": 0,
+        "elapsed95": 18,
+        "elapsed99": 19,
+        "elapsedMax": 19,
+        "cpu95": 1,
+        "cpuMax": 1
+      },
+      "turn": {
+        "n": 372,
+        "p50": 17,
+        "p95": 18,
+        "p99": 18,
+        "max": 19,
+        "over50": 0,
+        "elapsed95": 18,
+        "elapsed99": 18,
+        "elapsedMax": 19,
+        "cpu95": 1,
+        "cpuMax": 9
+      },
+      "zoom": {
+        "n": 312,
+        "p50": 17,
+        "p95": 17,
+        "p99": 19,
+        "max": 19,
+        "over50": 0,
+        "elapsed95": 17,
+        "elapsed99": 19,
+        "elapsedMax": 19,
+        "cpu95": 1,
+        "cpuMax": 1
+      },
+      "refine": {
+        "n": 177,
+        "p50": 17,
+        "p95": 19,
+        "p99": 51,
+        "max": 53,
+        "over50": 2,
+        "elapsed95": 19,
+        "elapsed99": 51,
+        "elapsedMax": 53,
+        "cpu95": 1,
+        "cpuMax": 50
+      },
+      "landing": {
+        "n": 187,
+        "p50": 17,
+        "p95": 18,
+        "p99": 19,
+        "max": 19,
+        "over50": 0,
+        "elapsed95": 18,
+        "elapsed99": 19,
+        "elapsedMax": 19,
+        "cpu95": 1,
+        "cpuMax": 1
+      }
+    },
+    "started": 1749,
+    "lit": "92/92",
+    "zooms": [
+      {
+        "z": 39.01257722999794,
+        "zoom": 4,
+        "tiles": "3/3",
+        "detail": "kv9/upper-b-sun kv9/upper-b-script",
+        "ms": 550
+      },
+      {
+        "z": 39.01257722999794,
+        "zoom": 8,
+        "tiles": "2/2",
+        "detail": "kv9/upper-b-sun kv9/upper-b-script",
+        "ms": 550
+      },
+      {
+        "z": 9.341413520694104,
+        "zoom": 4,
+        "tiles": "2/2",
+        "detail": "kv9/upper-d-west",
+        "ms": 566
+      },
+      {
+        "z": 9.341413520694104,
+        "zoom": 8,
+        "tiles": "1/1",
+        "detail": "kv9/upper-d-west",
+        "ms": 549
+      },
+      {
+        "z": -15.112441290308405,
+        "zoom": 4,
+        "tiles": "2/2",
+        "detail": "kv9/boats",
+        "ms": 548
+      },
+      {
+        "z": -15.112441290308405,
+        "zoom": 8,
+        "tiles": "2/2",
+        "detail": "kv9/boats",
+        "ms": 550
+      },
+      {
+        "z": -37.85,
+        "zoom": 4,
+        "tiles": "11/11",
+        "detail": "kv9/rock kv9/j-lid",
+        "ms": 550
+      },
+      {
+        "z": -37.85,
+        "zoom": 8,
+        "tiles": "8/8",
+        "detail": "kv9/rock kv9/j-lid",
+        "ms": 550
+      }
+    ],
+    "errors": [],
+    "warnings": []
+  },
+  "ship-desktop-trips": {
+    "track": [
+      {
+        "stage": "outside",
+        "id": "valley",
+        "key": 1,
+        "z": 16.9200003578838,
+        "geometries": 128,
+        "textures": 114,
+        "programs": 30,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "era": "today"
+      },
+      {
+        "stage": "enter",
+        "id": "kv9",
+        "key": 2,
+        "z": 45.95941383403978,
+        "geometries": 128,
+        "textures": 134,
+        "programs": 31,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "13/13",
+        "era": "today"
+      },
+      {
+        "stage": "reverse-0",
+        "id": "kv9",
+        "key": 2,
+        "z": 44.35,
+        "geometries": 129,
+        "textures": 120,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "8/8",
+        "era": "today"
+      },
+      {
+        "stage": "exit-0",
+        "id": "valley",
+        "key": 1,
+        "z": 0.960771228092085,
+        "geometries": 129,
+        "textures": 106,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "approach-0",
+        "id": "valley",
+        "key": 1,
+        "z": 0.960771228092085,
+        "geometries": 129,
+        "textures": 130,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "reenter-0",
+        "id": "kv9",
+        "key": 2,
+        "z": 45.930702228603494,
+        "geometries": 128,
+        "textures": 143,
+        "programs": 32,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "13/13",
+        "era": "today"
+      },
+      {
+        "stage": "reverse-1",
+        "id": "kv9",
+        "key": 2,
+        "z": 44.35,
+        "geometries": 130,
+        "textures": 146,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "3/3",
+        "era": "ancient"
+      },
+      {
+        "stage": "exit-1",
+        "id": "valley",
+        "key": 1,
+        "z": 0.967138792256037,
+        "geometries": 130,
+        "textures": 131,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "ancient"
+      },
+      {
+        "stage": "approach-1",
+        "id": "valley",
+        "key": 1,
+        "z": 0.967138792256037,
+        "geometries": 131,
+        "textures": 212,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "ancient"
+      },
+      {
+        "stage": "reenter-1",
+        "id": "kv9",
+        "key": 2,
+        "z": 45.93069844944653,
+        "geometries": 130,
+        "textures": 225,
+        "programs": 33,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "13/13",
+        "era": "ancient"
+      },
+      {
+        "stage": "reverse-2",
+        "id": "kv9",
+        "key": 2,
+        "z": 44.35,
+        "geometries": 131,
+        "textures": 231,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "8/8",
+        "era": "today"
+      },
+      {
+        "stage": "exit-2",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9631882350529395,
+        "geometries": 131,
+        "textures": 212,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "approach-2",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9631882350529395,
+        "geometries": 131,
+        "textures": 212,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "reenter-2",
+        "id": "kv9",
+        "key": 2,
+        "z": 45.92845332659819,
+        "geometries": 130,
+        "textures": 225,
+        "programs": 33,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "13/13",
+        "era": "today"
+      },
+      {
+        "stage": "release",
+        "id": "kv9",
+        "key": 2,
+        "z": 24,
+        "geometries": 130,
+        "textures": 223,
+        "programs": 33,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "13/13",
+        "era": "today"
+      },
+      {
+        "stage": "sideways",
+        "id": "kv9",
+        "key": 2,
+        "z": 39,
+        "geometries": 130,
+        "textures": 232,
+        "programs": 33,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "13/13",
+        "era": "today"
+      },
+      {
+        "stage": "reload",
+        "id": "kv9",
+        "key": 2,
+        "z": 42,
+        "geometries": 131,
+        "textures": 238,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "13/13",
+        "era": "today"
+      },
+      {
+        "stage": "return",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9674332804918748,
+        "geometries": 131,
+        "textures": 212,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "kv62",
+        "id": "kv62",
+        "key": 3,
+        "z": 3.24,
+        "geometries": 20,
+        "textures": 28,
+        "programs": 10,
+        "portals": 0,
+        "visible": 0,
+        "n": 23,
+        "markerCount": 50,
+        "tiles": "13/13",
+        "era": "today"
+      },
+      {
+        "stage": "kv17",
+        "id": "kv17",
+        "key": 4,
+        "z": 2.92,
+        "geometries": 25,
+        "textures": 44,
+        "programs": 10,
+        "portals": 0,
+        "visible": 0,
+        "n": 26,
+        "markerCount": 46,
+        "tiles": "13/13",
+        "era": "today"
+      },
+      {
+        "stage": "valley",
+        "id": "valley",
+        "key": 5,
+        "z": 16.9200003578838,
+        "geometries": 128,
+        "textures": 114,
+        "programs": 30,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "era": "today"
+      },
+      {
+        "stage": "fast",
+        "id": "kv9",
+        "key": 6,
+        "z": 0.12,
+        "geometries": 95,
+        "textures": 93,
+        "programs": 19,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "13/13",
+        "era": "today"
+      }
+    ],
+    "errors": [],
+    "warnings": []
+  },
+  "ship-webkit-trips": {
+    "track": [
+      {
+        "stage": "outside",
+        "id": "valley",
+        "key": 1,
+        "z": 16.9200003578838,
+        "geometries": 126,
+        "textures": 113,
+        "programs": 29,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "era": "today"
+      },
+      {
+        "stage": "enter",
+        "id": "kv9",
+        "key": 2,
+        "z": 45.96445037802587,
+        "geometries": 128,
+        "textures": 120,
+        "programs": 29,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "3/8",
+        "era": "today"
+      },
+      {
+        "stage": "reverse-0",
+        "id": "kv9",
+        "key": 2,
+        "z": 44.35,
+        "geometries": 129,
+        "textures": 119,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "8/8",
+        "era": "today"
+      },
+      {
+        "stage": "exit-0",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9243663900460888,
+        "geometries": 129,
+        "textures": 89,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "approach-0",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9243663900460888,
+        "geometries": 129,
+        "textures": 126,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "reenter-0",
+        "id": "kv9",
+        "key": 2,
+        "z": 45.95167468971766,
+        "geometries": 128,
+        "textures": 132,
+        "programs": 32,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "6/8",
+        "era": "today"
+      },
+      {
+        "stage": "reverse-1",
+        "id": "kv9",
+        "key": 2,
+        "z": 44.35,
+        "geometries": 130,
+        "textures": 138,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "2/2",
+        "era": "ancient"
+      },
+      {
+        "stage": "exit-1",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9239770163582222,
+        "geometries": 130,
+        "textures": 129,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "ancient"
+      },
+      {
+        "stage": "approach-1",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9239770163582222,
+        "geometries": 131,
+        "textures": 211,
+        "programs": 32,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "ancient"
+      },
+      {
+        "stage": "reenter-1",
+        "id": "kv9",
+        "key": 2,
+        "z": 45.95134919781767,
+        "geometries": 130,
+        "textures": 218,
+        "programs": 33,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "7/8",
+        "era": "ancient"
+      },
+      {
+        "stage": "reverse-2",
+        "id": "kv9",
+        "key": 2,
+        "z": 44.35,
+        "geometries": 131,
+        "textures": 225,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "8/8",
+        "era": "today"
+      },
+      {
+        "stage": "exit-2",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9240916094063749,
+        "geometries": 131,
+        "textures": 211,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "approach-2",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9240916094063749,
+        "geometries": 131,
+        "textures": 211,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "reenter-2",
+        "id": "kv9",
+        "key": 2,
+        "z": 45.95147291437958,
+        "geometries": 130,
+        "textures": 219,
+        "programs": 33,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "8/8",
+        "era": "today"
+      },
+      {
+        "stage": "release",
+        "id": "kv9",
+        "key": 2,
+        "z": 24,
+        "geometries": 130,
+        "textures": 210,
+        "programs": 33,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "8/8",
+        "era": "today"
+      },
+      {
+        "stage": "sideways",
+        "id": "kv9",
+        "key": 2,
+        "z": 39,
+        "geometries": 130,
+        "textures": 218,
+        "programs": 33,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "1/8",
+        "era": "today"
+      },
+      {
+        "stage": "reload",
+        "id": "kv9",
+        "key": 2,
+        "z": 42,
+        "geometries": 131,
+        "textures": 223,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "7/8",
+        "era": "today"
+      },
+      {
+        "stage": "return",
+        "id": "valley",
+        "key": 1,
+        "z": 0.9239265498726041,
+        "geometries": 131,
+        "textures": 211,
+        "programs": 33,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "tiles": "0/0",
+        "era": "today"
+      },
+      {
+        "stage": "kv62",
+        "id": "kv62",
+        "key": 3,
+        "z": 3.24,
+        "geometries": 19,
+        "textures": 21,
+        "programs": 10,
+        "portals": 0,
+        "visible": 0,
+        "n": 23,
+        "markerCount": 50,
+        "tiles": "6/8",
+        "era": "today"
+      },
+      {
+        "stage": "kv17",
+        "id": "kv17",
+        "key": 4,
+        "z": 2.92,
+        "geometries": 19,
+        "textures": 24,
+        "programs": 10,
+        "portals": 0,
+        "visible": 0,
+        "n": 26,
+        "markerCount": 46,
+        "tiles": "3/8",
+        "era": "today"
+      },
+      {
+        "stage": "valley",
+        "id": "valley",
+        "key": 5,
+        "z": 16.9200003578838,
+        "geometries": 126,
+        "textures": 113,
+        "programs": 29,
+        "portals": 1,
+        "visible": 1,
+        "n": 33,
+        "markerCount": 3,
+        "era": "today"
+      },
+      {
+        "stage": "fast",
+        "id": "kv9",
+        "key": 6,
+        "z": 0.12,
+        "geometries": 95,
+        "textures": 85,
+        "programs": 19,
+        "portals": 1,
+        "visible": 0,
+        "n": 96,
+        "markerCount": 72,
+        "tiles": "3/8",
+        "era": "today"
+      }
+    ],
+    "errors": [],
+    "warnings": []
+  },
+  "exit-out-before": {
+    "frames": 907,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 683.2,
+    "peakTex": 128,
+    "peakGeom": 129,
+    "peakProg": 33,
+    "events": [
+      {
+        "what": "input",
+        "t": 0,
+        "i": 0
+      },
+      {
+        "what": "swap",
+        "t": 14769,
+        "i": 783
+      },
+      {
+        "what": "stop",
+        "t": 15807,
+        "i": 847
+      }
+    ],
+    "milestones": [
+      {
+        "stage": "loaded",
+        "geometries": 128,
+        "textures": 113,
+        "programs": 29,
+        "id": "valley",
+        "loading": false,
+        "z": 16.92
+      },
+      {
+        "stage": "inside gate",
+        "geometries": 128,
+        "textures": 116,
+        "programs": 29,
+        "id": "kv9",
+        "loading": false,
+        "z": 45.917
+      },
+      {
+        "stage": "at 24",
+        "geometries": 95,
+        "textures": 95,
+        "programs": 19,
+        "id": "kv9",
+        "loading": false,
+        "z": 24,
+        "tiles": "5/8"
+      },
+      {
+        "stage": "after swap",
+        "geometries": 127,
+        "textures": 125,
+        "programs": 31,
+        "id": "valley",
+        "loading": false,
+        "z": 0.84,
+        "tiles": "0/0"
+      },
+      {
+        "stage": "settled",
+        "geometries": 129,
+        "textures": 128,
+        "programs": 33,
+        "id": "valley",
+        "loading": false,
+        "z": 4.02,
+        "tiles": "0/0"
+      }
+    ],
+    "slow": [
+      {
+        "t": 4322,
+        "dt": 366.7,
+        "geometries": 127,
+        "textures": 95,
+        "programs": 25,
+        "id": "kv9",
+        "loading": false,
+        "z": 30.65,
+        "tiles": "8/8"
+      },
+      {
+        "t": 4572,
+        "dt": 233.3,
+        "geometries": 127,
+        "textures": 95,
+        "programs": 25,
+        "id": "kv9",
+        "loading": false,
+        "z": 30.845,
+        "tiles": "8/8"
+      },
+      {
+        "t": 5055.3,
+        "dt": 449.9,
+        "geometries": 127,
+        "textures": 95,
+        "programs": 25,
+        "id": "kv9",
+        "loading": false,
+        "z": 31.068,
+        "tiles": "8/8"
+      },
+      {
+        "t": 14754.9,
+        "dt": 683.2,
+        "geometries": 127,
+        "textures": 125,
+        "programs": 31,
+        "id": "valley",
+        "loading": false,
+        "z": 0.84,
+        "tiles": "0/0"
+      }
+    ],
+    "byGate": 683.2,
+    "return": 683.2
+  },
+  "exit-back-before": {
+    "frames": 918,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 699.9,
+    "peakTex": 121,
+    "peakGeom": 129,
+    "peakProg": 28,
+    "events": [
+      {
+        "what": "input",
+        "t": 0,
+        "i": 0
+      },
+      {
+        "what": "swap",
+        "t": 13782,
+        "i": 799
+      },
+      {
+        "what": "stop",
+        "t": 15412,
+        "i": 857
+      }
+    ],
+    "milestones": [
+      {
+        "stage": "loaded",
+        "geometries": 128,
+        "textures": 113,
+        "programs": 29,
+        "id": "valley",
+        "loading": false,
+        "z": 16.92
+      },
+      {
+        "stage": "inside gate",
+        "geometries": 128,
+        "textures": 116,
+        "programs": 29,
+        "id": "kv9",
+        "loading": false,
+        "z": 45.915
+      },
+      {
+        "stage": "at 24",
+        "geometries": 95,
+        "textures": 104,
+        "programs": 19,
+        "id": "kv9",
+        "loading": false,
+        "z": 24,
+        "tiles": "6/13"
+      },
+      {
+        "stage": "after swap",
+        "geometries": 127,
+        "textures": 118,
+        "programs": 26,
+        "id": "valley",
+        "loading": false,
+        "z": 0.84,
+        "tiles": "0/0"
+      },
+      {
+        "stage": "settled",
+        "geometries": 129,
+        "textures": 121,
+        "programs": 28,
+        "id": "valley",
+        "loading": false,
+        "z": 4.048,
+        "tiles": "0/0"
+      }
+    ],
+    "slow": [
+      {
+        "t": 309.7,
+        "dt": 50.1,
+        "geometries": 95,
+        "textures": 114,
+        "programs": 19,
+        "id": "kv9",
+        "loading": false,
+        "z": 24.284,
+        "tiles": "13/13"
+      },
+      {
+        "t": 13775.8,
+        "dt": 366.6,
+        "geometries": 127,
+        "textures": 115,
+        "programs": 26,
+        "id": "valley",
+        "loading": false,
+        "z": 0.84,
+        "tiles": "0/0"
+      },
+      {
+        "t": 14875.7,
+        "dt": 699.9,
+        "geometries": 128,
+        "textures": 118,
+        "programs": 27,
+        "id": "valley",
+        "loading": false,
+        "z": 2.233,
+        "tiles": "0/0"
+      }
+    ],
+    "byGate": 366.6,
+    "return": 699.9
+  },
+  "exit-out-after": {
+    "frames": 921,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 16.8,
+    "peakTex": 108,
+    "peakGeom": 129,
+    "peakProg": 32,
+    "events": [
+      {
+        "what": "input",
+        "t": 0,
+        "i": 0
+      },
+      {
+        "what": "swap",
+        "t": 13327,
+        "i": 799
+      },
+      {
+        "what": "stop",
+        "t": 14362,
+        "i": 861
+      }
+    ],
+    "milestones": [
+      {
+        "stage": "loaded",
+        "geometries": 128,
+        "textures": 113,
+        "programs": 29,
+        "id": "valley",
+        "loading": false,
+        "z": 16.92
+      },
+      {
+        "stage": "inside gate",
+        "geometries": 128,
+        "textures": 116,
+        "programs": 29,
+        "id": "kv9",
+        "loading": false,
+        "z": 45.931
+      },
+      {
+        "stage": "at 24",
+        "geometries": 128,
+        "textures": 100,
+        "programs": 29,
+        "id": "kv9",
+        "loading": false,
+        "z": 24,
+        "tiles": "5/8"
+      },
+      {
+        "stage": "after swap",
+        "geometries": 129,
+        "textures": 95,
+        "programs": 32,
+        "id": "valley",
+        "loading": false,
+        "z": 0.861,
+        "tiles": "0/0"
+      },
+      {
+        "stage": "settled",
+        "geometries": 129,
+        "textures": 95,
+        "programs": 32,
+        "id": "valley",
+        "loading": false,
+        "z": 4.042,
+        "tiles": "0/0"
+      }
+    ],
+    "slow": [],
+    "byGate": 16.8,
+    "return": 16.8
+  },
+  "exit-back-after": {
+    "frames": 919,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 50,
+    "peakTex": 133,
+    "peakGeom": 129,
+    "peakProg": 32,
+    "events": [
+      {
+        "what": "input",
+        "t": 0,
+        "i": 0
+      },
+      {
+        "what": "swap",
+        "t": 13377,
+        "i": 797
+      },
+      {
+        "what": "stop",
+        "t": 14411,
+        "i": 859
+      }
+    ],
+    "milestones": [
+      {
+        "stage": "loaded",
+        "geometries": 128,
+        "textures": 113,
+        "programs": 29,
+        "id": "valley",
+        "loading": false,
+        "z": 16.92
+      },
+      {
+        "stage": "inside gate",
+        "geometries": 128,
+        "textures": 116,
+        "programs": 29,
+        "id": "kv9",
+        "loading": false,
+        "z": 45.915
+      },
+      {
+        "stage": "at 24",
+        "geometries": 128,
+        "textures": 110,
+        "programs": 29,
+        "id": "kv9",
+        "loading": false,
+        "z": 24,
+        "tiles": "6/13"
+      },
+      {
+        "stage": "after swap",
+        "geometries": 129,
+        "textures": 120,
+        "programs": 30,
+        "id": "valley",
+        "loading": false,
+        "z": 0.859,
+        "tiles": "0/0"
+      },
+      {
+        "stage": "settled",
+        "geometries": 129,
+        "textures": 121,
+        "programs": 32,
+        "id": "valley",
+        "loading": false,
+        "z": 4.04,
+        "tiles": "0/0"
+      }
+    ],
+    "slow": [
+      {
+        "t": 292.2,
+        "dt": 50,
+        "geometries": 128,
+        "textures": 120,
+        "programs": 29,
+        "id": "kv9",
+        "loading": false,
+        "z": 24.284,
+        "tiles": "13/13"
+      }
+    ],
+    "byGate": 16.8,
+    "return": 16.8
+  }
+}

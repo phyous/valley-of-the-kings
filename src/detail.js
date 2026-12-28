@@ -7,7 +7,7 @@ import sizes from './detail.json'
 // screen, tiled materials, mirrored UVs and views through a narrow doorway.
 const W=92,H=66
 const pairs=new Set(['king','incense','osiris','thoth','libate','jamb-l','jamb-r','sun-disc','h-sky'])
-const unpainted=new Set(['limestone','floor','wood','stair','rock','planks','cedar','threshold'])
+const unpainted=new Set(['limestone','floor','wood','stair','rock','planks','cedar'])
 function probe(uniforms,id){
   return new T.ShaderMaterial({
     uniforms:{...uniforms,plateNumber:{value:id}},
@@ -222,7 +222,7 @@ export function detailLayer(room,id,renderer,compact){
       const plate=plates[data[4*i]]
       if(!plate&&data[4*i]!==255)continue
       const depth=data[4*i+2]/20
-      if(!studying&&depth>4.2)continue
+      if(!studying&&depth>4.2*(id==='kv9'?Math.max(1,zoom):1))continue
       const u=(i%W+.5)/W,v=(Math.floor(i/W)+.5)/H
       // A short card leaves real wall visible above and below it.
       if(cover&&u*innerWidth>cover.left&&u*innerWidth<cover.right&&
@@ -231,6 +231,7 @@ export function detailLayer(room,id,renderer,compact){
       const x=(u*2-1-cx)/(1-Math.abs(cx))
       const y=(v*2-1-cy)/(1-Math.abs(cy))
       const number=data[4*i+1]
+      if(number>=plate.rows*plate.cols)continue
       const url=plate.key+'/'+number
       if(!pages.has(url))pages.set(url,{plate,number,url,score:0})
       const r=x*x+y*y

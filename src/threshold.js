@@ -10,16 +10,23 @@ function fitPortal(target,distance){
 // Frame an actual view into KV9 on the plane of the open gate. The asymmetric
 // frustum has its near plane at the jambs. Looking through the door from the
 // side reveals the opposite wall and obeys the slope into Gate B.
-export function threshold(room,renderer,load,dispose,setup){
+export function threshold(room,renderer,load,dispose,setup,inside=null){
   const {origin,width,height,yaw}=room.gate
   const eye=new T.PerspectiveCamera()
-  const target=new T.WebGLRenderTarget(512,512)
+  const target=new T.WebGLRenderTarget(8,8)
   const door=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:target.texture}))
   door.name='threshold'
   door.position.fromArray(origin)
   door.rotation.y=yaw
   door.updateMatrixWorld()
   const inverse=door.matrixWorld.clone().invert()
+  // The axis-aligned box of this oblique doorway extends a metre
+  // behind a departing visitor. Test the four real corners instead.
+  const corners=[]
+  for(const x of [-width/2,width/2])for(const y of [-height/2,height/2])
+    corners.push(new T.Vector3(x,y,0).applyMatrix4(door.matrixWorld))
+  const frustum=new T.Frustum(),matrix=new T.Matrix4()
+  let inView=true
   room.scene.add(door)
   const last=new T.Vector3(Infinity,0,0)
   const local=position=>position.clone().applyMatrix4(inverse)
@@ -38,7 +45,7 @@ export function threshold(room,renderer,load,dispose,setup){
     }
     return true
   }
-  let ancient=false,prepared,inside,disposed=false,claimed=false
+  let ancient=false,prepared=inside&&Promise.resolve(inside),disposed=false,claimed=false
   function light(hall){
     hall.era(ancient)
     hall.bowls.era(ancient)
@@ -75,7 +82,36 @@ export function threshold(room,renderer,load,dispose,setup){
   }
   return {
     yaw,local,prepare,
-    get dirty(){return inside?.scene.userData.refresh},
+    // A render target uses linear output, so the screen's valley shaders
+    // do not cover the reverse view. Draw once before the opening fade
+    // lifts, borrowing the same small target that will hold Corridor B.
+    // Hide the gate so it cannot sample its own framebuffer.
+    primeExit(camera){
+      const previous=renderer.getRenderTarget()
+      door.visible=false
+      try{
+        renderer.setRenderTarget(target)
+        renderer.render(room.scene,camera)
+        renderer.clear() // Leave the gate dark if the hall takes longer to load.
+      }finally{
+        renderer.setRenderTarget(previous)
+        door.visible=true
+      }
+    },
+    // The incoming portal cannot remain in the scene used by the
+    // outgoing portal. Restore the original disposer before hand-off.
+    detach(){
+      disposed=true
+      door.removeFromParent()
+      door.geometry.dispose()
+      door.material.dispose()
+      target.dispose()
+      room.dispose=stop
+      room.door=null
+      room.contact.invalidate()
+      inside=prepared=null
+    },
+    get dirty(){return inView&&inside?.scene.userData.refresh},
     outside(x,z){return new T.Vector3(x,0,z).applyMatrix4(door.matrixWorld)},
     era(on){
       ancient=on
@@ -92,7 +128,20 @@ export function threshold(room,renderer,load,dispose,setup){
     },
     render(camera){
       const p=local(camera.position)
-      if(p.z<.04||p.z>36||Math.abs(p.x)>12)return
+      if(p.z<.04||p.z>36||Math.abs(p.x)>12){
+        if(inside&&!claimed){
+          dispose(inside)
+          inside=prepared=null
+          last.setScalar(Infinity)
+        }
+        return
+      }
+      // A visitor walking out faces away from the opening. Avoid an
+      // invisible full-resolution draw of the entire tomb on the swap.
+      camera.updateMatrixWorld()
+      frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+      inView=frustum.planes.every(plane=>corners.some(c=>plane.distanceToPoint(c)>=0))
+      if(!inView)return
       if(!inside){prepare();return}
       const distance=p.z
       if(distance<11)inside.upgrade()
@@ -125,9 +174,10 @@ export function threshold(room,renderer,load,dispose,setup){
   }
 }
 
-// Reverse the projection for the view up the entry ramp. Only allocate
-// the outdoor scene when the visitor looks back towards the entrance.
-export function outward(room,renderer,load,dispose){
+// The valley has already been built on a walk in. Keep the geometry
+// with this visit and page its textures back in before a backwards
+// crossing. A direct arrival still loads the exterior on demand.
+export function outward(room,renderer,load,dispose,view=null){
   const eye=new T.PerspectiveCamera()
   const target=new T.WebGLRenderTarget(512,512)
   const opening=new T.Mesh(new T.PlaneGeometry(2.76,3.6),
@@ -136,19 +186,20 @@ export function outward(room,renderer,load,dispose){
   opening.rotation.y=Math.PI
   opening.visible=false
   room.scene.add(opening)
-  const direction=new T.Vector3()
+  const frustum=new T.Frustum(),matrix=new T.Matrix4()
+  const bounds=new T.Box3().setFromObject(opening)
   const last=new T.Vector3()
-  let view,request,ancient=false,closed=false
+  let request,ancient=false,closed=false,prior=0
   function release(){
     if(view)dispose(view)
     view=null
     opening.visible=false
+    target.dispose()
   }
   const stop=room.dispose
   room.dispose=()=>{
     closed=true
     release()
-    target.dispose()
     stop?.()
   }
   function prepare(){
@@ -164,6 +215,17 @@ export function outward(room,renderer,load,dispose){
     return request
   }
   return {
+    detach(){
+      closed=true
+      opening.removeFromParent()
+      opening.geometry.dispose()
+      opening.material.dispose()
+      target.dispose()
+      room.dispose=stop
+      room.outside=null
+      room.contact.invalidate()
+      room.detail.enable(false)
+    },
     era(on){
       ancient=on
       view?.era(on)
@@ -172,15 +234,32 @@ export function outward(room,renderer,load,dispose){
     async take(){
       if(request)await request
       const valley=view
+      valley?.resume()
       view=null
       return valley
     },
     render(camera){
       const p=camera.position
       const d=opening.position.z-p.z
-      if(d>19){if(view)release();return}
-      if(camera.getWorldDirection(direction).z<-.12||d>16)return
+      const returning=d<prior-.0001
+      prior=d
+      if(d>19){
+        if(view&&opening.visible)target.dispose()
+        opening.visible=false
+        view?.suspend()
+        return
+      }
+      if(d>16)return
+      // A visitor backing out never sees the doorway in the frustum.
+      // Use the last eight metres to prepare its reverse side as well.
+      if(d<8&&returning){
+        if(view)view.resume()
+        else prepare()
+      }
+      frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+      if(!frustum.intersectsBox(bounds))return
       if(!view){prepare();return}
+      view.resume()
       if(last.distanceToSquared(p)<.00002&&opening.visible&&!view.scene.userData.refresh)return
       view.scene.userData.refresh=false
       const {yaw,origin,width,height}=view.gate

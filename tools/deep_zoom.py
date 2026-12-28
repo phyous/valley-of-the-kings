@@ -34,6 +34,9 @@ def process(key):
         soft=cv.bilateralFilter(pic,5,26,2)
         pic=cv.addWeighted(pic,.75,soft,.25,0)
         del soft
+    elif room=='kv9':
+        pic=cv.imread('work/upper/hi/'+name+'.png')
+        if pic is None:raise FileNotFoundError(name)
     else:
         pic=cv.imread('work/kv17/registered/'+name+'.png')
         if pic is None:

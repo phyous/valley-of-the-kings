@@ -17,6 +17,18 @@ files.update({'kv17/full%d.jpg'%i:v for i,v in table('kv17-plates','SOURCES').it
 plates={k:[v[0]] for k,v in read('rectangles').items()}
 plates.update({'kv9/upper-'+name:[i] for name,i,*_ in table('upper','surfaces')})
 plates['kv9/upper-b-sky'].append(243)
+plates['kv9/upper-d-sky'] += [272,22,175]
+plates['kv9/upper-b-script']=[243,209,176]
+plates['kv9/upper-c-west']=[270]
+plates['kv9/upper-serpent']=[84,114]
+plates['kv9/upper-rod']=[84,142,153,297]
+plates['kv9/upper-c-east']=[271,142,84,124]
+plates['kv9/upper-osiris']=[142,271]
+plates['kv9/upper-d-west']=[174,171,172]
+for name,indices in table('chamber_j','sources').items():
+    plates['kv9/'+name]=indices
+for name,(index,*_) in table('ceilings_ef','PLATES').items():
+    plates['kv9/'+name]=[index]
 plates.update({'kv9/caverns':[52,53],'kv17/barque':[108],'kv17/back':[113,54],'kv17/jackal':[53,111],
     'kv17/measures':list(table('kv17-plates','HOMOGRAPHIES')),'kv17/people':[82,50,47,79,45],
     'kv17/white':[79],'kv17/stair':[86],'kv17/staff':[46],'kv17/sun':[46]})

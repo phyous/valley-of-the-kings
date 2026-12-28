@@ -2,7 +2,7 @@
 
 ## Scale and extent
 
-The [Theban Mapping Project plan and sections](https://thebanmappingproject.com/sites/default/files/plans/KV09_0.pdf) show rooms beyond both ends of the walk. Gate B is already 15.8 m down entryway A. At the other end a single photograph looks into burial chamber J. Its pillars and sarcophagus have no separate geometry. The modern barrier remains visible in the photograph in both eras. Chamber K lies farther back.
+The [Theban Mapping Project plan and sections](https://thebanmappingproject.com/sites/default/files/plans/KV09_0.pdf) show rooms beyond both ends of the walk. Gate B is already 15.8 m down entryway A. The walk ends on a landing inside [burial chamber J](chamber-j.md). The model extends to chamber K beyond it. The pillars, vault, pit, lid and broken outer box are separate geometry.
 
 I checked the floor and ceiling profiles on sheet 1, the axonometric view on sheet 2 and the [room inventory](https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi). The following dimensions are length × width in metres between the doorways. Small differences include averaging unequal walls and straightening the axis.
 
@@ -21,7 +21,7 @@ The four piers of F average 1.06 m across in the catalogue and measure 1.08 m he
 
 ## The cut before the final doorway
 
-[Chamber I](https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi#chamber--5402) has a shallow central cut, then a step inside the compound jamb of [gate J](https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi#chamber--5403). The revised model cuts the ramp between level shoulders and steps down where the opening widens. The walking route stops before this step. The 20 m scale bar on sheet 1 spans 283.46 PDF points. The ramp begins 25.37 points, about 1.79 m, before the doorway. It measures about 2.62 m across. The section places the step about 54 cm into the opening and gives a drop of about 16 cm. The catalogue gives the depth of the complete gate as 1.03 m. The two sides differ slightly in plan. The reconstruction uses the catalogue depth, places the opening 1.79 m beyond the start of the cut and widens it from 2.62 to 2.98 m after the first 54 cm. The step is about 17 cm high. The photograph occupies the far end of the opening.
+[Chamber I](https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi#chamber--5402) has a shallow central cut, then a step inside the compound jamb of [gate J](https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi#chamber--5403). The revised model cuts the ramp between level shoulders and steps down where the opening widens. The 20 m scale bar on sheet 1 spans 283.46 PDF points. The ramp begins 25.37 points, about 1.79 m, before the doorway. It measures about 2.62 m across. The section places the step about 54 cm into the opening and gives a drop of about 16 cm. The catalogue gives the depth of the complete gate as 1.03 m. The two sides differ slightly in plan. The reconstruction uses the catalogue depth, places the opening 1.79 m beyond the start of the cut and widens it from 2.62 to 2.98 m after the first 54 cm. The step is about 17 cm high. The visitor deck bridges the cut into J.
 
 ## Where the artists put the paint
 

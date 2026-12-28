@@ -36,6 +36,7 @@ try {
         const m = mesh.material
         if (!m.visible || m.transparent || m.opacity===0 || m.userData.period) return
         const g = mesh.geometry
+        if (!g.attributes.position.array.every(Number.isFinite)) throw Error("Non-finite vertex in "+mesh.name)
         const vertexCount = g.attributes.position.count
         const indexCount = g.index?.count ?? vertexCount
         const map = m.map || m.uniforms?.surface?.value || m.uniforms?.pigment?.value || m.uniforms?.stone?.value

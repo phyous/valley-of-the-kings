@@ -62,7 +62,7 @@ console.log(files('finds').length,'full-size object and excavation photographs')
 // Every painted plate has a local illumination estimate for the reconstruction.
 // No runtime request should depend on a private archive or a missing file.
 for(const key of Object.keys(plates)){
-  if(!/\/(limestone|floor|wood|stair|rock|planks|cedar|threshold)$/.test(key))dimensions('grounds/'+key)
+  if(!/\/(limestone|floor|wood|stair|rock|planks|cedar)$/.test(key))dimensions('grounds/'+key)
 }
 const originals=JSON.parse(readFileSync('src/photos.json','utf8'))
 for(const name of readdirSync(root+'parallax')){
@@ -78,7 +78,7 @@ for(const [key,url] of Object.entries(archive)){
 console.log(Object.keys(archive).length,'historical images and',Object.keys(originals).length,'surface photograph records')
 
 // Fail if a deployment drops any of the binary lighting or survey data.
-for(const [id,total] of [['kv9',85],['kv17',23],['kv62',19],['kv9-ancient',82],['kv17-ancient',20],['kv62-ancient',18]]){
+for(const [id,total] of [['kv9',92],['kv17',23],['kv62',19],['kv9-ancient',88],['kv17-ancient',20],['kv62-ancient',18]]){
   const data=gunzipSync(readFileSync(root+'light/'+id+'.bin'))
   assert.equal(data.readUInt32LE(0),total,id)
   const hashes=new Set()
@@ -109,7 +109,7 @@ const rubble=gunzipSync(readFileSync(root+'valley/rubble.bin'))
 assert.equal(rubble.length,4+2*(rubble.readUInt16LE(0)+1)*(rubble.readUInt16LE(2)+1))
 assert.deepEqual(dimensions('valley/approach'),[3072,2048])
 assert.deepEqual(dimensions('valley/start/approach'),[768,512])
-console.log('247 light fields and 2 local 3D studies verified')
+console.log('259 light fields and 2 local 3D studies verified')
 
 // Each reading addresses an upright source image. Count source regions
 // once, regardless of the number of times the plate appears in the model.

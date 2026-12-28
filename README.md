@@ -8,7 +8,7 @@ A first-person WebGL 2 reconstruction of part of the royal necropolis west of Lu
 
 | Location | Walkable areas | Readings |
 | --- | --- | ---: |
-| [KV9 · Ramesses V and VI](https://phyous.github.io/valley-of-the-kings/#kv9) | Gate B through the three upper corridors, chamber E, the pillared hall and the lower passages to chamber I, about 79 metres. A photograph gives a view into the burial chamber. | 72 |
+| [KV9 · Ramesses V and VI](https://phyous.github.io/valley-of-the-kings/#kv9) | About 84 metres from Gate B through the upper corridors, chamber E, the pillared hall and the lower passages to the viewing platform inside [burial chamber J](notes/chamber-j.md). | 72 |
 | [KV17 · Seti I](https://phyous.github.io/valley-of-the-kings/#kv17) | Pillared chamber F, including the Book of Gates wall | 46 |
 | [KV62 · Tutankhamun](https://phyous.github.io/valley-of-the-kings/#kv62) | Burial chamber, treasury, antechamber, annex and part of the entrance passage | 50 |
 
@@ -28,7 +28,7 @@ Start with [Pamonthes in KV9](https://phyous.github.io/valley-of-the-kings/?tran
 
 Try [the words above Tutankhamun’s funeral procession](https://phyous.github.io/valley-of-the-kings/?translate=1#kv62/which-way-do-you-read). Select the English words to see their place in the sentence. Move through the columns with the arrows. The highlight follows the words you are reading. There are 51 connected passages and titles, including repeated royal formulas.
 
-The 723 locations span 104 decorated images, including ceilings and the photographic view beyond Gate J. They include 120 short translations, 128 names, 186 signs, 130 comparisons with other copies, 129 scene guides and 30 uncertain readings. The same royal name can occur many times. Some columns are too damaged or too small for a reliable English reading. No automatic translation is applied to unlabelled writing.
+The 726 locations span 109 decorated images, including ceilings, pillars and the broken lid in chamber J. They include 120 short translations, 128 names, 186 signs, 130 comparisons with other copies, 132 scene guides and 30 uncertain readings. The same royal name can occur many times. Some columns are too damaged or too small for a reliable English reading. No automatic translation is applied to unlabelled writing.
 
 See the sources and reading notes for [KV9](notes/kv9-overlay.md), [KV17](notes/kv17-overlay.md) and [KV62](notes/kv62-overlay.md).
 
@@ -56,7 +56,7 @@ The collection contains two locally hosted 3D models, 13 Factum recordings with 
 
 The information button opens **Picture settings**. Switch off **Enhanced close-ups** to compare the regular texture at the same magnification. Dust gathers in the light above visitor lamps and travels low across the valley floor. It fades with zoom and stops during readings. You can turn it off here. The tour also respects reduced motion.
 
-The three tombs use 115 surface textures. The 112 tiled surfaces include floors, ceilings, passageways and pillars. Full-resolution views use 1,579 tiles, with 2.35 billion pixels before padding. A further 412 intermediate tiles keep wider views within the same memory budget. See the [zoom tests, method and limits](notes/close-ups.md). The three other maps describe stone and relief on Tutankhamun’s sarcophagus. These stay resident at twice their former width and height. The seven [photographs and reconstructions in the KV62 stories](notes/kv62.md#photographs-in-the-stories) also have separate full-size views.
+The three tombs use 120 surface textures. The 117 tiled surfaces include floors, ceilings, passageways and pillars. Full-resolution views use 2,000 tiles, with 3.14 billion pixels before padding. A further 541 intermediate tiles keep wider views within the same memory budget. See the [zoom tests, method and limits](notes/close-ups.md). The three other maps describe stone and relief on Tutankhamun’s sarcophagus. These stay resident at twice their former width and height. The seven [photographs and reconstructions in the KV62 stories](notes/kv62.md#photographs-in-the-stories) also have separate full-size views.
 
 The red-ink scene illustrates the difference between camera detail and display resolution. Its former 1,060 × 720 texture was a small crop. The new version projects the relevant part of a 5,712 × 4,284 photograph onto the same wall. The resulting 12,160 × 8,260 surface includes interpolated and machine-estimated detail. Look for scratches crossing the ink, then check the linked original and early photograph. Upsampling cannot recover missing letters, prove a reading or remove the effects of age and damage.
 
@@ -72,6 +72,7 @@ The field notes document dimensions, reading references, individual photographs,
 
 - [Entrance photograph, lighting and archaeological checks](notes/valley-verification.md) include the adaptation of Chabe01’s December 2025 view of KV9, the [approaches to KV17 and KV62](notes/approaches.md), and the interior audits for [KV9](notes/kv9-audit.md), [KV17](notes/kv17-audit.md) and [KV62](notes/kv62-audit.md).
 - [Photographic pairs, archive credits and the reconstruction](notes/time.md)
+- [KV9 release comparisons](notes/kv9-release.md) show matched views, test results, [multiview reconstruction](notes/kv9-multiview.md), the [entrance](notes/kv9-exterior.md) and the [burial chamber](notes/chamber-j.md).
 - [KV9 notes and image credits](notes/kv9.md) include the Theban Mapping Project’s measured sections and photographs by Tim Adams, R Prazeres and Chabe01.
 - [KV17 notes and image credits](notes/kv17.md) include Lepsius’s plate 96 and photographs by Carole Raddato, Luigi Rosa and Leon petrosyan.
 - [KV62 notes and image credits](notes/kv62.md) include the Carter archive and photographs by Diego Delso, Romagy and Sat Ra.
