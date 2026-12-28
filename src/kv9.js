@@ -1035,6 +1035,8 @@ function light(x,y,z,type){
 // Build indexed grids in world coordinates. Static illumination, falloff and
 // contact shadows sit on vertices so a phone can render each plate in one draw.
 async function model(scene,preview,oilLamp) {
+  const atlas=plates(scene)
+  const pause=()=>new Promise(resolve=>requestAnimationFrame(resolve))
   const batches = new Map()
   let seed=107
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647
@@ -1237,6 +1239,7 @@ async function model(scene,preview,oilLamp) {
     wall('columns',s*4.2,0,-F,H,s<0?2.07:0,'wall',{uv:[0,0,3,s<0?.45:1],base:.77})
   }
   wall('guardians',-4.2,0,-F,2.07,0,'wall',{uv:[0,0,2,1]})
+  if(preview)await pause()
   // The four piers stand on rock benches along the ramp.
   for (const s of [-1,1]) for (const row of [0,1]){
     const z=row?-4.99:-2.22
@@ -1288,6 +1291,7 @@ async function model(scene,preview,oilLamp) {
   lid('vulture',-span,span,-7.99,-9.83,.51,.51,'ceiling',{uv:[1,.82,0,0]})
   lid('crown',-1.34,1.34,-9.83,-G,.45)
   lid('g-sky',span,-span,-17.7,-G,.5)
+  if(preview)await pause()
   // The sloping ceiling of B levels out in C and D. The short ramps at the
   // ends of the corridors descend independently of the ceiling.
   const bTop=z=>mix(4.47,5.51,(z-30.74)/14.94)
@@ -1317,6 +1321,7 @@ async function model(scene,preview,oilLamp) {
   lid('upper-c-sky',-1.59,1.59,29.98,17.61,4.28,4.28,'ceiling',{uv:[0,0,1,4]})
   lid('upper-d-sky',-1.59,1.59,16.85,6.48,4.06,4.06,'ceiling',{uv:[0,0,1,2]})
 
+  if(preview)await pause()
   // Rectified fragments follow the books on the two walls. Where the
   // photographs stop at the modern railing the lower band uses donor stone.
   function panel(s,a,b,name,uv=[0,0,1,1],base=1){
@@ -1366,6 +1371,7 @@ async function model(scene,preview,oilLamp) {
   panel(1,16.85,14.78,'rod')
   panel(1,14.78,10.56,'captives')
   panel(1,10.56,7.48,'@columns',[0,0,1,.78])
+  if(preview)await pause()
   // Gate H and the pitched second descent. The step in the ceiling below
   // KV12 follows the longitudinal section in sheet 1 of the TMP survey.
   front('gate-h',-hallH,-span,span,.5,.08)
@@ -1396,6 +1402,7 @@ async function model(scene,preview,oilLamp) {
   // Photographic sightline beyond the end of the walkable model.
   front('threshold',-33.84,-1.31,1.31,-2.17,-5.47,'photo',{uv:[.108,0,.892,1]})
 
+  if(preview)await pause()
   // Broad boards laid with a small expansion gap. Separate bevels on the
   // two long edges catch the reflected light even between the stair cleats.
   const board=[
@@ -1405,6 +1412,7 @@ async function model(scene,preview,oilLamp) {
   const cleat=section(.065,.032,.004,1)
   const sections=[...approach.map(([z])=>z),0,-F,-G,-16.35,-28.8,-33.84]
   for(let j=0;j<sections.length-1;j++){
+    if(preview&&j%3===0)await pause()
     const start=sections[j],end=sections[j+1],length=start-end
     const n=ceil(length/.33), nPosts=ceil(length/.43)
     const y0=floor(start),y1=floor(end)
@@ -1449,7 +1457,8 @@ async function model(scene,preview,oilLamp) {
   sweep('cedar',topRail,[-.953,base+1.032,stop],[.953,base+1.032,stop],{axis:'x'})
   sweep('cedar',lowerRail,[-.953,base+.097,stop],[.953,base+.097,stop],{axis:'x'})
   for(let i=-3;i<4;i++)upright(i*.25,base,stop)
-  const textures=await plates(scene)
+  if(preview)await pause()
+  const textures=await atlas
   await Promise.all([...batches].map(async ([batch,b])=>{
     const key=batch==='rim'?'rock':batch
     const geometry=new T.BufferGeometry()

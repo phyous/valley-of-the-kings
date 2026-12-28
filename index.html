@@ -58,8 +58,26 @@
       <button id="ancient" aria-label="Ancient reconstruction" aria-pressed="false" title="Toggle ancient reconstruction (T)">
         <i data-icon="horizon"></i><span>Ancient<small>Reconstruction</small></span>
       </button>
+      <button id="translate" aria-label="Translate wall inscriptions" aria-pressed="false" title="Translate wall inscriptions (V)" hidden><i data-icon="translate"></i><span>Translate</span></button>
       <button id="scans" aria-label="View surface scans" aria-haspopup="dialog" title="Surface scans (G)"><i data-icon="scan"></i>Scans</button>
       <button id="compare" aria-label="Compare eras and view archive photos" title="Compare eras and view archive photos" data-icon="time" aria-haspopup="dialog"></button>
+    </div>
+    <div id="lettering" hidden>
+      <div id="aim" aria-hidden="true"></div>
+      <div id="english" class="glass">
+        <div class="line">
+          <button id="prevPhrase" aria-label="Previous reading" title="Previous reading" data-icon="left" hidden></button>
+          <span id="noText" role="status"></span>
+          <button id="readingMore" aria-controls="readingDetail" aria-expanded="false" hidden>
+            <span id="readingKind" class="eyebrow"></span>
+            <span id="meaning" aria-live="polite"></span>
+            <i data-icon="down"></i>
+          </button>
+          <button id="nextPhrase" title="Next reading" hidden></button>
+        </div>
+        <div id="readingDetail" hidden><span id="readingNote"></span> <a id="readingSource" target="_blank" rel="noopener noreferrer"></a></div>
+      </div>
+      <button id="backToStory" class="glass pill"><i data-icon="book"></i>Back to story</button>
     </div>
     <dialog id="survey" aria-label="Surface scans"></dialog>
     <dialog id="timeline" aria-label="Through time">

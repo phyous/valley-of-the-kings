@@ -635,3 +635,66 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
  .standalone p{margin:10px 0 14px;font-size:13px}
  .standalone button{margin-top:10px;font-size:13px}
 }
+
+/* Wall readings use the whole photograph, including on a narrow screen. */
+#eras #translate{gap:7px;padding-inline:12px}
+#translate i{width:19px;height:19px;color:var(--gold)}
+#eras #translate[aria-pressed=true]{color:#2e1d0b;background:#f7da9f;box-shadow:inset 0 0 0 2px #281909}
+#translate[aria-pressed=true] i{color:inherit}
+#lettering{position:absolute;inset:0;z-index:3;pointer-events:none}
+.comparing #lettering,main:has(#modal:not([hidden])) #lettering,.translating :is(#markers,#compass,#location,#hints,#nearby,#reading aside){visibility:hidden}
+.translating #reading{background:none}
+.translating #eras{z-index:6}
+#aim{position:absolute;width:23px;height:23px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff7db 0 2px,transparent 2.5px);border:1px solid #fff4cbae;filter:drop-shadow(0 1px 2px #1e1206)}
+#aim.found{background:none;width:12px;height:12px;border:1.6px solid #fff5cc;box-shadow:0 0 0 2px #3c200c55}
+.phrase{position:absolute;left:0;top:0;margin:-16px;width:32px;height:32px;border-radius:100%;filter:drop-shadow(0 1px 2px #251305aa)}
+.phrase:after{content:'';display:block;width:6px;height:6px;background:#ffe6a7;border:1px solid #533111;border-radius:50%;box-shadow:0 0 0 2px #4f2a135e,0 0 0 3px #fff3c88f}
+.phrase:hover:after,.phrase:focus-visible:after{transform:scale(1.5)}
+#english{position:absolute;z-index:1;bottom:calc(var(--bottom) + 86px);left:50%;transform:translateX(-50%);max-height:44%;overflow:auto;pointer-events:auto;border-radius:18px;border-color:#f9da9766;background:#1e150ee6;box-shadow:0 6px 24px #140a0033;width:max-content;max-width:min(438px,100vw - 2 * var(--pad));text-align:left}
+#english.above{bottom:auto;top:calc(var(--top) + 83px)}
+#english .line{justify-content:space-between}
+#readingMore{display:grid;grid-template-columns:1fr 19px;align-items:center;gap:4px 18px;text-align:left;padding:14px 15px 15px 20px;min-width:182px}
+#readingKind{font-size:10px;letter-spacing:.15em}
+#meaning{font:600 clamp(23px,2vw,29px)/1.07 var(--serif);text-wrap:pretty;grid-column:1}
+#readingMore i{grid-area:1/2/3/3;color:var(--gold);width:18px}
+#english.open #readingMore i{transform:rotate(180deg)}
+#readingDetail{margin:0 18px;padding:11px 0 14px;border-top:1px solid #edd7a534;font:500 14px/1.58 Manrope,Arial,sans-serif;user-select:text}
+#english #readingSource{display:inline-block;margin:4px 0 0;font-size:12px;font-weight:650}
+#noText{padding:13px 14px 13px 18px;color:#f6e4c9;font-size:13px}
+#nextPhrase,#prevPhrase{min-width:44px;flex:none;gap:5px;font-weight:700;font-size:13px;color:var(--gold);border-left:1px solid #ebc59642;padding:0 11px;min-height:40px}
+#prevPhrase{border-left:0;border-right:1px solid #ebc59642}
+#english button:focus-visible{outline-offset:-4px;border-radius:14px}
+#backToStory{display:none;position:absolute;right:var(--pad);bottom:var(--bottom);background:#21170fd9}
+.reading #backToStory{display:flex}
+@media(max-width:1140px){
+  body:not(.reading):not(.exterior) #eras{top:calc(var(--top) + 58px);right:var(--pad);left:auto;transform:none}
+}
+@media(max-width:1030px){
+  .reading #translate span{display:none}
+  .reading #eras #translate{padding-inline:7px}
+}
+@media(max-width:835px) and (orientation:landscape),(max-width:835px) and (min-width:721px),(max-width:445px) and (orientation:portrait){
+  .reading #eras{left:var(--pad);right:auto;top:calc(var(--top) + 48px)}
+  .reading #translate span{display:inline}
+}
+@media(max-width:440px){
+  #eras #translate{padding-inline:10px}
+  #eras #scans{padding-inline:7px}
+  #ancient small{display:none!important}
+  #ancient{padding-inline:8px}
+  #english{bottom:calc(var(--bottom) + 119px)}
+  #english.above{top:calc(var(--top) + 112px)}
+  #readingMore{min-width:0;gap:4px 10px;padding:12px 11px 13px 16px}
+  #readingDetail{font-size:13px}
+}
+@media(max-width:365px){
+  body:not(.reading) #translate i,body:not(.reading) #scans i{display:none}
+}
+@media(max-height:550px) and (orientation:landscape){
+  #english{bottom:calc(var(--bottom) + 48px);max-height:42%;max-width:min(387px,64vw);border-radius:13px}
+  #english.above{top:calc(var(--top) + 89px)}
+  #meaning{font-size:21px}
+  #readingMore{padding-block:8px;gap:2px 12px}
+  #readingDetail{font-size:12px;padding-block:7px}
+  #backToStory{height:39px}
+}

@@ -1,3 +1,4 @@
+import { translator } from './translation.js'
 import { scanRoom } from './scan-room.js'
 import { timeline } from './time.js'
 import * as T from 'three'
@@ -7,6 +8,7 @@ import { soundscape } from './sound.js'
 import { objectView } from './object-view.js'
 import { threshold, outward } from './threshold.js'
 import { detailLayer } from './detail.js'
+import { bowls } from './bowls.js'
 import { dust } from './particles.js'
 import { contactLight } from './contact.js'
 
@@ -50,6 +52,14 @@ let activeTouch, dragDistance=0, focusOverride=-1, interest=-1
 let guided=false,inView=false
 let hidden=false, lookChanged=true, viewKey='', cameraStationary=0
 
+const english=translator(camera,reframe=>{
+  lookChanged=true
+  if(reframe)project()
+},(from,to,magnification)=>{
+  if(from&&!panel.hidden)closeReading()
+  face(from||camera.position.toArray(),to.toArray(),magnification??Math.max(zoom,1.65))
+})
+
 function currentSurface(){
   const direction=camera.getWorldDirection(new T.Vector3())
   const wall=Math.abs(direction.x)>Math.abs(direction.z)?
@@ -65,6 +75,7 @@ const time=timeline(currentSurface,ancient=>{
   room.contact?.invalidate()
   room.era?.(ancient)
   if(!panel.hidden)adaptStory(ancient)
+  room.bowls?.era(ancient)
   room.illuminate?.era(ancient)
   room.detail?.era(ancient)
   room.door?.era(ancient)
@@ -134,7 +145,7 @@ function project(){
   camera.clearViewOffset()
   camera.aspect=w/h
   camera.fov=baseFov()/zoom
-  if(!panel.hidden){
+  if(!panel.hidden&&!english.active){
     const aside=$('#reading aside')
     const rect=aside.getBoundingClientRect()
     // Preserve the target in the unobscured part of the view.
@@ -248,6 +259,14 @@ function followLink(){
   const [key,name]=location.hash.slice(1).split('/')
   visit(Object.hasOwn(loaders,key)?key:home,true,key?name:'entrance')
 }
+function setupTomb(target,key,lights){
+  target.illuminate=lights.readingLight(target.scene,key)
+  target.detail=detailLayer(target,key,renderer,compact)
+  target.detail.enable(enhanced)
+  target.contact=contactLight(renderer,target.scene,target.illuminate,compact,false)
+  target.dust=dust(target,key)
+  target.bowls=bowls(target,key)
+}
 async function visit(key,fromHistory=false,name){
   if(!Object.hasOwn(loaders,key))return
   time.dismiss()
@@ -266,6 +285,7 @@ async function visit(key,fromHistory=false,name){
   const local=crossing?.local?.(camera.position)
   const angle=entering?yaw-crossing.yaw:yaw
   const tilt=pitch
+  const approachSpeed=entering?velocity.length():0
   loading=true
   guided=false
   if(!entering){
@@ -276,25 +296,27 @@ async function visit(key,fromHistory=false,name){
     const [mod,lights]=await Promise.all([loaders[key](),key==='valley'?null:import('./reading-light.js')])
     const nearby=key==='kv9'&&room?.door?await room.door.take():leaving?await room.outside.take():null
     const target=nearby||(key==='valley'?await mod.createValley(renderer):await mod.createRoom())
-    dispose(room)
+    const old=room
+    if(entering)requestAnimationFrame(()=>requestAnimationFrame(()=>dispose(old)))
+    else dispose(old)
     id=key;room=target;room.entrance=entrance
     camera.far=isOutside()?2450:92
     travel=0
-    if(isOutside())room.door=threshold(room,renderer,loaders.kv9,dispose)
-    else room.illuminate=lights.readingLight(room.scene,id)
     canvas.dataset.detail=''
-    if(!isOutside()){
-      room.detail=detailLayer(room,id,renderer,compact)
-      room.detail.enable(enhanced)
-    }
+    if(isOutside()){
+      room.door=threshold(room,renderer,loaders.kv9,dispose,setupTomb)
+      room.contact=contactLight(renderer,room.scene,room.contactInputs,compact,true)
+      room.dust=dust(room,id)
+    }else if(!room.illuminate)setupTomb(room,id,lights)
+    else room.detail.enable(enhanced)
     if(id==='kv9')room.outside=outward(room,renderer,loaders.valley,dispose)
-    room.contact=contactLight(renderer,room.scene,room.contactInputs||room.illuminate,compact,isOutside())
-    room.dust=dust(room,id)
+    english.attach(room,id)
     time.sync()
-    resetResolution()
+    if(!entering)resetResolution()
     resetView()
     if(entering){
       setView(room.move(local.x,46.1),angle,tilt)
+      velocity.y=-Math.min(approachSpeed,2.94)
       focusOverride=-1
       $('#area').textContent=room.where(0,46.1)
     }
@@ -307,6 +329,22 @@ async function visit(key,fromHistory=false,name){
     document.title=stops[id].title+(isOutside()?' · Luxor, Egypt':' · Valley of the Kings')
     if(!fromHistory)setLink('#'+id+(entrance?'/entrance':''),true)
     if(fromHistory && !location.hash && id!==home) setLink('#'+id)
+    // Compile both screen and portal variants during the opening fade.
+    // On slow links the outdoor tour remains usable without waiting for KV9.
+    if(entrance){
+      const hall=await Promise.race([room.door.prepare(),new Promise(r=>setTimeout(r,950))])
+      // Some drivers create the final pipeline only at first draw. Submit
+      // that draw to the real framebuffer before the exterior paints over it.
+      if(hall){
+        const view=new T.PerspectiveCamera(65,camera.aspect,.035,92)
+        view.position.set(0,3.37,46.1)
+        hall.dust(0,1,1,air)
+        renderer.setScissor(0,0,8,8)
+        renderer.setScissorTest(true)
+        try{renderer.render(hall.scene,view)}
+        finally{renderer.setScissorTest(false);hall.dust(0,1,1,false)}
+      }
+    }
     room.door?.render(camera)
     renderer.render(room.scene,camera)
     lastFrame=performance.now();loading=false
@@ -447,7 +485,10 @@ function interact(i=selected){
       return visit('kv9',false,'walk')
     }
     visit(p.key)
-  }else openReading(i,zoom>=1.85&&inView&&i===selected)
+  }else{
+    if(english.active)english.toggle(false)
+    openReading(i,zoom>=1.85&&inView&&i===selected)
+  }
 }
 function step(dir){
   const n=room.points.length
@@ -486,6 +527,7 @@ function openReading(i,keepZoom=false){
   const continued=!panel.hidden&&aside.classList.contains('expanded')
   panel.hidden=false
   panel.append($('#eras'))
+  english.move()
   body.classList.add('reading')
   aside.innerHTML=reading(room,id,readIndex)
   aside.onscroll=()=>{
@@ -551,7 +593,8 @@ function reframe(){
 }
 function magnify(factor){
   zoom=clamp(zoom*factor,.85,4)
-  project()
+  if(factor>1&&english.focus)face(camera.position.toArray(),english.focus.toArray(),zoom)
+  else project()
 }
 function closeReading(updateLink=true){
   if(panel.hidden)return
@@ -560,6 +603,7 @@ function closeReading(updateLink=true){
   clearInput()
   panel.hidden=true
   panel.after($('#eras'))
+  english.move()
   body.classList.remove('reading')
   $('#notice').hidden=true
   room.illuminate.point(null)
@@ -683,6 +727,9 @@ function controls(){
     if(e.altKey||e.metaKey||e.ctrlKey||loading||$('#photo').open)return
     if(time.open||survey.visible)return
     const k=e.key.toLowerCase()
+    if(!isOutside()&&modal.hidden&&!e.repeat){
+      if(k==='v'||(english.active&&k==='escape')){english.toggle(!english.active);return}
+    }
     if(k==='g'&&modal.hidden&&!e.repeat){survey.open();return}
     if(k==='t'&&modal.hidden&&!e.repeat){$('#ancient').click();return}
     if(e.target.matches?.('input[type="search"]')&&k!=='escape'&&k!=='tab')return
@@ -698,7 +745,7 @@ function controls(){
       else if(!panel.hidden&&k==='l'&&!e.repeat)$('#lightMode').click()
       else if(k==='tab'){
         const parent=modal.hidden?panel:modal
-        const els=[...parent.querySelectorAll('a,button,input')].filter(el=>el.getClientRects().length)
+        const els=[...parent.querySelectorAll('a,button,input')].filter(el=>el.getClientRects().length&&!el.closest('[inert]'))
         if((e.shiftKey&&(document.activeElement===els[0]||document.activeElement.tagName==='ASIDE'))||(!e.shiftKey&&document.activeElement===els[els.length-1])){
           e.preventDefault();els[e.shiftKey?els.length-1:0].focus()
         }
@@ -745,12 +792,17 @@ function controls(){
       pitch=clamp(pitch+dy*speed,-1.51,1.51)
       if(dragDistance>2)focusOverride=-1
     }else if(pointers.size===2){
+      dragDistance=10
       const other=[...pointers.values()].find(v=>v!==prev)
       magnify(Math.hypot(e.clientX-other.x,e.clientY-other.y)/Math.max(1,prev.distanceTo(other)))
     }
     prev.set(e.clientX,e.clientY)
   }
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
+  canvas.onpointerup=e=>{
+    if(pointers.size===1&&dragDistance<5)english.tap(e.clientX,e.clientY)
+    pointers.delete(e.pointerId)
+  }
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
   canvas.onwheel=e=>{
     if(loading||!modal.hidden)return
     e.preventDefault()
@@ -862,20 +914,29 @@ function animate(now){
   // resolution and only pay for the sharpest frame while looking closely.
   if(!inspected&&cameraStationary>.23){
     inspected=true
-    const cover=panel.hidden?null:panel.querySelector('aside').getBoundingClientRect()
+    const cover=panel.hidden||english.active?null:panel.querySelector('aside').getBoundingClientRect()
     room.detail?.inspect(camera,!panel.hidden||zoom>1.14,cover,zoom)
+  }
+  if(english.active){
+    room.update?.(totalTime,camera,panel.hidden?null:room.points[readIndex])
+    english.update(now,key+','+innerWidth+','+innerHeight)
   }
   const still=cameraStationary>.4
   const animated=air&&panel.hidden&&zoom<1.8
   if(still&&pixelRatio!==restRatio){pixelRatio=restRatio;changeResolution()}
-  if(!lookChanged&&still&&(!animated||now-(room.lastDraw||0)<39))return
+  if(!lookChanged&&!room.door?.dirty&&still&&(!animated||now-(room.lastDraw||0)<39))return
   if(!still){adaptiveResolution(delta);motionRatio=pixelRatio}
-  room.door?.render(camera)
+  if(room.door?.render(camera)){
+    room.lastDraw=now
+    lookChanged=false
+    return
+  }
   room.outside?.render(camera)
   room.illuminate?.resize(renderer)
-  room.update?.(totalTime,camera,panel.hidden?null:room.points[readIndex])
+  if(!english.active)room.update?.(totalTime,camera,panel.hidden?null:room.points[readIndex])
   room.contact.update(camera,cameraStationary)
   room.dust(totalTime,pixelRatio,zoom,animated)
+  room.bowls?.update(animated?totalTime:0)
   renderer.render(room.scene,camera)
   room.lastDraw=now
   lookChanged=false

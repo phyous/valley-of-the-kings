@@ -20,6 +20,16 @@ Drag to look around. Use WASD, the arrow keys or the touchscreen thumbstick to w
 
 You can also follow one idea across the valley. Start with [the plants growing on a god’s boat in KV9](https://phyous.github.io/valley-of-the-kings/#kv9/the-grain-gods-boat). In Seti’s tomb, [a patch of colour on Osiris’s face](https://phyous.github.io/valley-of-the-kings/#kv17/a-body-made-of-barley) points to an experiment with barley and mud. Then see what the excavators found when they [unwrapped a figure in Tutankhamun’s treasury](https://phyous.github.io/valley-of-the-kings/#kv62/a-mummy-that-sprouted).
 
+## Read the wall in English
+
+Choose **Translate** or press **V** in a tomb. Aim at the writing or tap a gold dot. A fine outline on the wall follows the selected region. The arrows move between readings on that photograph. Select the English phrase for a note and its source. Pinch or use the wheel to bring the selection closer. Press **V** or **Esc** to return.
+
+Start with [Pamonthes in KV9](https://phyous.github.io/valley-of-the-kings/?translate=1#kv9/a-doctor-with-a-torch). The first line gives his name. The second line changes the ending, giving “of Pamonthes.” Use the right arrow to reach a different visitor who left a message in Latin. Switch to **Ancient** and those later labels disappear.
+
+The 700 locations span 86 decorated image plates, including ceilings and the photographic view beyond Gate J. There are 122 short translations, 130 names, 181 signs, 135 comparisons with other copies, 104 scene guides and 28 uncertain readings. These are curated selections. A photograph can repeat in the model, and the same royal name can occur many times. Some columns are too damaged or too small for a reliable English reading. No automatic translation is applied to unlabelled writing.
+
+See the sources and reading notes for [KV9](notes/kv9-overlay.md), [KV17](notes/kv17-overlay.md) and [KV62](notes/kv62-overlay.md).
+
 ## Through time
 
 Choose **Ancient** or press **T** to switch between today and an interpretation of the tomb at burial. The camera stays put. Try [the entrance in the New Kingdom](https://phyous.github.io/valley-of-the-kings/?era=ancient), [the first corridor](https://phyous.github.io/valley-of-the-kings/?era=ancient#kv9/the-king-who-changed-hands) or [Tutankhamun’s burial chamber](https://phyous.github.io/valley-of-the-kings/?era=ancient#kv62).
@@ -74,6 +84,8 @@ The field notes document dimensions, reading references, individual photographs,
 Use Node 22.12 or later. Run `npm ci` and `npm run dev`. A production build with `npm run build` outputs a static site in `dist/`. GitHub Actions deploys that directory to Pages from main.
 
 For a local browser walkthrough, install browsers with `npx playwright install chromium webkit` and run `npm test`. To use WebKit run `ENGINE=webkit node tests/tour.mjs`. Set `SITE` to check a published URL.
+
+Run `node tests/anchors.mjs` to verify that a ray from a tour viewpoint reaches the right reading at every region centre. Run `node tests/translation.mjs` and `ENGINE=webkit node tests/translation.mjs` for the wall controls, era changes, zoom, sources and touch layout. The geometry test checks registration. The linked publications are the basis for the English readings.
 
 Run `node tests/scans.mjs` and `ENGINE=webkit node tests/scans.mjs` to exercise the two 3D studies, story restoration and live relief layer. Run `node tests/time.mjs` to check era switching, photo comparison, source links and the walk through the upper corridors and back out. The build checks all surface keys, WebP dimensions and tile counts. After building, run `node tests/zoom.mjs` for a separate 4× walkthrough of all 168 readings. Set `MOBILE_ONLY=1` to run it at a phone viewport and 2× pixel density. The readings on the stone chest can fill the view with resident relief maps.
 

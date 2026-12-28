@@ -75,6 +75,16 @@ const fragmentShader=`
     float ao=.39+.61*smoothstep(0.,.33,p.y-base);
     vec3 result=(c*illumination*(1.-metal*.24)+metal*c*(room+shine*1.45))*variation;
     result+=gleam*mix(vec3(.43,.395,.36),vec3(1.,.69,.29),metal)*(shine*.67+room*.086);
+    // Distinct, low, warm highlights reflected in rubbed gold leaf. Darken
+    // the raised cornice away from the light at the foot of the shrine.
+    vec3 toWick=vec3(2.47,.114,1.48)-p;
+    vec3 toBowl=vec3(-2.34,.114,1.27)-p;
+    float glint=high(R,toWick,35.)+high(R,toBowl,42.);
+    float warm=max(dot(N,normalize(toWick)),0.)/(1.+dot(toWick,toWick)*.34)
+              +max(dot(N,normalize(toBowl)),0.)/(1.+dot(toBowl,toBowl)*.34);
+    float rimLight=.49+.27*smoothstep(.92,2.48,p.y)+.15*edge;
+    result*=mix(vec3(.81,.75,.70),vec3(1.,.87,.73)*rimLight,metal);
+    result+=vec3(1.,.66,.28)*(c*warm*1.41+metal*glint*.61);
     gl_FragColor=vec4(result*ao,1.);
     #include <colorspace_fragment>
   }`

@@ -1,4 +1,5 @@
 const shapes={
+  translate:'<path d="M2 5h12M8 2v3m4 0c-1 6-5 10-10 12M5 9c1.3 2.7 3.3 4.7 6 6m1 6 4.8-12 5 12m-8.1-4h6"/>',
   scan:'<path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20M8 8h8M8 16h8"/>',
   down:'<path d="m6 9 6 6 6-6"/>',
   time:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2M3 2v5h5"/>',

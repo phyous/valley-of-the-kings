@@ -77,7 +77,7 @@ for(const [key,url] of Object.entries(archive)){
 console.log(Object.keys(archive).length,'historical images and',Object.keys(originals).length,'surface photograph records')
 
 // Fail if a deployment drops any of the binary lighting or survey data.
-for(const [id,total] of [['kv9',67],['kv17',22],['kv62',20]]){
+for(const [id,total] of [['kv9',67],['kv17',22],['kv62',20],['kv9-ancient',64],['kv17-ancient',19],['kv62-ancient',19]]){
   const data=gunzipSync(readFileSync(root+'light/'+id+'.bin'))
   assert.equal(data.readUInt32LE(0),total,id)
   const hashes=new Set()
@@ -98,4 +98,30 @@ for(const name of ['cliff_side','gravelly_sand','dry_ground_rocks','rock_face_03
   assert.deepEqual(dimensions('valley/'+name),[2048,2048])
   assert.deepEqual(dimensions('valley/start/'+name),[768,768])
 }
-console.log('109 light fields and 2 local 3D studies verified')
+console.log('211 light fields and 2 local 3D studies verified')
+
+// Each reading addresses an upright source image. Count source regions
+// once, regardless of the number of times the plate appears in the model.
+let total=0
+const marked=new Set()
+for(const id of ['kv9','kv17','kv62']){
+  const rows=JSON.parse(readFileSync('src/readings/'+id+'.json','utf8'))
+  const seen=new Set()
+  for(const row of rows){
+    const [plate,l,t,r,b,type,english,detail,source]=row
+    const path=id+'/'+plate
+    assert(plates[path],path)
+    assert(row.length===9&&[l,t,r,b].every(Number.isFinite)&&l>=0&&l<r&&r<=1&&t>=0&&t<b&&b<=1,path)
+    assert(['name','text','sign','scene','parallel','uncertain'].includes(type),type)
+    assert(english.trim()&&detail.trim()&&new URL(source).protocol==='https:',english)
+    const key=row.slice(0,5).join('/')
+    assert(!seen.has(key),key)
+    seen.add(key)
+    marked.add(path)
+    total++
+  }
+}
+const plain=['kv9/rock','kv9/planks','kv9/cedar',
+  'kv17/floor','kv17/stair','kv17/wood','kv62/floor','kv62/limestone']
+for(const key of Object.keys(plates))assert(plain.includes(key)||marked.has(key),key)
+console.log(total,'English readings on',marked.size,'decorated plates')

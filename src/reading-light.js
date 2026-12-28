@@ -71,9 +71,9 @@ export function readingLight(scene,id){
           vec3 delta=lampOffset;
           vec3 n=normalize(cross(dFdx(inscriptionPosition),dFdy(inscriptionPosition)));
           float nDotL=abs(dot(n,normalize(delta)));
-          float lamp=(.19+.94*nDotL*lampShadow)/(1.+.27*dot(delta,delta));
-          roomLight=roomLight*vec3(.29,.23,.21)+clay*vec3(1.41,.927,.51)*lamp;
-          roomLight+=clay*vec3(.52,.61,.74)*daylight;
+          float lamp=(.08+.69*nDotL*lampShadow)/(1.+.51*dot(delta,delta));
+          roomLight+=clay*vec3(1.06,.83,.55)*lamp;
+          roomLight+=clay*vec3(.25,.33,.46)*daylight;
         }
         if(inspection.w>0.){
           vec3 d=inscriptionPosition-inspection.xyz;
@@ -119,7 +119,8 @@ export function readingLight(scene,id){
         // settles gradually after descending from the sunlit threshold.
         if(inspection.w<.5){
           float deep=1.-exp(-max(eyeDistance-3.2,0.)*.019);
-          roomLight=mix(roomLight,vec3(.143,.106,.083),deep*.41);
+          vec3 air=mix(vec3(.143,.106,.083),vec3(.095,.081,.084),ancient);
+          roomLight=mix(roomLight,air,deep*.41);
           roomLight*=1.-.28*smoothstep(39.,46.,cameraPosition.z);
         }
         // Smooth highlight roll-off instead of per-channel clipping.
@@ -130,7 +131,7 @@ export function readingLight(scene,id){
   })
   return {
     contactMap,contact,update:live.update,dispose:live.dispose,
-    era(on){ancient.value=Number(on)},
+    era(on){ancient.value=Number(on);live.era(on)},
     point(p){if(p)focus.value.set(...p.at,1);else focus.value.w=0},
     setMode(n){mode.value=n},
     aim(x,y){cursor.value.set(x,1-y)},

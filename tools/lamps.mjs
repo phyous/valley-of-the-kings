@@ -3,6 +3,7 @@ import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 
 const site = new URL(process.env.SITE || 'http://127.0.0.1:5198/')
+const ancient = process.env.ERA === "ancient"
 const rooms = process.argv.slice(2)
 if (!rooms.length) rooms.push('kv9','kv17','kv62')
 for (const id of rooms) if (!/^kv(9|17|62)$/.test(id)) throw Error('Unknown room '+id)
@@ -21,11 +22,11 @@ try {
       return route.fulfill({status:204})
     })
     await page.goto(site.href)
-    const info = await page.evaluate(async id => {
+    const info = await page.evaluate(async ([id,ancient]) => {
       const {createRoom} = await import('/src/'+id+'.js')
       const {bakeKey} = await import('/src/bake-key.js')
       const room = await createRoom()
-      room.era?.(false)
+      room.era?.(ancient)
       room.scene.updateMatrixWorld(true)
       const meshes = [], list = []
       let size = 4
@@ -65,12 +66,15 @@ try {
       for (let i=0; i<size; i+=chunk) {
         await fetch('/__bake',{method:'POST',body:out.slice(i,i+chunk)})
       }
-      return {list,size}
-    },id)
+      const {lamps} = await import('/src/oil.js')
+      return {list,size,sources:ancient ? lamps(room,id) : []}
+    },[id,ancient])
+    const key = ancient ? id+"-ancient" : id
+    if(ancient)await writeFile(new URL(key+'.lamps',folder),info.sources.map(v=>v.join(' ')).join('\n')+'\n')
     const data = Buffer.concat(chunks)
     if (data.length!==info.size) throw Error('Incomplete mesh data for '+id)
-    await writeFile(new URL(id+'.bin',folder),data)
-    await writeFile(new URL(id+'.json',folder),JSON.stringify(info.list,null,2)+'\n')
+    await writeFile(new URL(key+'.bin',folder),data)
+    await writeFile(new URL(key+'.json',folder),JSON.stringify(info.list,null,2)+'\n')
     console.log(id,info.list.length,'meshes',info.list.reduce((n,m)=>n+m.vertexCount,0),'vertices',data.length,'bytes')
     await page.close()
   }

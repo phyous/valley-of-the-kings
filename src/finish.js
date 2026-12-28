@@ -56,7 +56,7 @@ vec3 restorePaint(vec3 ink,vec2 st){
   rich=mix(rich,vec3(.04,.613,.53)*(.56+.87*density),turquoise*(1.-blue)*.82);
   vec3 paint=mix(lime,rich,smoothstep(.0,.55,max(ochre,max(blue,turquoise))));
   // Preserve linework and changes of hand at every level of magnification.
-  paint=mix(c,paint,mineral==2.?.46:.76);
+  paint=mix(c,paint,mineral==2.?.32:.57);
   if(mineral==3.){
     // Two later red signatures over a lost patch in Corridor G. Leave
     // the underlying lacuna blank instead of conjecturing signs.

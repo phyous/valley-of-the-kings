@@ -18,11 +18,34 @@ export function transport(scene,id){
     g.setAttribute('directionField',new T.InterleavedBufferAttribute(buffer,4,4,true))
     registry.set(bakeKey(g),buffer)
   }
-  async function load(){
+  // Keep only one set of GPU attributes. Each era has its own occluders.
+  // Cache decoded fields on the CPU and ignore late fetches after a toggle.
+  const fields=new Map()
+  let active
+  async function load(id){
     const res=await fetch(import.meta.env.BASE_URL+'light/'+id+'.bin',{signal:controller.signal})
     if(!res.ok)throw Error(res.status)
     const data=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-    if(controller.signal.aborted)return
+    return data
+  }
+  async function era(on){
+    if(active===on)return
+    active=on
+    const key=id+(on?'-ancient':'')
+    const canvas=document.querySelector('#world')
+    delete canvas.dataset.lit
+    lampMix.value=0
+    age=Infinity
+    if(!fields.has(key))fields.set(key,load(key))
+    let data
+    try{
+      data=await fields.get(key)
+    }catch(error){
+      fields.delete(key)
+      if(!controller.signal.aborted)console.warn('Using analytic lights',error)
+      return
+    }
+    if(controller.signal.aborted||on!==active)return
     const words=new Uint32Array(data)
     let cursor=1,applied=0
     for(let i=0;i<words[0];i++){
@@ -35,14 +58,13 @@ export function transport(scene,id){
       }
       cursor+=vertices*2
     }
-    if(applied!==registry.size)console.warn('Rebake lights for '+id+': '+applied+'/'+registry.size)
+    if(applied!==words[0]||(!on&&applied!==registry.size))console.warn('Rebake lights for '+key)
     age=performance.now()
     scene.userData.refresh=true
-    document.querySelector('#world').dataset.lit=applied+'/'+registry.size
+    canvas.dataset.lit=applied+'/'+words[0]
   }
-  load().catch(error=>{if(!controller.signal.aborted)console.warn('Using analytic lights',error)})
   return {
-    lampMix,
+    lampMix,era,
     update(now){
       if(now<age||lampMix.value===1)return
       lampMix.value=T.MathUtils.smoothstep(now-age,0,330)
@@ -111,7 +133,17 @@ export const surfaceResponse=`
       roomLight=mix(roomLight,radiance,weight*fixedLight);
       roomLight*=1.+clamp(rake,-.4,.4)*kindStone*.49;
     }else{
-      roomLight*=1.+.67*clamp(dot(normalRaised-N,V),-.37,.37)*kindStone;
+      // Warm direct lamplight and a softer return from the plaster. Keep
+      // occluded faces cool and let the brighter side light skim the stone.
+      vec3 fire=mix(vec3(1.07,.657,.342),vec3(.91,.978,1.075),daylight);
+      vec3 wash=vec3(.078,.094,.125)*AO+indirect*vec3(.413,.602,1.053);
+      float facing=.80+clamp(rake,-.44,.46);
+      float roll=power/(1.+.36*power);
+      vec3 arc=fire*roll*facing;
+      vec3 light=pigment*(wash+arc)*AO;
+      light+=fire*min(.18,spec*NoL*roll)*.66;
+      roomLight=mix(roomLight*.69,light,fixedLight*mix(.75,.95,fig));
+      roomLight*=1.+.51*clamp(rake,-.4,.4)*kindStone;
     }
   #endif
 `

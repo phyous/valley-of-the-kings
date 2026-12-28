@@ -56,3 +56,20 @@ done
 ```
 
 The exporter uses the modern model. Rerun the bake after moving fixtures or changing their transforms. The key checks local position bytes. The tour uses analytic illumination if a field cannot be read. Run the browser tests after the production build to verify the expected mesh counts.
+
+### Lamplight and the walk through Gate B
+
+The ancient field uses different geometry. The exporter hides the visitor fittings in all three rooms and uses the oil-bowl positions in [oil.js](../src/oil.js) for both the visible flames and the incident light. The lamp locations and strengths are interpretive. The diffuse pass includes stone, plaster and the permanent features of the room. Movable burial equipment in KV62 receives approximate local reflections and contact shadows. The cutaway equipment is excluded from the static bake.
+
+After building the tracer above, regenerate the second set with Vite still running.
+
+```sh
+ERA=ancient node tools/lamps.mjs
+for room in kv9 kv17 kv62; do
+  work/light/bounce "$room" --ancient && gzip -9cn "work/light/$room-ancient.light" > "public/light/$room-ancient.bin"
+done
+```
+
+The opening preview and the full walk share one KV9 scene. Geometry construction yields between sections. The preview starts the lighting fetch and compiles the screen programs before the descent. Drivers that wait until the first draw see a small scissored draw behind the loading screen. Full-size photographs decode ahead of use, then replace the preview one per animation frame. The opening view has a short time budget so a slow connection can still show the valley while KV9 loads.
+
+For oblique views the tour projects the interior onto the door. When the four corner rays of the camera clear both jambs, it renders the room straight to the screen at walking resolution. The old outdoor scene is released after the handoff. On a slow network a visitor may still see the lower-resolution preview while photographs arrive.

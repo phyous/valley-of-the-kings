@@ -16,7 +16,23 @@ export async function plates(scene){
   const image=await loader.loadAsync(prefix+'hall.webp').catch(()=>null)
   const queue=[]
   let disposed=false
-  const full=async key=>prepare(await loader.loadAsync(prefix+'kv9/'+key+'.webp'))
+  // An HTMLImageElement's load event can precede decoding. Forcing those
+  // decodes from texImage2D used to stall the entire descent in large bursts.
+  const full=async key=>{
+    const tile=new Image()
+    tile.decoding='async'
+    tile.src=prefix+'kv9/'+key+'.webp'
+    await tile.decode()
+    const map=prepare(new T.Texture(tile))
+    map.needsUpdate=true
+    return map
+  }
+  let slot=Promise.resolve()
+  function nextUpload(){
+    // Reserve a new frame for each decoded plate, including on cache hits.
+    slot=slot.then(()=>new Promise(resolve=>requestAnimationFrame(resolve)))
+    return slot
+  }
   async function create(key){
     const i=atlas.names.indexOf(key)
     if(!image||i<0)return full(key)
@@ -34,6 +50,7 @@ export async function plates(scene){
       const {key,uniform}=queue.shift()
       try{
         const plate=await full(key)
+        await nextUpload()
         if(disposed){plate.dispose();return}
         uniform.value.dispose()
         uniform.value=plate

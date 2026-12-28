@@ -192,8 +192,9 @@ void bounce(int k){
  sky[k]=min(1.f,4*occlusion/rays.size());
 }
 int main(int argc,char **argv){
- if(argc!=2)return 1;
- string id=argv[1],base="work/light/"+id;
+ if(argc!=2&&argc!=3)return 1;
+ bool ancient=argc==3&&string(argv[2])=="--ancient";
+ string id=argv[1],base="work/light/"+id+(ancient?"-ancient":"");
  ifstream in(base+".bin",ios::binary);
  if(!in)return 2;
  auto read=[&](){U v;in.read((char*)&v,4);return v;};
@@ -215,7 +216,15 @@ int main(int argc,char **argv){
  if(!in)return 4;
  printf("%s %zu vertices, %zu faces\n",id.c_str(),pos.size(),faces.size());fflush(stdout);
  build(0,faces.size());
- rig(id);
+ if(ancient){
+  ifstream sources(base+".lamps");
+  float x,y,z,power;
+  while(sources>>x>>y>>z>>power)lamp(x,y,z,power,.82f,true,{1,.64f,.34f});
+  if(lights.empty())return 5;
+  // Diffuse light through the open entry, with no modern fittings.
+  if(id=="kv9")for(float s:{-1.f,1.f})lamp(s*.70f,3.84f,46.04f,8.4f,1.6f,false,{.84f,.93f,1.f});
+  if(id=="kv62")lamp(10.4f,4.32f,6.66f,6.1f,.9f,false,{.77f,.90f,1.f});
+ }else rig(id);
  for(int i=0;i<64;i++){
   float y=(i+.5f)/32-1,r=sqrtf(1-y*y),phi=i*2.39996323f;
   rays.push_back({r*cosf(phi),y,r*sinf(phi)});
@@ -224,7 +233,7 @@ int main(int argc,char **argv){
  secondary.resize(pos.size());sky.resize(pos.size());
  for(auto p:pos){
   V colour=id=="kv62"?V{.724f,.532f,.297f}:V{.71f,.608f,.497f};
-  if(id=="kv9"&&abs(p.x)<1.08)colour={.35f,.194f,.104f};
+  if(!ancient&&id=="kv9"&&abs(p.x)<1.08)colour={.35f,.194f,.104f};
   if(id=="kv17"&&p.y>3.03)colour={.184f,.228f,.326f};
   reflectance.push_back(colour);
  }

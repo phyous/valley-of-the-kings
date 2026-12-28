@@ -3,14 +3,14 @@ import * as T from 'three'
 // Retain the proportions of the opening and allocate enough pixels
 // for a view from the bottom step. Reuse one target in each direction.
 function fitPortal(target,distance){
-  const h=distance>7?640:distance>2.8?1024:innerWidth<700?1536:1920
+  const h=distance>7?448:distance>2.8?768:innerWidth<700?1280:1536
   target.setSize(h*.78125,h)
 }
 
 // Frame an actual view into KV9 on the plane of the open gate. The asymmetric
 // frustum has its near plane at the jambs. Looking through the door from the
 // side reveals the opposite wall and obeys the stair descent into Gate B.
-export function threshold(room,renderer,load,dispose){
+export function threshold(room,renderer,load,dispose,setup){
   const {origin,width,height,yaw}=room.gate
   const eye=new T.PerspectiveCamera()
   const target=new T.WebGLRenderTarget(512,512)
@@ -23,13 +23,40 @@ export function threshold(room,renderer,load,dispose){
   room.scene.add(door)
   const last=new T.Vector3(Infinity,0,0)
   const local=position=>position.clone().applyMatrix4(inverse)
+  const direct=new T.PerspectiveCamera()
+  const corner=new T.Vector3(),rotation=new T.Quaternion().setFromAxisAngle(T.Object3D.DEFAULT_UP,-yaw)
+  // When even the corners of the view fit inside the jambs, a portal
+  // texture would stretch a tiny crop across the final steps. Draw KV9
+  // once to the actual screen, retaining the visitor's pitch and zoom.
+  function fillsFrame(camera,p){
+    if(p.z>2.8)return false
+    for(const u of [-1,1])for(const v of [-1,1]){
+      corner.set(u,v,0).unproject(camera).applyMatrix4(inverse).sub(p)
+      if(corner.z>=0)return false
+      const t=-p.z/corner.z
+      if(Math.abs(p.x+corner.x*t)>width*.5-.12||Math.abs(p.y+corner.y*t)>height*.5-.08)return false
+    }
+    return true
+  }
   let ancient=false,prepared,inside,disposed=false,claimed=false
+  function light(hall){
+    hall.era(ancient)
+    hall.bowls.era(ancient)
+    hall.illuminate.era(ancient)
+    hall.detail.era(ancient)
+  }
   function prepare(){
     if(!prepared){
-      prepared=load().then(m=>m.createRoom(true)).then(hall=>{
+      prepared=Promise.all([load().then(m=>m.createRoom(true)),import('./reading-light.js')]).then(async ([hall,lights])=>{
+        if(disposed){dispose(hall);return}
+        setup(hall,'kv9',lights)
+        light(hall)
+        const startEra=ancient
+        // Warm the screen programs as well as the linear portal variant.
+        await renderer.compileAsync(hall.scene,eye)
+        if(ancient!==startEra)light(hall)
         if(disposed&&!claimed){dispose(hall);return}
         inside=hall
-        hall.era(ancient)
         room.scene.userData.refresh=true
         return hall
       }).catch(error=>{
@@ -47,11 +74,12 @@ export function threshold(room,renderer,load,dispose){
     stop?.()
   }
   return {
-    yaw,local,
+    yaw,local,prepare,
+    get dirty(){return inside?.scene.userData.refresh},
     outside(x,z){return new T.Vector3(x,0,z).applyMatrix4(door.matrixWorld)},
     era(on){
       ancient=on
-      inside?.era(on)
+      if(inside)light(inside)
       room.scene.userData.refresh=true
     },
     async take(){
@@ -67,7 +95,20 @@ export function threshold(room,renderer,load,dispose){
       if(p.z<.04||p.z>36||Math.abs(p.x)>12)return
       if(!inside){prepare();return}
       const distance=p.z
-      if(distance<6)inside.upgrade()
+      if(distance<11)inside.upgrade()
+      inside.illuminate.update(performance.now())
+      if(fillsFrame(camera,p)){
+        const blend=1-T.MathUtils.smoothstep(distance,.14,.94)
+        direct.copy(camera,false)
+        direct.quaternion.premultiply(rotation)
+        direct.position.set(T.MathUtils.lerp(p.x,T.MathUtils.clamp(p.x,-.79,.79),blend),
+          T.MathUtils.lerp(p.y+1.64+height/2,3.37,blend),46.42+distance-.49*blend)
+        inside.illuminate.resize(renderer)
+        inside.scene.userData.refresh=false
+        last.setScalar(Infinity)
+        renderer.render(inside.scene,direct)
+        return true
+      }
       if(last.distanceToSquared(p)<.00002&&!inside.scene.userData.refresh)return
       last.copy(p)
       inside.scene.userData.refresh=false
