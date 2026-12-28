@@ -9,6 +9,60 @@ const site=process.env.SITE||local.resolvedUrls.local[0]
 const engine=process.env.ENGINE==='webkit'?webkit:chromium
 const browser=await engine.launch(engine===chromium?{args:[process.platform==='darwin'?'--use-angle=metal':'--enable-unsafe-swiftshader']}:{})
 
+async function walkAndRead(page,mobile){
+  if(mobile)await page.setViewportSize({width:390,height:844})
+  await page.keyboard.press('r')
+  await page.waitForSelector('#markers:not(.in-motion) .mark.active:visible')
+  await page.keyboard.press(']')
+  await page.waitForSelector('#markers:not(.in-motion) .mark.active:visible')
+
+  // Chromium can hold the thumbstick while another finger taps. WebKit's
+  // touch API only supports single taps, so keep walking with the keyboard.
+  const cdp=mobile&&engine===chromium?await page.context().newCDPSession(page):null
+  const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+  let stick
+  if(cdp){
+    const pad=await page.locator('#pad').boundingBox()
+    stick={id:1,x:pad.x+pad.width/2,y:pad.y+pad.height/2}
+    await touch('touchStart',[stick])
+    stick.y+=20
+    await touch('touchMove',[stick])
+  }else await page.keyboard.down('s')
+
+  // Playwright's :visible also matches fully transparent controls.
+  const target=await page.evaluate(async()=>{
+    const layer=document.querySelector('#markers')
+    let first,point
+    for(let n=0;n<8;n++){
+      await new Promise(requestAnimationFrame)
+      const button=layer.querySelector('.mark.active:not([hidden])')
+      const ring=button?.querySelector('.ring')
+      if(!ring||getComputedStyle(layer).opacity!=='1'||getComputedStyle(ring).visibility!=='visible')
+        throw Error('Story dot disappeared while walking')
+      const r=ring.getBoundingClientRect()
+      const x=r.left+r.width/2,y=r.top+r.height/2
+      if(!r.width||document.elementFromPoint(x,y)?.closest('.mark')!==button)
+        throw Error('Story dot cannot receive a tap')
+      point={x,y,title:button.getAttribute('aria-label').slice('Explain '.length)}
+      first??=point
+    }
+    if(Math.hypot(first.x-point.x,first.y-point.y)<1)throw Error('Camera did not move')
+    return point
+  })
+  const {x,y,title}=target
+  if(cdp){
+    const finger={id:2,x,y}
+    await touch('touchStart',[stick,finger])
+    await touch('touchEnd',[finger])
+  }else if(mobile)await page.touchscreen.tap(x,y)
+  else await page.mouse.click(x,y,{delay:100})
+  await page.waitForSelector('#reading h2:visible',{timeout:3000})
+  assert.equal(await page.textContent('#reading h2'),title)
+  if(cdp)await touch('touchEnd',[])
+  else await page.keyboard.up('s')
+  console.log(page.viewportSize().width,'opened moving story',title)
+}
+
 try{
   for(const mobile of [false,true]){
     const viewport=mobile?{width:844,height:390}:{width:1366,height:768}
@@ -74,6 +128,7 @@ try{
     await page.keyboard.press('Escape')
     await press('#lightMode')
     await light('Warm')
+    await walkAndRead(page,mobile)
     assert.deepEqual(errors,[])
     console.log(viewport.width,frames,'motion frames, centred aim,',dots,'settled markers, walking and story lights passed')
     await page.close()

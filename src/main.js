@@ -391,6 +391,24 @@ function makeMarkers(){
     el.setAttribute('aria-label',(isOutside()?'Enter ':'Explain ')+label)
     el.innerHTML='<span class="ring"></span><span class="tag">'+code+label+icon(isOutside()?'arrow':'up')+'</span>'
     el.onclick=()=>interact(i)
+    if(!isOutside()){
+      // A moving dot can leave the pointer between press and release.
+      // Keep the original target for a tap, but let a drag cancel it.
+      let startX,startY
+      el.onpointerdown=e=>{
+        if(e.button!==0)return
+        startX=e.clientX;startY=e.clientY
+        el.setPointerCapture(e.pointerId)
+      }
+      el.onpointermove=e=>{
+        if(el.hasPointerCapture(e.pointerId)&&Math.hypot(e.clientX-startX,e.clientY-startY)>12)
+          el.releasePointerCapture(e.pointerId)
+      }
+      el.onpointerup=e=>{
+        // With one thumb on the joystick, the second touch gets no click.
+        if(e.pointerType==='touch'&&!e.isPrimary&&el.hasPointerCapture(e.pointerId))interact(i)
+      }
+    }
     el.onpointerenter=e=>{if(e.pointerType==='mouse')interest=i}
     el.onpointerleave=()=>interest=-1
     box.append(el)
@@ -401,6 +419,7 @@ function makeMarkers(){
 function placeMarkers(){
   const w=innerWidth,h=innerHeight
   const narrow=w<720
+  const toolbar=!isOutside()&&zoom<1.85?$('#eras').getBoundingClientRect():null
   const candidates=[]
   // With no marker on screen, offer a nearby reading instead of the last
   // marker seen in a different chamber.
@@ -419,17 +438,23 @@ function placeMarkers(){
     const x=screen.x*w*.5+w*.5,y=h*.5-screen.y*h*.5
     // Smaller details come into consideration as you approach or zoom.
     const distant=point.secondary&&marker.index!==focusOverride&&distance>3.3*zoom
-    if(descending||distant||screen.z>1||screen.z<0||x<23||x>w-23||y<(h<500?62:90)||y>h-(h<500?105:narrow?248:150)
+    // A second row of controls can cover the entire tap target on a phone.
+    const covered=toolbar&&x>toolbar.left-23&&x<toolbar.right+23&&y>toolbar.top-23&&y<toolbar.bottom+23
+    if(descending||distant||covered||screen.z>1||screen.z<0||x<23||x>w-23||y<(h<500?62:90)||y>h-(h<500?105:narrow?248:150)
       ||(room.visible&&!room.visible(point,camera))){
       el.hidden=true
       el.classList.remove("active")
       continue
     }
     const score=Math.hypot(screen.x*.84,screen.y)+Math.min(.28,distance/(isOutside()?390:30))
-    Object.assign(marker,{x,y,score:score+(point.secondary&&zoom<1.4 ? .08 : 0)})
+      +(point.secondary&&zoom<1.4 ? .08 : 0)
+    // Break near ties in favour of dots already on the wall. Keep their
+    // projected positions exact and drop them as soon as they leave view.
+    const rank=score-(!isOutside()&&!el.hidden ? .06 : 0)
+    Object.assign(marker,{x,y,score,rank})
     candidates.push(marker)
   }
-  candidates.sort((a,b)=>a.score-b.score)
+  candidates.sort((a,b)=>a.rank-b.rank)
   const has=(i)=>candidates.some(m=>m.index===i)
   const key=has(interest)?interest:has(focusOverride)?focusOverride:candidates[0]?.index
   selected=descending?room.points.findIndex(p=>p.key==='kv9'):key??nearest
@@ -920,8 +945,8 @@ function animate(now){
     if(pixelRatio!==motionRatio){pixelRatio=motionRatio;changeResolution()}
   }
   else cameraStationary+=dt
-  // Keep the interior quiet during a pan. The camera still updates every
-  // marker's projection so there is no stale position on the settling frame.
+  // Suppress hover labels as the walls pass under the cursor, keeping
+  // each story button projected and tappable throughout the walk.
   $('#markers').classList.toggle('in-motion',!isOutside()&&cameraStationary<.13)
   if(lookChanged){
     camera.rotation.set(pitch,yaw,0,'YXZ')

@@ -750,11 +750,13 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
 @media(max-width:345px){
   body:not(.reading) #eras #translate span{display:none}
 }
-#markers,.phrase,#english{transition:opacity .16s ease-out}
-#markers.in-motion,#lettering.in-motion :is(.phrase,#english){
+/* Keep story targets live while walking. Only the hover label waits. */
+#markers.in-motion .mark:not(:focus-visible) .tag{display:none}
+.phrase,#english{transition:opacity .16s ease-out}
+#lettering.in-motion :is(.phrase,#english){
   opacity:0;transition-duration:0s
 }
-#markers.in-motion button,#lettering.in-motion :is(.phrase,#english,#english *){pointer-events:none}
+#lettering.in-motion :is(.phrase,#english,#english *){pointer-events:none}
 @media(prefers-reduced-motion:reduce){
-  #markers,.phrase,#english{transition:none}
+  .phrase,#english{transition:none}
 }
