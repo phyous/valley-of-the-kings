@@ -72,6 +72,17 @@ export async function plates(scene){
       return priority.includes(key)?priority.indexOf(key):50
     }
     queue.sort((a,b)=>rank(a)-rank(b))
+    // A story link can land on a distant strip of ceiling before the
+    // initial 288px previews have been replaced. Promote its base photo
+    // ahead of unseen surfaces, keeping the same four workers and upload
+    // cadence. Obtain the sightline lazily so it costs nothing once loaded.
+    function prioritize(getKeys){
+      if(disposed||!queue.length)return
+      const order=new Map()
+      for(const key of getKeys())if(key&&!order.has(key))order.set(key,order.size)
+      const priority=entry=>order.get('kv9/'+entry.key)??order.size
+      queue.sort((a,b)=>priority(a)-priority(b))
+    }
     let loading
     function upgrade(){
       if(!loading){
@@ -81,7 +92,7 @@ export async function plates(scene){
       return loading
     }
     if(!preview)upgrade()
-    return {upgrade,get ready(){return loading},dispose(){disposed=true}}
+    return {upgrade,prioritize,get ready(){return loading},dispose(){disposed=true}}
   }
   return {create,defer,finish}
 }

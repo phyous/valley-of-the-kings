@@ -313,6 +313,7 @@ export function detailLayer(room,id,renderer,compact){
       pixels+=page.plate.pixels
     }
     for(const [key,request] of requests)if(!wanted.some(p=>p.url===key))request.abort()
+    room.prioritize?.(()=>wanted.map(page=>page.plate.key))
     pump()
     display()
   }

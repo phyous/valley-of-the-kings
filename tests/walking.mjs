@@ -63,7 +63,29 @@ async function walkAndRead(page,mobile){
   console.log(page.viewportSize().width,'opened moving story',title)
 }
 
+async function coldStory(){
+  // On a direct link, only the four already running workers can precede
+  // the ceiling. Count base photographs independently of close-up tiles.
+  const page=await browser.newPage()
+  const photos=[]
+  page.on('request',request=>{
+    const path=request.url().slice(site.length).split('?')[0]
+    if(/^kv9\/[^/]+\.webp$/.test(path))photos.push(path)
+  })
+  try{
+    await Promise.all([
+      page.waitForRequest(r=>r.url().split('?')[0]===site+'kv9/upper-d-sky.webp'),
+      page.goto(site+'#kv9/the-last-shift-before-dawn',{waitUntil:'domcontentloaded'})
+    ])
+    await page.waitForSelector('aside h2')
+    await page.waitForSelector('#world[data-detail*="upper-d-sky"]')
+    console.log('First base photos',photos.slice(0,5))
+    assert(photos.slice(0,5).includes('kv9/upper-d-sky.webp'),'Story ceiling waited behind unrelated walls')
+  }finally{await page.close()}
+}
+
 try{
+  await coldStory()
   for(const mobile of [false,true]){
     const viewport=mobile?{width:844,height:390}:{width:1366,height:768}
     const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile})

@@ -615,6 +615,7 @@ function openReading(i,keepZoom=false){
   setLight(lightMode)
   if(keepZoom)face(camera.position.toArray(),p.at,zoom)
   else reframe()
+  room.prioritize?.(()=>[room.detail.source(camera)])
 }
 function aimLight(event){
   const m=camera.projectionMatrix.elements
