@@ -169,7 +169,7 @@ export function readingLight(scene,id){
   })
   return {
     contactMap,contact,update:live.update,dispose:live.dispose,
-    era(on){ancient.value=Number(on);live.era(on)},
+    era(on){ancient.value=Number(on);return live.era(on)},
     point(p){if(p)focus.value.set(...p.at,1);else focus.value.w=0},
     setMode(n){mode.value=n},
     aim(x,y){cursor.value.set(x,1-y)},

@@ -125,11 +125,19 @@ h3{font-size:28px;margin:22px 0 8px}
 .stop svg{margin-left:auto;width:18px}
 .stop:hover,.stop.selected{background:#f7d48e14;border-color:#f7d48e87}
 #load{position:fixed;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:17px;background:radial-gradient(ellipse at center,#2e1f10,#100905);transition:opacity .32s;z-index:9}
-#load img{width:90px}
-#load span{font-size:36px}
+#load img{width:90px;height:auto}
+#load span{font-size:min(36px,10vw)}
+#load[role=alert]{text-align:center;padding:20px}
 #load.off{pointer-events:none;opacity:0;visibility:hidden;transition:opacity .36s,visibility 0s .36s}
-.progress{height:1px;width:170px;background:#eac38136;overflow:hidden;margin-top:8px}
-.progress:after{content:'';display:block;width:40%;height:100%;background:var(--gold);animation:travel 1.3s infinite ease-in-out}
+.progress{margin-top:8px;color:var(--gold)}
+.progress .track{height:1px;width:170px;background:#eac38136;overflow:hidden}
+.progress .track:after{content:'';display:block;width:40%;height:100%;background:var(--gold)}
+#load:not(.off) .progress:not([aria-valuenow]) .track:after{animation:travel 1.3s infinite ease-in-out}
+.progress:not([aria-valuenow]) #loadPercent{display:none}
+.progress[aria-valuenow] .track{--length:min(238px,64vw);position:relative;width:var(--length);overflow:visible}
+.progress[aria-valuenow] .track:after{width:100%;transform-origin:left;transform:scaleX(var(--fraction,0));transition:transform .12s ease-out}
+.progress[aria-valuenow] .track:before{content:'';position:absolute;top:-2px;left:-2.5px;width:5px;height:5px;background:currentColor;transform:translateX(calc(var(--length) * var(--fraction,0))) rotate(45deg);box-shadow:0 0 9px #ffe0a8a6;transition:transform .12s ease-out}
+#loadPercent{margin-top:14px;text-align:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:.08em}
 @keyframes travel{from{transform:translateX(-120%)}to{transform:translateX(260%)}}
 #notice{pointer-events:none;position:absolute;z-index:8;left:50%;bottom:21%;transform:translateX(-50%);padding:11px 20px;background:#150d08db;border-radius:10px;text-align:center;width:max-content;max-width:80vw}
 @media(max-width:1140px){#hints{display:none}#compass{width:180px}}

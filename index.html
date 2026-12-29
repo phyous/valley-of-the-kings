@@ -116,7 +116,14 @@
       </div>
     </dialog>
     <div id="modal" hidden><section role="dialog" aria-modal="true" aria-labelledby="dialog-title"></section></div>
-    <div id="load" role="status"><img src="./scarab.svg" alt=""><span>Valley of the Kings</span><div class="progress"></div></div>
+    <div id="load">
+      <img src="./scarab.svg" alt="" width="92" height="60">
+      <span>Valley of the Kings</span>
+      <div class="progress" role="progressbar" aria-label="Loading the tour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="track"></div>
+        <div id="loadPercent" aria-hidden="true">0%</div>
+      </div>
+    </div>
     <div id="notice" role="status" hidden></div>
   </main>
   <noscript>This interactive tour needs JavaScript and WebGL 2.</noscript>

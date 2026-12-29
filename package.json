@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "A walk through the Theban necropolis for desktop and mobile browsers.",
   "scripts": {
-    "test": "npm run build && npm run test:surfaces && node tests/tour.mjs && node tests/walking.mjs && node tests/sound.mjs",
+    "test": "npm run build && npm run test:surfaces && node tests/arrival.mjs && node tests/tour.mjs && node tests/walking.mjs && node tests/sound.mjs",
     "test:surfaces": "npm run test:registration && node tests/kv9-floor.mjs",
     "test:registration": "node tests/kv9-feather.mjs && node tests/uv.mjs && node tests/anchors.mjs",
     "dev": "vite --host 127.0.0.1",

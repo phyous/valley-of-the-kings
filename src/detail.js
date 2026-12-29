@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { photograph } from './photographs.js'
 import { finish, addressing, slots, tileFeather } from './finish.js'
 import sizes from './detail.json'
 
@@ -167,22 +168,16 @@ export function detailLayer(room,id,renderer,compact){
     const request=new AbortController()
     const key=page.url
     requests.set(key,request)
-    let blob
     try{
-      const res=await fetch(import.meta.env.BASE_URL+'close/'+key+'.webp'+import.meta.env.VITE_DATASET,{signal:request.signal})
-      if(!res.ok)throw Error(res.status)
-      blob=URL.createObjectURL(await res.blob())
-      const image=new Image()
-      image.src=blob
-      await image.decode()
-      if(!alive||!enabled||request.signal.aborted)return
+      const map=await photograph(import.meta.env.BASE_URL+'close/'+key+'.webp'+import.meta.env.VITE_DATASET,request.signal)
+      if(!alive||!enabled||request.signal.aborted){map.dispose();return}
       const size=page.plate.uniforms.plateSize.value
-      if(image.width!==size.z+24||image.height!==size.w+24)
+      if(map.image.width!==size.z+24||map.image.height!==size.w+24){
+        map.dispose()
         throw Error('Tile dimensions do not match this photograph')
-      const map=new T.Texture(image)
+      }
       map.colorSpace=T.SRGBColorSpace
       map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-      map.needsUpdate=true
       const pixels=page.plate.pixels
       for(const url of cache.keys()){
         if(used+pixels<=limit)break
@@ -196,7 +191,6 @@ export function detailLayer(room,id,renderer,compact){
         console.warn('Keeping the base photograph',key,error.message)
       }
     }finally{
-      if(blob)URL.revokeObjectURL(blob)
       requests.delete(key)
       pump()
       display()

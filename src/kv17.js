@@ -104,15 +104,17 @@ const woodLight = (x,y,z) => .23 + 1.2*max(0,y)+.11*sin(x*4+z)
 const warm = [1,.88,.73], pale = [1,.93,.85]
 const bronze = [.20,.126,.068], iron = [.09,.058,.04]
 
-export async function createRoom() {
+export async function createRoom({progress}={}) {
   const scene = new T.Scene()
   scene.background = new T.Color(0x140d08)
   scene.fog = new T.FogExp2(0x643319, .029)
   const loader = new T.TextureLoader()
   const textures = {}
+  let loaded=0
   await Promise.all(names.map(async name => {
     const dir = name === 'limestone' ? 'kv62/' : 'kv17/'
     const t = await loader.loadAsync(import.meta.env.BASE_URL+dir+name+'.webp'+import.meta.env.VITE_DATASET)
+    progress?.(++loaded/names.length)
     // Bound decoded texture memory on phones, keeping the royal names legible.
     const {width, height} = t.image
     const scale = (window.innerWidth < 650 || navigator.deviceMemory <= 4)

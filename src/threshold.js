@@ -1,11 +1,15 @@
 import * as T from 'three'
 
-// Retain the proportions of the opening and allocate enough pixels
-// for a view from the end of the ramp. Reuse one target in each direction.
-function fitPortal(target,distance){
-  const h=distance>7?448:distance>2.8?768:innerWidth<700?1280:1536
-  target.setSize(h*.78125,h)
+// The exterior gate and the walkable deck overlap by 49 cm. Correct
+// the stride by the derivative of the same blend used by the camera.
+// Otherwise the last half metre appears to move nearly twice as fast.
+const seam=.49,from=.14,to=.94
+function stride(distance){
+  const t=T.MathUtils.clamp((distance-from)/(to-from),0,1)
+  return 1/(1+seam*6*t*(1-t)/(to-from))
 }
+
+const portalHeight=distance=>distance>7?448:distance>2.8?768:innerWidth<700?1280:1536
 
 // Frame an actual view into KV9 on the plane of the open gate. The asymmetric
 // frustum has its near plane at the jambs. Looking through the door from the
@@ -13,8 +17,18 @@ function fitPortal(target,distance){
 export function threshold(room,renderer,load,dispose,setup,inside=null){
   const {origin,width,height,yaw}=room.gate
   const eye=new T.PerspectiveCamera()
-  const target=new T.WebGLRenderTarget(8,8)
-  const door=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:target.texture}))
+  // Resizing a live framebuffer destroys its storage. Reserve the three
+  // original sizes once, then only change bindings on the way down.
+  const targets=new Map()
+  function portal(h){
+    if(!targets.has(h))targets.set(h,new T.WebGLRenderTarget(h*.78125,h))
+    return targets.get(h)
+  }
+  function release(){
+    for(const target of targets.values())target.dispose()
+    targets.clear()
+  }
+  const door=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:portal(448).texture}))
   door.name='threshold'
   door.position.fromArray(origin)
   door.rotation.y=yaw
@@ -49,19 +63,26 @@ export function threshold(room,renderer,load,dispose,setup,inside=null){
   function light(hall){
     hall.era(ancient)
     hall.bowls.era(ancient)
-    hall.illuminate.era(ancient)
     hall.detail.era(ancient)
+    return hall.illuminate.era(ancient)
   }
-  function prepare(){
+  function prepare(progress){
     if(!prepared){
-      prepared=Promise.all([load().then(m=>m.createRoom(true)),import('./reading-light.js')]).then(async ([hall,lights])=>{
+      const options={preview:true,renderer,progress:n=>progress?.(.3*n)}
+      prepared=Promise.all([load().then(m=>m.createRoom(options)),import('./reading-light.js')]).then(async ([hall,lights])=>{
         if(disposed){dispose(hall);return}
         setup(hall,'kv9',lights)
-        light(hall)
         const startEra=ancient
-        // Warm the screen programs as well as the linear portal variant.
-        await renderer.compileAsync(hall.scene,eye)
-        if(ancient!==startEra)light(hall)
+        // Decode the approach while the driver builds the screen programs.
+        // Don't start a full tomb upgrade on the visitor's first steps.
+        let ready=.3,pictures=0
+        const report=()=>progress?.(ready+.42*pictures)
+        await Promise.all([
+          light(hall).then(()=>{ready+=.1;report()}),
+          hall.prepareEntrance(f=>{pictures=f;report()}),
+          renderer.compileAsync(hall.scene,eye).then(()=>{ready+=.18;report()})
+        ])
+        if(ancient!==startEra)await light(hall)
         if(disposed&&!claimed){dispose(hall);return}
         inside=hall
         room.scene.userData.refresh=true
@@ -77,20 +98,22 @@ export function threshold(room,renderer,load,dispose,setup,inside=null){
   room.dispose=()=>{
     disposed=true
     if(inside&&!claimed)dispose(inside)
-    target.dispose()
+    release()
     stop?.()
   }
   return {
-    yaw,local,prepare,
+    yaw,local,prepare,stride,
     // A render target uses linear output, so the screen's valley shaders
     // do not cover the reverse view. Draw once before the opening fade
-    // lifts, borrowing the same small target that will hold Corridor B.
+    // lifts, borrowing the smallest target that will hold Corridor B.
     // Hide the gate so it cannot sample its own framebuffer.
     primeExit(camera){
       const previous=renderer.getRenderTarget()
       door.visible=false
       try{
-        renderer.setRenderTarget(target)
+        renderer.initRenderTarget(portal(768))
+        renderer.initRenderTarget(portal(portalHeight(0)))
+        renderer.setRenderTarget(portal(448))
         renderer.render(room.scene,camera)
         renderer.clear() // Leave the gate dark if the hall takes longer to load.
       }finally{
@@ -105,7 +128,7 @@ export function threshold(room,renderer,load,dispose,setup,inside=null){
       door.removeFromParent()
       door.geometry.dispose()
       door.material.dispose()
-      target.dispose()
+      release()
       room.dispose=stop
       room.door=null
       room.contact.invalidate()
@@ -144,14 +167,13 @@ export function threshold(room,renderer,load,dispose,setup,inside=null){
       if(!inView)return
       if(!inside){prepare();return}
       const distance=p.z
-      if(distance<11)inside.upgrade()
       inside.illuminate.update(performance.now())
       if(fillsFrame(camera,p)){
-        const blend=1-T.MathUtils.smoothstep(distance,.14,.94)
+        const blend=1-T.MathUtils.smoothstep(distance,from,to)
         direct.copy(camera,false)
         direct.quaternion.premultiply(rotation)
         direct.position.set(T.MathUtils.lerp(p.x,T.MathUtils.clamp(p.x,-.79,.79),blend),
-          T.MathUtils.lerp(p.y+1.64+height/2,3.37,blend),46.42+distance-.49*blend)
+          T.MathUtils.lerp(p.y+1.64+height/2,3.37,blend),46.42+distance-seam*blend)
         inside.illuminate.resize(renderer)
         inside.scene.userData.refresh=false
         last.setScalar(Infinity)
@@ -161,7 +183,8 @@ export function threshold(room,renderer,load,dispose,setup,inside=null){
       if(last.distanceToSquared(p)<.00002&&!inside.scene.userData.refresh)return
       last.copy(p)
       inside.scene.userData.refresh=false
-      fitPortal(target,distance)
+      const target=portal(portalHeight(distance))
+      door.material.map=target.texture
       eye.position.set(p.x,p.y+1.64+height/2,46.42+distance)
       eye.projectionMatrix.makePerspective(-width/2-p.x,width/2-p.x,height/2-p.y,-height/2-p.y,distance,125)
       eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
@@ -266,7 +289,8 @@ export function outward(room,renderer,load,dispose,view=null){
       const {yaw,origin,width,height}=view.gate
       last.copy(p)
       opening.visible=true
-      fitPortal(target,d)
+      const h=portalHeight(d)
+      target.setSize(h*.78125,h)
       const dy=p.y-opening.position.y
       eye.position.set(p.x,dy,-d).applyAxisAngle(T.Object3D.DEFAULT_UP,yaw)
       eye.position.add(new T.Vector3(...origin))

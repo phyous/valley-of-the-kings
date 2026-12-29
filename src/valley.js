@@ -2,6 +2,7 @@ import * as T from 'three'
 import {pavingShader} from './paving.js'
 import { buildSite } from './site.js'
 import { banks,bankWalk } from './entry-stone.js'
+import { photograph } from './photographs.js'
 
 const prefix = import.meta.env.BASE_URL + 'valley/'
 const sun = new T.Vector3(-.72,.51,.44).normalize()
@@ -406,14 +407,14 @@ function sunMap(size,radius){
   return {target,camera,vp,align}
 }
 
-export async function createValley(renderer) {
+export async function createValley(renderer,progress) {
   const loader=new T.TextureLoader()
   const tex=async (name,detail=false)=>{
     const file=prefix+name+'.webp'+import.meta.env.VITE_DATASET
-    let t
+    let t=detail?await photograph(file):null
     // Flip during asynchronous decode. Uploading a large DOM image
     // directly can force an extra synchronous conversion on the GL thread.
-    if((detail||name.startsWith('start/'))&&typeof createImageBitmap==='function'){
+    if(name.startsWith('start/')&&typeof createImageBitmap==='function'){
       try{
         const response=await fetch(file)
         if(response.ok){
@@ -425,7 +426,6 @@ export async function createValley(renderer) {
           t.needsUpdate=true
           // Previews can be uploaded again after the GPU allocation is
           // released. Keep their decoded bitmap until the scene is gone.
-          if(detail)t.addEventListener('dispose',()=>data.close())
         }
       }catch{/* A browser without WebP bitmap support can still use img. */}
     }
@@ -434,8 +434,14 @@ export async function createValley(renderer) {
     t.anisotropy=8
     return t
   }
-  const [data,grid,relief,surface,cliff,stone,debris,sand,blocks,sky,grain,cedar,approach,stone9] = await Promise.all([
-    unpack('valley'), unpack('ground'), unpack('rubble'), ...['surface','start/cliff_side','start/rock_face_03','start/dry_ground_rocks','start/gravelly_sand','start/blocks','sky','start/sandstone_cracks','../kv9/cedar','start/approach','start/kv9-field'].map(name=>tex(name))])
+  const initial=[
+    unpack('valley'), unpack('ground'), unpack('rubble'), ...['surface','start/cliff_side','start/rock_face_03','start/dry_ground_rocks','start/gravelly_sand','start/blocks','sky','start/sandstone_cracks','../kv9/cedar','start/approach','start/kv9-field'].map(name=>tex(name))]
+  let loaded=0
+  const [data,grid,relief,surface,cliff,stone,debris,sand,blocks,sky,grain,cedar,approach,stone9]=await Promise.all(initial.map(async task=>{
+    const result=await task
+    progress?.(.5*(++loaded/initial.length))
+    return result
+  }))
   const scene=new T.Scene()
   const size=Math.min(renderer.capabilities.maxTextureSize,innerWidth<700?2048:4096)
   const broad=sunMap(size,112), close=sunMap(size===2048?1280:2048,11)
@@ -452,22 +458,22 @@ export async function createValley(renderer) {
     blocks:'blocks',stone:'rock_face_03',debris:'dry_ground_rocks'})
   const previews=new Map(maps.map(([key])=>[key,uniforms[key].value]))
   let backlog=maps.slice()
-  async function refine(token=generation){
+  let slot=Promise.resolve()
+  async function refine(token=generation,complete){
     while(backlog.length&&!disposed&&token===generation){
       const [key,name]=backlog.shift()
       const map=await tex(name,true).catch(()=>null)
-      if(!map)continue
+      if(!map){complete?.();continue}
+      // Decodes can finish together. Reserve one upload per frame even
+      // on first load, when a cold arrival may not render again for a while.
+      slot=slot.then(()=>new Promise(requestAnimationFrame))
+      await slot
       if(disposed||token!==generation){map.dispose();return}
-      const slot=uniforms[key]
-      slot.value.dispose()
-      slot.value=map
+      renderer.initTexture(map)
+      uniforms[key].value.dispose()
+      uniforms[key].value=map
       scene.userData.refresh=true
-      // On the way out the camera may still face the tomb. Stage the
-      // uploads so they do not all land in the first visible frame.
-      if(token>0){
-        renderer.initTexture(map)
-        await new Promise(requestAnimationFrame)
-      }
+      complete?.()
     }
   }
   const land=new T.Mesh(meshFromDEM(data),new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:groundFS}))
@@ -544,9 +550,11 @@ uniform float dawn; varying vec3 d;
   }
   scene.add(dome)
   bake()
-  for(let i=0;i<3;i++)refine()
+  let refined=0
+  const complete=()=>progress?.(.5+.5*(++refined/maps.length))
+  const ready=Promise.all(Array.from({length:3},()=>refine(generation,complete)))
   const spawn=[-4,ground(-4,24)+17,24]
-  return {area:'East Valley',suspend,resume,contactInputs:uniforms,era,gate,scene,spawn,points,move:bankWalk(approachBanks.geometry,move),ground,yaw:2.23,pitch:-.145,bake,dispose(){
+  return {area:'East Valley',ready,suspend,resume,contactInputs:uniforms,era,gate,scene,spawn,points,move:bankWalk(approachBanks.geometry,move),ground,yaw:2.23,pitch:-.145,bake,dispose(){
       disposed=true
       for(const preview of previews.values())preview.image.close?.()
       broad.target.dispose()

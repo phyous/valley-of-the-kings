@@ -925,13 +925,16 @@ const fragmentShader = `
     #include <colorspace_fragment>
   }`
 
-export async function createRoom() {
+export async function createRoom({progress}={}) {
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(0x100b07)
   const loader = new THREE.TextureLoader()
   const textures = {}
-  await Promise.all(['north','east','west','south','rock','floor','limestone','front','end','frieze'].map(async name => {
+  const names=['north','east','west','south','rock','floor','limestone','front','end','frieze']
+  let loaded=0
+  await Promise.all(names.map(async name => {
     const texture = await loader.loadAsync(import.meta.env.BASE_URL+'kv62/'+name+'.webp'+import.meta.env.VITE_DATASET)
+    progress?.(++loaded/names.length)
     texture.colorSpace = ['rock','front','end'].includes(name) ? THREE.NoColorSpace : THREE.SRGBColorSpace
     texture.anisotropy = 8
     if (['limestone','rock','floor'].includes(name)) texture.wrapS = texture.wrapT = THREE.RepeatWrapping

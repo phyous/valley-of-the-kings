@@ -1,9 +1,14 @@
 import * as T from 'three'
+import { photograph } from './photographs.js'
 import atlas from './hall.json'
 
-// The opening room can be walked immediately after a single texture request.
-// Swap in full detail as it arrives, starting with panels visible from the door.
+// A direct visit opens at the pillared hall. Prioritize its base photographs
+// separately from the visitor who walks in through the exterior gate.
 const priority=['king','incense','ptah','thoth','osiris','nut','blue','columns','praise','libate','offer','frieze-l','rock','cedar','frieze','planks','stars']
+// The photographs and building materials in the first 16 metres of KV9.
+// A visitor can see all the way through B before reaching the door.
+const entrance=new Set(['rock','cedar','planks','upper-cartouche','upper-re','upper-guide','upper-b-sky',
+  'upper-b-script','upper-b-wall','upper-b-sun','upper-sleepers','upper-b-damage'])
 const loader=new T.TextureLoader()
 const prefix=import.meta.env.BASE_URL
 function prepare(map,key){
@@ -15,21 +20,12 @@ function prepare(map,key){
   map.anisotropy=8
   return map
 }
-export async function plates(scene){
+export async function plates(scene,renderer){
   const image=await loader.loadAsync(prefix+'hall.webp'+import.meta.env.VITE_DATASET).catch(()=>null)
   const queue=[]
   let disposed=false
-  // An HTMLImageElement's load event can precede decoding. Forcing those
-  // decodes from texImage2D used to stall the entire descent in large bursts.
-  const full=async key=>{
-    const tile=new Image()
-    tile.decoding='async'
-    tile.src=prefix+'kv9/'+key+'.webp'+import.meta.env.VITE_DATASET
-    await tile.decode()
-    const map=prepare(new T.Texture(tile),key)
-    map.needsUpdate=true
-    return map
-  }
+  const controller=new AbortController()
+  const full=async key=>prepare(await photograph(prefix+'kv9/'+key+'.webp'+import.meta.env.VITE_DATASET,controller.signal),key)
   let slot=Promise.resolve()
   function nextUpload(){
     // Reserve a new frame for each decoded plate, including on cache hits.
@@ -48,51 +44,64 @@ export async function plates(scene){
   function defer(key,uniform){
     if(image&&atlas.names.includes(key))queue.push({key,uniform})
   }
-  async function worker(){
-    while(!disposed&&queue.length){
-      const {key,uniform}=queue.shift()
+  async function worker(pending,complete){
+    while(!disposed&&pending.length){
+      const {key,uniform}=pending.shift()
       try{
         const plate=await full(key)
         await nextUpload()
         if(disposed){plate.dispose();return}
+        // Stage GPU storage and mipmaps in this slot too. Otherwise the
+        // first frame facing a surface can trigger many uploads at once.
+        renderer?.initTexture(plate)
         uniform.value.dispose()
         uniform.value=plate
         scene.userData.refresh=true
       }catch{
         // A lost network connection leaves the preview on this face.
-        console.warn('Using the preview for '+key)
+        if(!disposed)console.warn('Using the preview for '+key)
       }
+      complete?.()
     }
   }
   function finish(preview,onUpgrade){
     image?.dispose()
-    const entrances=['upper-re','upper-guide','upper-b-sky','upper-b-script','upper-b-wall','upper-b-sun','upper-post','upper-lintel','upper-cartouche','upper-wing']
+    const front=preview?queue.filter(({key})=>entrance.has(key)):[]
+    const remaining=preview?queue.filter(({key})=>!entrance.has(key)):queue
     const rank=({key})=>{
-      if(preview&&key.startsWith('upper-'))return entrances.includes(key)?entrances.indexOf(key)-24:-1
+      if(preview&&key.startsWith('upper-c-'))return -2
+      if(preview&&key.startsWith('upper-'))return -1
       return priority.includes(key)?priority.indexOf(key):50
     }
-    queue.sort((a,b)=>rank(a)-rank(b))
+    remaining.sort((a,b)=>rank(a)-rank(b))
     // A story link can land on a distant strip of ceiling before the
     // initial 288px previews have been replaced. Promote its base photo
     // ahead of unseen surfaces, keeping the same four workers and upload
     // cadence. Obtain the sightline lazily so it costs nothing once loaded.
     function prioritize(getKeys){
-      if(disposed||!queue.length)return
+      if(disposed||!remaining.length)return
       const order=new Map()
       for(const key of getKeys())if(key&&!order.has(key))order.set(key,order.size)
       const priority=entry=>order.get('kv9/'+entry.key)??order.size
-      queue.sort((a,b)=>priority(a)-priority(b))
+      remaining.sort((a,b)=>priority(a)-priority(b))
     }
-    let loading
+    let loading,approach
+    function prepareEntrance(progress){
+      if(!approach){
+        const count=front.length
+        let done=0
+        approach=Promise.all(Array.from({length:4},()=>worker(front,()=>progress?.(++done/count))))
+      }
+      return approach
+    }
     function upgrade(){
       if(!loading){
-        onUpgrade?.()
-        loading=Promise.all(Array.from({length:4},worker))
+        loading=Promise.all([prepareEntrance(),onUpgrade?.(controller.signal),...Array.from({length:4},()=>worker(remaining))])
       }
       return loading
     }
     if(!preview)upgrade()
-    return {upgrade,prioritize,get ready(){return loading},dispose(){disposed=true}}
+    return {upgrade,prioritize,prepareEntrance,get ready(){return loading},dispose(){disposed=true;controller.abort()}}
   }
   return {create,defer,finish}
 }

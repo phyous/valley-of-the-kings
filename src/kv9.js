@@ -4,6 +4,7 @@ import * as T from 'three'
 import { entranceUV } from './entrance.js'
 import { burial } from './burial.js'
 import { plates } from './plates.js'
+import { photograph } from './photographs.js'
 
 const { abs, max, min, exp, cos, ceil } = Math
 const clamp = T.MathUtils.clamp
@@ -1356,21 +1357,21 @@ function light(x,y,z,type){
 
 // Build indexed grids in world coordinates. Static illumination, falloff and
 // contact shadows sit on vertices so a phone can render each plate in one draw.
-async function model(scene,preview,oilLamp) {
-  const atlas=plates(scene)
+async function model(scene,preview,oilLamp,renderer,progress) {
+  const atlas=plates(scene,renderer)
   // The exterior gate preview needs neither the granite nor its upload.
   // Until it arrives use neutral grey so missing grain cannot black out J.
   const fallback=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1)
   fallback.needsUpdate=true
   const stone={value:fallback}
-  function loadStone(){
-    new T.TextureLoader().load(new URL('./chamber-stone.webp',import.meta.url).href,map=>{
-      map.flipY=false
+  function loadStone(signal){
+    return photograph(new URL('./chamber-stone.webp',import.meta.url),signal,false).then(map=>{
+      if(signal.aborted){map.dispose();return}
       map.anisotropy=4
       stone.value=map
       fallback.dispose()
       scene.userData.refresh=true
-    })
+    }).catch(()=>{if(!signal.aborted)console.warn('Using the chamber stone fallback')})
   }
   const limestone={value:new T.TextureLoader().load(import.meta.env.BASE_URL+'kv62/limestone.webp',map=>{
     map.colorSpace=T.SRGBColorSpace
@@ -1927,6 +1928,7 @@ async function model(scene,preview,oilLamp) {
   }
   if(preview)await pause()
   const textures=await atlas
+  progress?.(.72)
   await Promise.all([...batches].map(async ([batch,b])=>{
     // No atlas lookup or tile identity for the mineral shader or lamps.
     // Their geometry still writes depth during the visibility probe.
@@ -1960,13 +1962,15 @@ async function model(scene,preview,oilLamp) {
   return textures.finish(preview,loadStone)
 }
 
-export async function createRoom(preview=false){
+export async function createRoom({preview=false,renderer,progress}={}){
   const scene=new T.Scene()
   scene.background=new T.Color(0x160f0a)
   const oilLamp={value:0}
-  const textures=await model(scene,preview,oilLamp)
+  const textures=await model(scene,preview,oilLamp,renderer,progress)
+  progress?.(1)
   return {
     ...textures,
+    get ready(){return textures.ready},
     scene,points,spawn:[0,eye(.12),.12],yaw:0,pitch:-.08,area:'Pillared hall',visible,
     era(ancient){
       oilLamp.value=Number(ancient)

@@ -11,6 +11,8 @@ import { detailLayer } from './detail.js'
 import { bowls } from './bowls.js'
 import { dust } from './particles.js'
 import { contactLight } from './contact.js'
+import { setProgress, finishLoading, resetLoading, failLoading } from './loading.js'
+import { forgetHandles, restorePhotographs } from './photographs.js'
 
 const $=s=>document.querySelector(s)
 const body=document.body, canvas=$('#world'), modal=$('#modal'), panel=$('#reading'), veil=$('#load')
@@ -52,7 +54,7 @@ let yaw=0,pitch=0,zoom=1,floorY=0,travel=0,walking=0
 let motionRatio=1,restRatio=1,inspected=false,pixelRatio=1,lastFrame=0,totalTime=0,slowCount=0,fastCount=0,changed=0,noticeTimeout
 let activeTouch, dragDistance=0, focusOverride=-1, interest=-1
 let guided=false,inView=false
-let hidden=false, lookChanged=true, viewKey='', cameraStationary=0
+let hidden=false, recovering=false, lookChanged=true, viewKey='', cameraStationary=0
 
 const english=translator(camera,reframe=>{
   lookChanged=true
@@ -91,7 +93,7 @@ $('#compare').addEventListener('click',clearInput)
 function initRenderer(){
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
   if(!gl){
-    veil.innerHTML='<h2>WebGL 2 is unavailable</h2><p>Enable graphics acceleration and reopen the tour.</p>'
+    failLoading(true)
     throw new Error('WebGL 2 is unavailable')
   }
   const r=new T.WebGLRenderer({canvas,context:gl,antialias:true})
@@ -106,8 +108,10 @@ function resetResolution(){
   changeResolution()
 }
 function changeResolution(){
-  renderer.setPixelRatio(pixelRatio)
-  renderer.setSize(innerWidth,innerHeight,false)
+  // setPixelRatio calls setSize itself. A second resize discards the
+  // drawing buffer again, even when its dimensions have not changed.
+  if(renderer.getPixelRatio()!==pixelRatio||canvas.width!==Math.floor(innerWidth*pixelRatio)||canvas.height!==Math.floor(innerHeight*pixelRatio))
+    renderer.setDrawingBufferSize(innerWidth,innerHeight,pixelRatio)
   slowCount=fastCount=0
   changed=performance.now()
   lookChanged=true
@@ -275,6 +279,7 @@ function setupTomb(target,key,lights){
 }
 async function visit(key,fromHistory=false,name){
   if(!Object.hasOwn(loaders,key))return
+  const first=!room
   time.dismiss()
   if(!panel.hidden)closeReading(!fromHistory)
   if(!modal.hidden)hideModal()
@@ -291,18 +296,27 @@ async function visit(key,fromHistory=false,name){
   const local=crossing?.local?.(camera.position)
   const angle=entering?yaw-crossing.yaw:yaw
   const tilt=pitch
-  const approachSpeed=entering?velocity.length():0
-  const departure=leaving?velocity.clone():null
+  const motion=(entering||leaving)?velocity.clone():null
   loading=true
   guided=false
   if(!entering&&!leaving){
+    if(!first)resetLoading()
     veil.classList.remove('off')
     clearInput()
   }
   try{
-    const [mod,lights]=await Promise.all([loaders[key](),key==='valley'?null:import('./reading-light.js')])
     const nearby=key==='kv9'&&room?.door?await room.door.take():leaving?await room.outside.take():null
-    const target=nearby||(key==='valley'?await mod.createValley(renderer):await mod.createRoom())
+    // Count startup work, including both sides of the gate. Downloads
+    // overlap, so accumulate their contributions independently.
+    let target=nearby,lights,base=0,interior=0
+    const report=()=>setProgress(6+(entrance?44*base+36*interior:54*base))
+    if(!nearby){
+      const [mod,lightModule]=await Promise.all([loaders[key](),key==='valley'?null:import('./reading-light.js')])
+      lights=lightModule
+      if(first)setProgress(6)
+      const progress=first?n=>{base=n;report()}:undefined
+      target=key==='valley'?await mod.createValley(renderer,progress):await mod.createRoom({renderer,progress})
+    }
     const old=room
     // Crossing the real gate transfers the adjacent scene to the reverse
     // view. A map jump still releases everything from the previous stop.
@@ -325,32 +339,38 @@ async function visit(key,fromHistory=false,name){
     if(!isOutside())setLight(lightMode)
     english.attach(room,id)
     time.sync()
-    if(!entering)resetResolution()
-    resetView()
-    if(entering){
-      setView(room.move(local.x,46.1),angle,tilt)
-      velocity.y=-Math.min(approachSpeed,2.94)
+    if(!entering&&!leaving){
+      resetResolution()
+      resetView()
+    }else{
+      const a=entering?-crossing.yaw:room.door.yaw
+      if(entering)setView(room.move(local.x,46.1),angle,tilt,zoom)
+      else{
+        const {x,z}=room.door.outside(lateral,.84)
+        setView(room.move(x,z,x,z),angle+a,tilt,zoom)
+      }
+      velocity.set(motion.x*Math.cos(a)+motion.y*Math.sin(a),
+        motion.y*Math.cos(a)-motion.x*Math.sin(a))
       focusOverride=-1
-      $('#area').textContent=room.where(0,46.1)
-    }
-    if(leaving){
-      const {x,z}=room.door.outside(lateral,.84)
-      setView(room.move(x,z,x,z),angle+room.door.yaw,tilt)
-      const a=room.door.yaw
-      velocity.set(departure.x*Math.cos(a)+departure.y*Math.sin(a),
-        departure.y*Math.cos(a)-departure.x*Math.sin(a))
+      selected=0
+      updateScene()
+      if(entering)$('#area').textContent=room.where(0,46.1)
     }
     makeMarkers()
     sound.change(isOutside())
     document.title=stops[id].title+(isOutside()?' · Luxor, Egypt':' · Valley of the Kings')
     if(!fromHistory)setLink('#'+id+(entrance?'/entrance':''),true)
     if(fromHistory && !location.hash && id!==home) setLink('#'+id)
-    // Compile both screen and portal variants during the opening fade.
-    // On slow links the outdoor tour remains usable without waiting for KV9.
+    // Select the story's own photograph before other workers claim it.
+    canvas.focus({preventScroll:true})
+    openLink(name)
+    // Finish both output variants behind the loader. A timeout here used
+    // to move the most expensive first draw onto the moving camera.
     if(entrance){
-      const opening=room.door.prepare()
+      const opening=room.door.prepare(first?n=>{interior=n;report()}:undefined)
       room.door.primeExit(camera)
-      const hall=await Promise.race([opening,new Promise(r=>setTimeout(r,950))])
+      const [hall]=await Promise.all([opening,room.ready])
+      if(first)setProgress(87)
       // Some drivers create the final pipeline only at first draw. Submit
       // that draw to the real framebuffer before the exterior paints over it.
       if(hall){
@@ -362,23 +382,28 @@ async function visit(key,fromHistory=false,name){
         try{renderer.render(hall.scene,view)}
         finally{renderer.setScissorTest(false);hall.dust(0,1,1,false)}
       }
+    }else if(first){
+      if(isOutside())await room.ready
+      else{
+        setProgress(60)
+        await renderer.compileAsync(room.scene,camera)
+      }
     }
+    if(first)setProgress(92)
     room.door?.render(camera)
     renderer.render(room.scene,camera)
+    if(first)await finishLoading()
     lastFrame=performance.now();loading=false
     veil.classList.add('off')
-    canvas.focus({preventScroll:true})
-    openLink(name)
     survey.follow()
   }catch(error){
     console.error(error)
     loading=false
-    if(room){
+    if(!first&&room){
       veil.classList.add('off')
       say('Could not load this location. Reopen the map to try again.')
     }else{
-      veil.innerHTML='<h2>Unable to load the tour</h2><button class="gold pill">Try again</button>'
-      veil.querySelector('button').onclick=()=>location.reload()
+      failLoading()
     }
   }
 }
@@ -894,7 +919,8 @@ function walk(dt){
       right=clamp(-stair.x*.76,-.3,.3)
     }
   }
-  const speed=(isOutside()?(near?2.94:4.7):1.67)*(held.has('shift')?1.8:1)/Math.max(1,Math.hypot(right,fwd))
+  const pace=near?T.MathUtils.lerp(1.67,2.94,T.MathUtils.smoothstep(stair.z,.95,3.6)):isOutside()?4.7:1.67
+  const speed=pace*(held.has('shift')?1.8:1)/Math.max(1,Math.hypot(right,fwd))
   const targetX=(right*Math.cos(yaw)-fwd*Math.sin(yaw))*speed
   const targetZ=(-right*Math.sin(yaw)-fwd*Math.cos(yaw))*speed
   velocity.x=T.MathUtils.damp(velocity.x,targetX,17,dt)
@@ -904,7 +930,8 @@ function walk(dt){
   if(velocity.lengthSq()>.00045){
     const count=Math.ceil(dt*speed/.063)
     for(let i=0;i<count;i++){
-      const [x,y,z]=room.move(c.x+velocity.x*dt/count,c.z+velocity.y*dt/count,c.x,c.z)
+      const step=dt/count*(near?room.door.stride(room.door.local(c).z):1)
+      const [x,y,z]=room.move(c.x+velocity.x*step,c.z+velocity.y*step,c.x,c.z)
       dist+=Math.hypot(c.x-x,c.z-z)
       c.x=x;c.z=z;floorY=y
     }
@@ -932,7 +959,7 @@ function walk(dt){
 }
 function animate(now){
   requestAnimationFrame(animate)
-  if(loading||!room||hidden||!modal.hidden||survey.visible)return
+  if(loading||recovering||!room||hidden||!modal.hidden||survey.visible)return
   if(!lastFrame)lastFrame=now-16
   const delta=(now-lastFrame)/1000
   if(delta<.001)return
@@ -1003,8 +1030,21 @@ icons()
 compass()
 controls()
 resize()
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();say('Restoring graphics…')})
-canvas.addEventListener('webglcontextrestored',()=>{room?.bake?.();room?.contact?.invalidate();lookChanged=true})
+canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault()
+  recovering=true
+  forgetHandles()
+  say('Restoring graphics…')
+})
+canvas.addEventListener('webglcontextrestored',async()=>{
+  try{
+    await restorePhotographs(renderer)
+    room?.bake?.()
+    room?.contact?.invalidate()
+  }finally{
+    lastFrame=0;lookChanged=true;recovering=false
+  }
+})
 addEventListener('popstate',followLink)
 followLink()
 requestAnimationFrame(animate)
