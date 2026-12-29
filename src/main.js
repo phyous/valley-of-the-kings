@@ -24,7 +24,8 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const touch=matchMedia('(pointer:coarse)').matches
 const compact=touch||navigator.deviceMemory<=4
 const seen=new Set()
-let enhanced=true,air=!reduced,lightMode=0,showPins=true
+const lightNames=['Warm','Daylight','Torch']
+let enhanced=true,air=!reduced,lightMode=lightNames.indexOf('Torch'),showPins=true
 try{
   for(const key of JSON.parse(localStorage.getItem('kings-stories')||'[]'))seen.add(key)
   showPins=localStorage.getItem('kings-pins')!=='off'
@@ -264,6 +265,8 @@ function followLink(){
 }
 function setupTomb(target,key,lights){
   target.illuminate=lights.readingLight(target.scene,key)
+  // The doorway renders the interior before the lighting button is shown.
+  target.illuminate.setMode(lightMode)
   target.detail=detailLayer(target,key,renderer,compact)
   target.detail.enable(enhanced)
   target.contact=contactLight(renderer,target.scene,target.illuminate,compact,false)
@@ -622,10 +625,9 @@ function aimLight(event){
 }
 function setLight(n){
   lightMode=n
-  const names=['Warm','Daylight','Torch']
   const b=$('#lightMode')
-  b.innerHTML=icon(n===2?'torch':'sun')+'<span>'+names[n]+'</span>'
-  b.setAttribute('aria-label',names[n]+' lighting. Switch to '+names[(n+1)%3])
+  b.innerHTML=icon(n===2?'torch':'sun')+'<span>'+lightNames[n]+'</span>'
+  b.setAttribute('aria-label',lightNames[n]+' lighting. Switch to '+lightNames[(n+1)%lightNames.length])
   room.illuminate.setMode(n)
   aimLight()
 }
@@ -738,7 +740,7 @@ function controls(){
   $('#scans').onclick=()=>survey.open()
   $('#nearby').onclick=()=>interact()
   $('#lightMode').onclick=()=>{
-    setLight((lightMode+1)%3)
+    setLight((lightMode+1)%lightNames.length)
     if(panel.hidden)say(['Warm light','Daylight','Torch · Look around to aim'][lightMode])
     else if(lightMode===2)say(touch?'Tap the wall to aim the torch':'Move your pointer to aim the torch')
     else if(touch)say(lightMode===1?'Daylight':'Warm light')

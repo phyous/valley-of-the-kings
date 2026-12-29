@@ -167,6 +167,7 @@ export function threshold(room,renderer,load,dispose,setup,inside=null){
       eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
       const previous=renderer.getRenderTarget()
       renderer.setRenderTarget(target)
+      inside.illuminate.resize(renderer,target)
       renderer.render(inside.scene,eye)
       renderer.setRenderTarget(previous)
       door.material.color.setScalar(.52+.48*(1-T.MathUtils.smoothstep(distance,.15,8)))

@@ -173,6 +173,9 @@ export function readingLight(scene,id){
     point(p){if(p)focus.value.set(...p.at,1);else focus.value.w=0},
     setMode(n){mode.value=n},
     aim(x,y){cursor.value.set(x,1-y)},
-    resize(renderer){renderer.getDrawingBufferSize(resolution.value)}
+    resize(renderer,target){
+      if(target)resolution.value.set(target.width,target.height)
+      else renderer.getDrawingBufferSize(resolution.value)
+    }
   }
 }
