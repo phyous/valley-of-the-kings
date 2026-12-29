@@ -59,7 +59,7 @@ try{
     assert.match(await p.locator('#originals a').first().getAttribute('href'),/^https:\/\/commons\.wikimedia\.org/)
     await click('#timeline .close')
     await click('#contents')
-    await click('[data-story="18"]')
+    await click('[data-story]:has-text("The king’s two names")')
     await p.waitForFunction(()=>document.getElementById('world').dataset.parallax?.includes('kv9/king'))
     await click('#compare')
     assert.equal(await p.locator('#originals a').count(),2)
