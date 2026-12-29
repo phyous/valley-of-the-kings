@@ -103,11 +103,37 @@ vec3 restorePaint(vec3 ink,vec2 st){
   }
   return max(paint*paint,vec3(.001));
 }
+// Near the wall only. Work on perceptual luminance before lighting, so
+// turning the torch cannot sharpen a shadow or create coloured fringes.
+float lightness(vec3 c){
+  return sqrt(max(.0001,dot(c,vec3(.2126,.7152,.0722))));
+}
+vec3 recoverContrast(sampler2D page,vec2 uv,vec2 size,float span,vec3 c){
+  // All taps stay inside this page's gutter. At grazing angles hand
+  // control back to the hardware anisotropic filter to avoid shimmer.
+  vec2 radius=(1.55+.4*span)/size;
+  vec2 x=vec2(radius.x,0.),y=vec2(0.,radius.y);
+  vec4 around=vec4(lightness(textureLod(page,uv-x,0.).rgb),
+                   lightness(textureLod(page,uv+x,0.).rgb),
+                   lightness(textureLod(page,uv-y,0.).rgb),
+                   lightness(textureLod(page,uv+y,0.).rgb));
+  float centre=lightness(c);
+  float lo=min(min(around.x,around.y),min(around.z,around.w));
+  float hi=max(max(around.x,around.y),max(around.z,around.w));
+  float contrast=max(centre,hi)-min(centre,lo);
+  float strength=.5*smoothstep(.035,.14,contrast)*(1.-smoothstep(1.15,2.1,span));
+  float delta=(centre-dot(around,vec4(.25)))*strength;
+  // Stay close to local extrema. In particular, never put a bright rim
+  // around dark ink, or drive an already dark stroke to solid black.
+  delta=clamp(delta,max(-.036,min(lo-centre,0.)-.006),min(.036,max(hi-centre,0.)+.006));
+  float ratio=1.+delta/max(centre,.1);
+  return min(c*ratio*ratio,vec3(1.));
+}
 // Collapse the two positive Catmull-Rom weights into a linear tap.
 // The four tiny negative-lobe corner products are omitted. Normalise
 // the five remaining taps and bound overshoot close to painted strokes.
 vec4 reconstruct(sampler2D page,vec2 uv,vec2 dx,vec2 dy,vec2 size,vec4 border,vec4 fade,vec4 base){
-  vec4 raw=textureGrad(page,uv,dx,dy);
+  vec4 raw=textureGrad(page,uv,dx*.9,dy*.9);
   vec2 span=vec2(length(dx*size),length(dy*size));
   float stepSize=max(span.x,span.y);
   vec4 value=raw;
@@ -128,6 +154,7 @@ vec4 reconstruct(sampler2D page,vec2 uv,vec2 dx,vec2 dy,vec2 size,vec4 border,ve
     c/=w.x+w.y-w.x*w.y;
     value=mix(clamp(c,raw-.034,raw+.034),raw,smoothstep(.56,1.,stepSize));
   }
+  if(stepSize<2.1)value.rgb=recoverContrast(page,uv,size,stepSize,value.rgb);
   // For a missing diagonal, the product of the adjacent edge weights
   // matches the fade on both neighbours exactly along the shared joins.
   vec4 weight=1.-smoothstep(vec4(0.),vec4(68.),border);

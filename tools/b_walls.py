@@ -66,7 +66,7 @@ def photo(index):
     return src
 
 
-def b_wall(key, width, height):
+def b_wall(key, width, height, enlarge=None):
     """Return BGR before the common colour pass in upper.py."""
     if key == 'b-sun':
         frame = np.diag([width, height, 1.]) @ WIDE[176]
@@ -99,8 +99,13 @@ def b_wall(key, width, height):
         # valid interior samples of the full size original.
         lo = max(0, int(x.min())-14)
         hi = min(w, int(x.max())+15)
-        chip = correct(src[:,lo:hi])
-        patch = cv.remap(chip, x-lo, y, cv.INTER_LANCZOS4)
+        chip = src[:,lo:hi]
+        if enlarge:
+            # Run reconstruction in sensor space, where the signs have
+            # not yet been stretched horizontally. Align pixel centres.
+            patch = cv.remap(enlarge(chip), 2*(x-lo)+.5, 2*y+.5, cv.INTER_LANCZOS4)
+        else:
+            patch = cv.remap(correct(chip), x-lo, y, cv.INTER_LANCZOS4)
         dest = canvas[:,x0:x1]
         seen = covered[:,x0:x1]
         if index == 176:

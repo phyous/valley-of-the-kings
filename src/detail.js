@@ -254,22 +254,47 @@ export function detailLayer(room,id,renderer,compact){
     // For broad views, use half-size pages where the fine grid would
     // exhaust the sampler or memory budget. At high magnification always
     // request native pages. A material uses one grid at a time.
-    const demand=new Map()
+    const demand=new Map(),mediumPlates=new Set()
+    const maxPages=studying?Infinity:compact?8:13
     let footprint=0
-    for(const {plate} of pages.values()){
-      demand.set(plate,(demand.get(plate)||0)+1)
+    const halfCell=({plate,number})=>Math.floor(number/plate.cols/2)*Math.ceil(plate.cols/2)+Math.floor(number%plate.cols/2)
+    for(const page of pages.values()){
+      const {plate,score}=page
       footprint+=plate.pixels
+      if(zoom>=2.7||plate.cols*plate.rows<=8)continue
+      if(!demand.has(plate))demand.set(plate,{plate,n:0,half:new Set(),score:0})
+      const d=demand.get(plate)
+      d.n++
+      d.half.add(halfCell(page))
+      d.score+=score
+    }
+    // First respect the per-material sampler cap. Then give up resolution
+    // on peripheral surfaces only until the visible set fits. A sliver of
+    // adjoining wall shouldn't halve the detail on the inscription in focus.
+    let count=pages.size
+    const choices=[]
+    function reduce(d){
+      mediumPlates.add(d.plate)
+      count-=d.saved
+      footprint-=d.saved*d.plate.pixels
+    }
+    for(const d of demand.values()){
+      d.saved=d.n-d.half.size
+      if(d.saved<=0)continue
+      if(d.n>slots)reduce(d)
+      else choices.push(d)
+    }
+    choices.sort((a,b)=>a.score/(a.saved*a.plate.pixels)-b.score/(b.saved*b.plate.pixels))
+    for(const d of choices){
+      if(footprint<=limit&&count<=maxPages)break
+      reduce(d)
     }
     const candidates=new Map()
     for(const page of pages.values()){
-      const {plate,number}=page
-      const n=demand.get(plate)
-      const medium=zoom<2.7&&plate.cols*plate.rows>8&&
-        (n>slots||n>=(studying?5:3)&&footprint>limit)
+      const {plate}=page
+      const medium=mediumPlates.has(plate)
       if(!medium){candidates.set(page.url,page);continue}
-      const row=Math.floor(number/plate.cols/2)
-      const col=Math.floor(number%plate.cols/2)
-      const cell=row*Math.ceil(plate.cols/2)+col
+      const cell=halfCell(page)
       const url=plate.key+'/m'+cell
       if(!candidates.has(url))candidates.set(url,{plate,url,number:cell,medium,score:0})
       candidates.get(url).score+=page.score
@@ -280,7 +305,7 @@ export function detailLayer(room,id,renderer,compact){
     for(const page of [...candidates.values()].sort((a,b)=>b.score-a.score)){
       const n=counts.get(page.plate)||0
       if(n>=slots||pixels+page.plate.pixels>limit)continue
-      if(!studying&&wanted.length>=(compact?8:13))break
+      if(wanted.length>=maxPages)break
       page.slot=n
       counts.set(page.plate,n+1)
       wanted.push(page)

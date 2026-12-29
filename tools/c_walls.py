@@ -116,7 +116,7 @@ def limestone_infill(width, height):
     return cv.resize(infill, (width,height), interpolation=cv.INTER_CUBIC)
 
 
-def recess_pair(width, height):
+def recess_pair(width, height, enlarge=None):
     # Two separate wall areas flank the south recess. The upper figures
     # before it are in view 84. View 209 shows them just inside the gate.
     # In 114 the opening is to the left of the serpents. Its cartouche
@@ -127,7 +127,13 @@ def recess_pair(width, height):
     src = photo(114)
     after *= max(src.shape) / 900
     pair = []
-    for image, corners, w in [(photo(84),before,cut), (src,after,width-cut)]:
+    near = photo(84)
+    if enlarge:
+        # The near wall fills a narrow vertical strip on the original.
+        # Keep context either side of the projective crop for inference.
+        near = enlarge(near[:, :380])
+        before = 2*before+.5
+    for image, corners, w in [(near,before,cut), (src,after,width-cut)]:
         transform = cv.getPerspectiveTransform(corners, rect(0,0,w,height))
         result = cv.warpPerspective(image, transform, (w,height), flags=cv.INTER_LANCZOS4)
         pair.append(finish(result))

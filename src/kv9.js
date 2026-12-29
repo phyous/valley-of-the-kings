@@ -54,6 +54,17 @@ const points = [
     ],
   },
   {
+    at:[1.58,3.72,39.41], view:[.04,eye(39.41),39.41], zoom:1.57,
+    label:'Corridor B · Book of Caverns', title:'A room just big enough for one',
+    kind:'Scene guide', translation:'The first division of the Book of Caverns. Each oval encloses a body.',
+    story:'Down by the feet of the walkers, someone has drawn a row of tall, narrow ovals. Try giving the person inside one of them enough space to turn round.\n\nLook for a head near the curved top and a pair of feet close to the bottom. Even where the paint has fallen away you can follow the enclosure by the shadow its outline casts in the limestone.\n\nEgyptologists call this account of the sun’s night journey the Book of Caverns. Each little cave gives the dead a place to wait for the sun. To find out how much space they really have, keep an eye on those outlines as you go deeper into the tomb.\n\nIn the chamber just before the pillars, the artists have turned some caves on their sides. Each occupant is now lying down. The space inside still fits the person almost exactly. It is the size and shape of a body that tells you how big to draw a room in this strange country.',
+    source:'Theban Mapping Project · The books on the two walls of corridor B', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
+    related:[
+      ['Compare a wider view of the figures and their neighbours','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_2.jpg'],
+      ['Look inside a row of better preserved caverns further down this passage',gallery('15153jpg')],
+    ],
+  },
+  {
     at:[-1.575,4.22,39.65], view:[.18,eye(39.65),39.65], zoom:1.6,
     label:'Corridor B · Book of Gates', title:'What do the truthful eat?',
     kind:'Parallel text', translation:'Those who spoke the truth on earth.',
@@ -62,6 +73,17 @@ const points = [
     related:[
       ['Read the promise of cool water to the first group',book(2,94)],
       ['Find the surviving figures in Chabe01’s photograph','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_2.jpg'],
+    ],
+  },
+  {
+    at:[-.196,4.82,35.91], view:[-.69,eye(35.91),35.91], zoom:1.42,
+    label:'Corridor B · astronomical ceiling', title:'A star with two feet',
+    kind:'Sign', translation:'Sbꜣ · Star. Here the sign takes the place of a head.',
+    story:'Start with the feet of one of these little gold figures and work your way up. There is a perfectly ordinary pair of legs, a narrow waist, two shoulders and then, where you expect a face, a star.\n\nIt is an unusually economical way to introduce somebody. A single five-pointed sign could write the Egyptian word for star. Here the painter has given it a body so it can walk across the sky.\n\nCenturies before Ramesses was buried, some Egyptian families had star tables painted on the insides of wooden coffin lids. The names of groups of stars run diagonally through the tables as their times of rising shift through the year. Imagine the view from inside one of those coffins when the lid came down.\n\nHere the painters had nearly fifteen metres of ceiling at their disposal in this corridor alone. The king could have a procession of stars all the way from his front door.',
+    source:'Theban Mapping Project · The stars on the ceiling of corridor B', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
+    related:[
+      ['See an early star table on a coffin lid from Asyut','https://en.wikipedia.org/wiki/Decan'],
+      ['Look for Orion on another ceiling in this tomb',gallery('16309jpg')],
     ],
   },
   {
@@ -87,6 +109,17 @@ const points = [
     ],
   },
   {
+    at:[-.305,4.27,25.204], view:[-.78,eye(25.2),25.2], zoom:1.84,
+    label:'Corridor C · northern sky', title:'A lion you can lose by morning',
+    kind:'Scene guide', translation:'A reclining lion among the constellations. Its modern counterpart is uncertain.',
+    story:'Find a small patch of gold beside the pale scar in the ceiling. Two long forepaws stretch out in front of a great mane. A lion is lying among the stars.\n\nIf someone gave you a pencil and asked you to join up the stars on a clear night over Luxor, where would you put those paws? Even two people sitting side by side might produce quite different animals.\n\nThe temptation is to call this one Leo. But the figures on an Egyptian astronomical ceiling belonged to a particular way of dividing up the sky. The painters could show a constellation’s neighbours, give it a name or put a god in charge of it. We seldom have a drawing of the individual points of light that made up the figure.\n\nHere the two front legs are easy to follow. Recovering the line from one actual star to the next is a much harder problem. Knowing the animal is only half the solution.',
+    source:'Theban Mapping Project · Constellations and decans in corridor C', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
+    related:[
+      ['Compare another Egyptian sky above the side aisle of the hall',gallery('16313jpg')],
+      ['Why it is hard to put ancient star names on a modern chart','https://en.wikipedia.org/wiki/Decan'],
+    ],
+  },
+  {
     at:[-1.58,3.66,21.96], view:[.2,eye(21.95),21.95], zoom:1.75,
     label:'Corridor C · the measuring cord', title:'A field of your own',
     kind:'Parallel text', translation:'Draw the cord tight and mark out the boundaries of the fields.',
@@ -109,6 +142,17 @@ const points = [
     ],
   },
   {
+    at:[1.585,2.754,23.14], view:[.19,eye(23.18),23.18], zoom:1.46,
+    label:'Corridor C · Book of Caverns', title:'How many times can you write one name?',
+    kind:'Royal names', translation:'Ramesses VI’s two royal names recur in paired oval frames called cartouches.',
+    story:'Try reading across this wall until you hit a yellow oval. Find another in the column next door. Now go sideways as far as you can without losing the line.\n\nYou have just read across the grain of the writing. The scribe expected you to follow each narrow column downwards. By going sideways you have picked out a repeated part of the text, almost like hearing the same few words come round again in a song.\n\nTwo ovals travel together here. One holds the name the king took when he came to the throne. The other contains his personal name, Ramesses, with additional words tying him to the gods.\n\nA reader who knew the Book of Caverns from another tomb would recognise whole stretches of the sun god’s journey. But these yellow frames tell you who meant to benefit from this particular copy. The scribe has found room for the same man over and over again.',
+    source:'Compare written forms of both names in this very tomb', url:'https://pharaoh.se/ancient-egypt/pharaoh/ramesses-vi/',
+    related:[
+      ['Read the titles that introduce a king','https://pharaoh.se/library/titles'],
+      ['See how the columns fill the wall beside the high recess',gallery('19172jpg')],
+    ],
+  },
+  {
     at:[-1.58,3.36,18.55], view:[.13,eye(18.78),18.78], zoom:1.54,
     label:'Corridor C · judgment of Osiris', title:'A pig in court',
     kind:'Parallel scene', translation:'Osiris presides as the deeds of the dead are weighed.',
@@ -117,6 +161,52 @@ const points = [
     related:[
       ['Read about the extraordinary passengers in the boat',book(2,161)],
       ['Find the scene beside the doorway in the full photograph','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_13.jpg'],
+    ],
+  },
+  {
+    at:[.541,4.055,15.896], view:[.54,eye(14.82),14.82], zoom:1.53,
+    label:'Corridor D · beginning of the Book of the Day', title:'The first push of the morning',
+    kind:'Image and word', translation:'Khepri · The sun coming into being at dawn, pictured as a scarab.',
+    story:'A beetle has set its legs against a red ball. You could have seen something rather like it on the ground outside an Egyptian village.\n\nA dung beetle rolls a ball much larger than itself across uneven ground. Then the ball disappears underground. To someone watching a new generation of beetles emerge from the earth, it could look as though the creatures had made themselves.\n\nBoth observations mattered to Egyptians trying to explain how the sun began another day. They could see a huge ball moving across the sky. But who could have been there to start it moving on the very first morning?\n\nOne of the names Egyptians gave the morning sun was Khepri. It belongs to a family of words about coming into being. Look again at this small gold figure, right at the beginning of the daylight journey. The artist has given the work of starting the world to a creature you could fit in your palm.',
+    source:'Theban Mapping Project · The scarab just after sunrise', url:gallery('16319jpg'),
+    related:[
+      ['How a beetle could become both an amulet and a seal','https://www.metmuseum.org/essays/egyptian-amulets'],
+      ['Turn over a selection of scarabs from the Petrie Museum',ucl('seals/scarabs.html')],
+    ],
+  },
+  {
+    at:[1.585,2.832,14.388], view:[-.65,eye(14.38),14.38], zoom:1.12,
+    label:'Corridor D · Book of Caverns', title:'Seven catfish under one snake',
+    kind:'Scene identification', translation:'Seven catfish-headed gods beneath the serpent Neheb-kau, in the third division of the Book of Caverns.',
+    story:'Those little points sticking up on either side of each head look like horns. Try looking at them as whiskers. The seven figures under this snake have the heads of catfish.\n\nA living catfish can find food in murky water by feeling and tasting its way with the fleshy threads around its mouth. Seen from the front, the ends stick out on either side. The painters kept that unmistakable outline even as they gave the fish human shoulders, hands and legs.\n\nNow follow the long line above them. At one end it narrows to a tail. At the other you can find the head of a snake. The tomb survey gives him a name, Neheb-kau.\n\nIn Egyptian tradition, one of his jobs was to provide food for the dead. Follow his back to the spot where it passes just beneath the red sun. A creature you might dread finding in the dark could be the very one you were counting on for your next meal.',
+    source:'Theban Mapping Project · The seven gods, photographed straight on', url:gallery('16326jpg'),
+    related:[
+      ['See the whiskers and the whole serpent in Chabe01’s photograph','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_%28EG%29_-_2025-12-10_-_16.jpg'],
+      ['Meet the serpent Neheb-kau in other Egyptian stories','https://en.wikipedia.org/wiki/Nehebkau'],
+      ['Compare the double sphinx further along the same account',gallery('16325jpg')],
+    ],
+  },
+  {
+    at:[-.732,4.055,11.82], view:[.74,eye(11.82),11.82], zoom:1.05,
+    label:'Corridor D · end of the Book of the Night', title:'The last shift before dawn',
+    kind:'Scene guide', translation:'The sun god’s crew approaches daybreak. Four jackals are out in front of the towing party.',
+    story:'The gold figures beside the boat look like a crowd of passengers until you notice where their feet are. Every one of them is out in front of the bow.\n\nFollow the fine line through their hands. The men are towing the sun through the last part of the night. Keep going past the last pair of human legs. Four long-legged jackals have joined the crew.\n\nOn a river, someone walking along the bank could keep a boat moving when the wind gave out. Up here you can tell which way the sun is travelling even if you have missed every word of the story. Start at the little roofed cabin and follow the taut rope towards the animals.\n\nThey are heading back towards the entrance to the tomb. Just across the gold strip of stars, the daylight journey begins. A person walking in to bury a king would pass directly underneath a sun already on its way out.',
+    source:'Theban Mapping Project · Where the two journeys meet in corridor D', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
+    related:[
+      ['Follow the towrope across Diego Delso’s photograph of the ceiling','https://commons.wikimedia.org/wiki/File:Tumba_de_Rams%C3%A9s_V_y_de_Rams%C3%A9s_VI%2C_Valle_de_las_Reyes%2C_Luxor%2C_Egipto%2C_2022-04-03%2C_DD_47.jpg'],
+      ['Find the same last hours of night above the royal coffin',gallery('15073jpeg')],
+      ['See what is waiting for the crew at the end of the rope',gallery('16319jpg')],
+    ],
+  },
+  {
+    at:[1.585,2.5,10.67], view:[-.54,eye(10.67),10.67], zoom:1.15,
+    label:'Corridor D · Book of Caverns', title:'Two suns in the same sky',
+    kind:'Scene guide', translation:'Two recumbent figures, each with a separate cavern and a solar disk.',
+    story:'What would count as a sunrise if you had been sealed inside a cave? The two gold figures lying here each get one of their own.\n\nLook first at the feet. Each pair turns up at a right angle. Follow the outline around the soles, over the long body and down behind the head. Each figure lives in a separate enclosure. Over each rounded roof the painter placed a great red disk.\n\nIn the Book of Caverns the sun god visits the inhabitants of the underworld in turn. An artist had a choice about how to show a succession of visits. Here the god appears twice, once for each stop, and you can see both moments together.\n\nGo through the next doorway and keep to the same wall. A little further on you will find another solution to the problem. Four people lie with their heads towards the same red disk. For them the sun rises all at once.',
+    source:'Theban Mapping Project · The divisions of the Book of Caverns in corridor D', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
+    related:[
+      ['Compare the seven gods who share a single serpent and sun',gallery('16326jpg')],
+      ['See four figures arranged around one sun in chamber E',gallery('15153jpg')],
     ],
   },
   {
@@ -150,6 +240,30 @@ const points = [
     related:[
       ['See Nut swallow the sun elsewhere in this tomb',gallery('10993jpg')],
       ['How Egyptians explained the origins of the sky and earth',ucl('religion/deitiescreation.html')],
+    ],
+  },
+  {
+    at:[2.075,3.276,4.239], view:[.21,eye(4.25),4.25], zoom:1.83, secondary:true,
+    label:'Chamber E · Book of Caverns', title:'Where did the legs go?',
+    kind:'Scene guide', translation:'Four heads on winding bodies beside a figure with raised hands.',
+    story:'There are four heads at the top of this little panel. Go down to the line where everybody else is standing and see how many feet you can find.\n\nEach head trails a long, narrow body which turns up sharply at the bottom. A little way to one side, a figure beneath a red disk has a perfectly serviceable pair of legs. All five heads come to much the same height.\n\nThe artists now had a difficult strip of space to fill. Follow a column of hieroglyphs down between two winding bodies. The signs stop just before the curve of the tail. Each creature has been given enough space for a small inscription beside it.\n\nTry the same exercise in the passage you just left. There seven gods have the heads of fish on human bodies. Here the painters have tried another combination. In this part of the underworld even the act of counting a crowd calls for a second look.',
+    source:'Theban Mapping Project · Follow the upper row across the wall', url:gallery('15153jpg'),
+    related:[
+      ['Compare the catfish heads on human bodies in corridor D',gallery('16326jpg')],
+      ['Compare a snake that could take human form','https://en.wikipedia.org/wiki/Nehebkau'],
+    ],
+  },
+  {
+    at:[2.075,3.271,3.233], view:[.53,eye(3.23),3.23], zoom:2.03,
+    label:'Chamber E · Book of Caverns', title:'The first unsteady step',
+    kind:'Scene guide', translation:'Two attendants reach for the legs of a standing figure. Compare the raising of Osiris in the previous corridor.',
+    story:'Imagine the doors of your tomb swinging open to let you out into the morning. There is just one problem. Your legs have forgotten how to walk.\n\nThe Egyptians who paid for a copy of the Book of the Dead could ask for a spell to deal with exactly that fear. Spell 92 has two jobs. It opens the tomb so a person’s shadow can get out into daylight, and it gives the dead person power in the legs.\n\nHere the painters were illustrating a different book, the Book of Caverns. Look where the two smaller figures put their hands. One reaches for the thigh of the tall man, the other for the leg he has put forward. Just below them four bodies still lie flat around a red sun.\n\nIn the previous corridor there is another group of three. The sisters Isis and Nephthys help raise Osiris, the god who was murdered and brought back to life. We can name the sisters there. The identities of these two helpers are less certain.\n\nThe next time you step through a doorway, notice how many things have to happen for one foot to leave the ground. A spell to open a door would get you only halfway.',
+    source:'Theban Mapping Project · Enlarge the three figures in the upper row', url:gallery('15153jpg'),
+    related:[
+      ['Look for the two helpers above the four reclining figures in R Prazeres’s photograph','https://commons.wikimedia.org/wiki/File:KV9_Tomb_of_Ramses_V-VI_DSCF2764.jpg'],
+      ['See Isis and Nephthys lifting Osiris in corridor D',gallery('16322jpg')],
+      ['Read the two wishes in the title of Spell 92, citing Faulkner, p. 87','https://en.wikipedia.org/wiki/List_of_Book_of_the_Dead_spells#90%E2%80%93123:_Navigating_the_Underworld'],
+      ['Follow the sisters’ search for the body of Osiris','https://en.wikipedia.org/wiki/Osiris_myth'],
     ],
   },
   {
@@ -338,6 +452,28 @@ const points = [
     related:[
       ['See a tiny pillar of stability worn as an amulet',met('549267')],
       ['Compare a carved model of the sign for life',met('546309')],
+    ],
+  },
+  {
+    at:[-4.19,2.5,-4.33], view:[-.32,eye(-2.92),-2.92], zoom:1.96, secondary:true,
+    label:'Pillared hall · Book of Gates', title:'Five chains and nobody to hold them',
+    kind:'Parallel text', translation:'The children of Horus put their fetters on Apep. The explanation comes from a parallel copy of the Book of Gates.',
+    story:'Nine gods have brought knives to a fight. Their opponent is a snake so dangerous that even his dripping poison can fall out of the sky.\n\nFind the thin slanting lines fastened to the snake’s body. They run down to the ground. If these are chains, who is holding the other ends?\n\nA caption preserved in another copy of the Book of Gates answers that very question. The children of Horus have put five chains on the serpent Apep. The person reading the words can supply an entire team of helpers that the painter has left out of the picture.\n\nThe knives belong to a second team. Count along the row from the human faces to the long muzzles of the jackals. With the snake held fast these nine can move in to strike.\n\nBehind them the sun god’s boat is already approaching. For the crew, the sign that the fight is over will be a perfectly ordinary morning.',
+    source:'Book of Gates · The missing chain bearers', url:book(2,283),
+    related:[
+      ['Read what happens to the poison',book(2,286)],
+      ['Compare the snake protecting the boat in Horemheb’s tomb',met('557792')],
+    ],
+  },
+  {
+    at:[-4.19,1.155,-4.21], view:[-.43,eye(-3.04),-3.04], zoom:2.48, secondary:true,
+    label:'Pillared hall · Book of Gates', title:'The women who make the years',
+    kind:'Parallel text', translation:'Four goddesses in red crowns establish time and bring the years into being.',
+    story:'Suppose the sun came up tomorrow but nobody could say that another day had passed. The four women in red crowns on this wall have a job that saves the world from just that predicament.\n\nThey stand in a much longer procession. The easiest way to pick them out is to watch the tops of the heads. Four tall white crowns give way to four red ones with a thin curl. A little further along, four bare heads appear.\n\nA parallel copy of the Book of Gates explains the change of costume. The women in white crowns establish Maat, the order of the world, in the sun god’s shrine. The four in red give time to the inhabitants of the underworld. They actually make the years.\n\nAnd the bareheaded women? They mourn for the dead god Osiris and tear at their hair. All these changes of occupation in the space of a few steps, and hardly a foot has moved out of line.',
+    source:'Book of Gates · The duties of the four women in red crowns', url:book(2,299),
+    related:[
+      ['Meet the neighbours who give Re his name',book(2,298)],
+      ['Follow the procession to its final bow',book(2,300)],
     ],
   },
   {
@@ -843,6 +979,50 @@ const points = [
     ],
   },
   {
+    at:[6.51,-.35,-39.7], view:[.56,eye(-37.81),-37.81], zoom:3.58,
+    label:'Burial chamber · Book of the Earth', title:'The boat riding on two faces',
+    kind:'Divine name', translation:'Aker · The earth god who faces both horizons.',
+    story:'Look beneath the boat at the very top of this wall. A human head sticks out at each end of the gold bank it rests on. Try following the neck of either one until you find the other.\n\nThe painters have made a single body with a face at each end. This is Aker, the god of the earth. One of his responsibilities was to watch over the places where the sun crossed the horizon.\n\nAn ordinary sentry would have a problem. Face west and you can see the sun go down. Stay that way all night and you will miss it coming up behind you. Aker can keep watch in both directions at once.\n\nThere is another picture of him further up the tomb, with the forequarters of two sphinxes joined back to back. Here the weight of a boat and its passengers rests on the long stretch of land between his two faces. A whole night’s journey fits across his shoulders.',
+    source:'Theban Mapping Project · The sun boat over Aker', url:gallery('15078jpeg'),
+    related:[
+      ['Compare the double sphinx in corridor D',gallery('16325jpg')],
+      ['See the artist’s reconstruction of the two joined bodies',gallery('16753jpg')],
+    ],
+  },
+  {
+    at:[6.51,-2.176,-40.894], view:[.68,eye(-37.81),-37.81], zoom:3.76,
+    label:'Burial chamber · Book of the Earth', title:'The man who hides the hours',
+    kind:'Name in the survey', translation:'The One Who Hides the Hours · A personification of the water clock.',
+    story:'Look beneath the long line of walkers for two black slopes that nearly meet at a point. A gold figure stands between them, surrounded by stars. He is standing inside a clock.\n\nAcross the Nile at Karnak, a stone vessel made long before this tomb measured the passing hours at night. Water escaped through a small hole near the base. To tell the time you looked down inside the bowl and read the marks the falling water had uncovered.\n\nThere was a complication. Night was divided into twelve hours, and a winter night lasted longer than a summer one. An hour itself changed length. Inside the Karnak clock there were twelve scales to choose from, one for each month.\n\nHere the painters have opened up a vessel for us to see inside. Instead of asking us to read a water level, they let us meet the keeper of the mechanism. His wonderful title in the tomb survey is the One Who Hides the Hours.',
+    source:'Theban Mapping Project · A figure inside a water clock', url:gallery('10969jpeg'),
+    related:[
+      ['Count the tiny figures on a drawing of the vessel',gallery('16571jpg')],
+      ['How the water clock from Karnak kept time','https://en.wikipedia.org/wiki/Water_clock#Egypt'],
+    ],
+  },
+  {
+    at:[-6.51,-2.79,-41.56], view:[-.67,eye(-37.81),-37.81], zoom:3.16,
+    label:'Burial chamber · Book of the Earth', title:'A second sun above the wings',
+    kind:'Scene guide', translation:'The return of the sun in the Book of the Earth, beside the destruction of its enemies.',
+    story:'A winged beetle is balanced on a red disk so large that it almost fills the space between two rows of pictures. Look just above its head. There is another red ball there, smaller than the beetle itself.\n\nIt would be easy to read the big disk as the sun and move on. But the smaller one gives us a way to see time passing. At the very moment when the sun is still enormous beneath the beetle, a new one is ready to go.\n\nNow follow the row to one side. There are little figures in rounded chambers. In the next row down, one long dark body takes up the space of several chambers laid end to end.\n\nThis is the Book of the Earth, painted around the very place where a king’s body would lie. The artists had a way to show what his family could hope for. Even the setting sun could carry its own successor.',
+    source:'Theban Mapping Project · The winged beetle and the two disks', url:gallery('15076jpeg'),
+    related:[
+      ['See the enormous body stretched out in the row below',gallery('15075jpeg')],
+      ['Follow the scarab back to daybreak in corridor D',gallery('16319jpg')],
+    ],
+  },
+  {
+    at:[-.016,-3.92,-47.27], view:[0,eye(-37.81),-37.81], zoom:2.57, front:true,
+    label:'Beyond the coffin · chamber K', title:'What the king could see from his coffin',
+    kind:'Scene guide', translation:'Nun lifts the sun boat. Ramesses VI kneels on either side of the scene at the end of the Book of Gates.',
+    story:'Look past the face on the coffin lid. Inside the narrow opening at the far end of the tomb, two red arms reach up towards the underside of a boat.\n\nThe arms belong to Nun, the waters Egyptians imagined before there was dry land. In the closing scene of the Book of Gates, the sun has travelled all night to get here. Now the water itself takes human form and lifts the boat into the sky.\n\nThe small room containing this picture has a peculiar history. It marks how far the quarrymen got along the central line of the tomb. A different plan for the burial chamber would have swallowed up more of that cutting. Instead, a narrow space survived beyond the great hall.\n\nThe painters put the king there twice, kneeling on either side of the rising sun. A visitor walking in loses sight of daylight long before reaching this room. For the man buried at the end of it, the view was of morning.',
+    source:'Theban Mapping Project · The rear chamber and its unfinished cutting', url:'https://thebanmappingproject.com/tombs/kv-09-rameses-v-and-rameses-vi',
+    related:[
+      ['See the star figures greeting the sun in chamber K',gallery('10944jpeg')],
+      ['Compare the view over the restored coffin in Fabio Achilli’s photograph','https://commons.wikimedia.org/wiki/File:Smashed_sarcophagus_of_Ramesses_VI_in_2023.jpg'],
+    ],
+  },
+  {
     at:[.03,-4.57,-44.1], focus:[0,-4.63,-44.10], view:[.34,eye(-37.78),-37.78], front:true, zoom:2.21,
     label:'Burial chamber', title:'The missing face',
     kind:'Archaeology', translation:'The inner stone coffin of Ramesses VI, reassembled in 2004.',
@@ -862,8 +1042,10 @@ const points = [
 function visible(point, camera) {
   const {x,y,z} = camera.position
   const [tx,ty,tz] = point.at
-  // The fronts of pillars and lintels face back toward the entrance.
-  if (abs(z-tz)>(tz>30.74?10:8.25) || (point.front && z<tz+.04)) return false
+  // Only the centre of the landing has a clear view through the opening
+  // into K. Its back wall is 9.43 m beyond the end of the walkway.
+  if(tz < -47 && (z > -37.26 || abs(x) > 1.35))return false
+  if (abs(z-tz)>(tz>30.74 || tz < -47 ? 10 : 8.25) || (point.front && z<tz+.04)) return false
   // The two recessed inscriptions can only be seen through their mouths.
   if(tx < -2.1 && tz>6.48){
     const t=(-1.59-x)/(tx-x)

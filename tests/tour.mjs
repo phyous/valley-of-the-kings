@@ -72,10 +72,10 @@ async function tour(mobile) {
   await click('#audio')
   assert.equal(await page.locator('#audio').getAttribute('aria-pressed'),'true')
   await click('#audio')
-  for (const [id,title,n] of [['kv9','Ramesses',73],['kv17','Seti I',46],['kv62','Tutankhamun',50]]) {
+  for (const [id,title,n] of [['kv9','Ramesses',89],['kv17','Seti I',52],['kv62','Tutankhamun',56]]) {
     if(id!=='kv9')await destination(id,title)
     await page.waitForSelector('#world[data-lit]')
-    assert.equal(await page.textContent('#lightMode span'),'Torch')
+    assert.equal(await page.textContent('#lightMode span'),'Warm')
     assert.equal(await page.locator('#world').getAttribute('data-lit'),({kv9:'92/92',kv17:'23/23',kv62:'19/19'})[id])
     assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:89,kv17:21,kv62:7})[id])
     assert(await page.locator('.mark:visible').count()<=(mobile?1:2))
@@ -154,7 +154,7 @@ async function tour(mobile) {
       }
       assert((await page.locator('#reading .translation p').textContent()).length>=6)
       if(i===0){
-        for(const mode of ['Warm','Daylight','Torch']){
+        for(const mode of ['Daylight','Torch','Warm']){
           await click('#lightMode')
           assert.equal((await page.locator('#lightMode').innerText()).trim(),mode)
         }

@@ -5,7 +5,7 @@ import cv2 as cv
 import numpy as np
 
 
-def corridor_d(forward, front_quad, width, height):
+def corridor_d(forward, front_quad, width, height, enlarge=None):
     # Normalized longitudinal coordinates measured in a 1450 x 4793
     # registration grid. The overhead view DD 47 (272) supplies most of
     # the ceiling. Its short edge is transverse to the axis of the tomb.
@@ -45,7 +45,15 @@ def corridor_d(forward, front_quad, width, height):
     # Gate D view (142) in the frame of the overhead photograph. RANSAC
     # on SIFT matches, checked at six and eight pixel tolerances.
     reference = rectify(front_quad, 0, height)
-    front = balance(strip(forward, reference, 0, scale(637)), (172,206,244), 4.3)
+    if enlarge:
+        l,t = np.maximum(0, np.floor(front_quad.min(0)).astype(int)-48)
+        r,b = np.ceil(front_quad.max(0)).astype(int)+48
+        source = enlarge(forward[t:b,l:r])
+        transform = rectify(np.float32(2*(front_quad-[l,t])+.5), 0, height)
+        front = strip(source, transform, 0, scale(637))
+    else:
+        front = strip(forward, reference, 0, scale(637))
+    front = balance(front, (172,206,244), 4.3)
 
     # An oblique view (22) covers the join between the end of DD 47
     # and the photograph of gate E. The right edge of the ceiling is

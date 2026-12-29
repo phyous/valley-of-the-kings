@@ -735,6 +735,82 @@ const points = [
       ['See the excavation team working on the great shrine','https://www.griffith.ox.ac.uk/gri/carter/207-p0605.html'],
       ['Check the dimensions of the largest shrine','https://www.griffith.ox.ac.uk/gri/carter/207-c207-01.html']
     ]
+  },
+  {
+    secondary:true, title:'The moment they speak to him', label:'East wall · The mourners’ words', kind:'Inscription',
+    at:[3.17,3.17,-.48], focus:[3.17,2.99,-.94], view:[1.48,1.60,-.97], zoom:1.34,
+    translation:'A short call from the procession, “O Nebkheperure, come in peace.” The last words of the longer address are disputed.',
+    story:'Halfway through the caption, the men pulling the sledge stop talking about their dead king and begin talking to him. You can find the spot by looking for a pair of beetles.\n\nStart above the heads of the mourners. Read the short columns from the left. The first few tell you who the men are. They belong to the royal household. We learn whose body they are pulling to the West when we reach the first oval with a beetle inside it. That is Tutankhamun’s throne name, Nebkheperure.\n\nPass over one column and there he is again. This time, just before the oval, a tiny seated person raises a hand to his mouth. It is a clue that someone is speaking. The men call the king by name and ask him to come in peace.\n\nWhat would you hear at the end of their call? Howard Carter understood a title for a god who protected the land. The Egyptologist Georg Steindorff wondered if the last signs recorded a ritual shout. He put a question mark beside his suggestion.\n\nEither way, the change in those few columns is extraordinary. The boy who lies silent on the sledge has become someone close enough to hear his name.',
+    source:'Georg Steindorff on the mourners’ words and the disputed ending',
+    url:'https://archive.org/details/ASAE-38-1938/page/n344/mode/1up',
+    related:[
+      ['Read Howard Carter’s version of their call','https://archive.org/details/tomboftutankhame02cart/page/72/mode/1up'],
+      ['Check the two names in the original photograph','https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_77.jpg']
+    ]
+  },
+  {
+    secondary:true, title:'A boat with an eye', label:'East wall · The prow under the shrine', kind:'Protective symbol',
+    at:[3.17,1.76,.51], focus:[3.17,1.88,.50], view:[1.95,1.6,.59], zoom:2.01,
+    translation:'Wedjat, the restored eye of Horus. The emblem appears on both the king’s funeral boat and the boat of the sun.',
+    story:'There is a little lion on a pole in front of the king’s shrine. Just beneath its paws, look for a dark eyebrow. The boat carrying Tutankhamun has an eye of its own.\n\nThe story of this eye begins with a fight over a throne. After the death of Osiris, his son Horus fought his uncle Seth for the right to rule. Horus suffered a terrible injury to one eye. In one telling the god Thoth put the pieces of the damaged eye back together.\n\nWhat did Horus do with something so precious once he had it back? He gave the healed eye to his dead father. The life that had returned to that one small part of his own body could help Osiris live again.\n\nA painter could fit that entire sequence of injury, healing and a son’s gift into the narrow space at the front of a boat. And the painters here used it twice.\n\nTurn round and look high on the opposite wall, above the seated baboons. Another tiny eye marks the bow of the boat carrying the sun through the night. The two passengers face the same question. How does someone who vanished this evening come back tomorrow?',
+    source:'The Egyptian story of the wounded eye and the gift to Osiris',
+    url:'https://en.wikipedia.org/wiki/Eye_of_Horus',
+    related:[
+      ['Locate the eye on the funeral boat in Steindorff’s description','https://archive.org/details/ASAE-38-1938/page/n343/mode/1up'],
+      ['Look for the second eye on the west wall','https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_76.jpg']
+    ]
+  },
+  {
+    secondary:true, title:'The leopard with a blue nose', label:'North wall · The head hanging below Ay’s arm', kind:'Excavation find',
+    at:[2.39,2.20,-2.04], focus:[2.43,2.27,-2.04], view:[2.24,1.6,-.71], zoom:2.09,
+    translation:'Carter 044q. A leopard-skin robe with a gilded wooden head and the name Nebkheperure on its forehead.',
+    story:'The little cat’s face hanging from Ay’s chest is easy to lose among the spots. In the next room the excavation team found a real leopard-skin robe. They could still tell which king’s name the leopard wore.\n\nThe hide had deteriorated so badly that the team could barely work out the shape of the garment. Its head survived. Someone had carved it out of wood, smoothed it with a layer of plaster and covered it with gold.\n\nBlue glass picked out the nose, the rims of the eyes and the markings above them. A painter had even put red in the corners of the eyes. Behind the ears and chin were little bronze rings for fastening the head in place.\n\nThe surprise lay between the ears. On a red background a dark blue beetle sat beneath a pale disk of stone. Together with a basket and three short strokes, the signs spelled Nebkheperure, the throne name of Tutankhamun.\n\nThe man in spots on the wall is Ay, the new king performing a priest’s duties at the funeral. The robe in the box bore the name of the young man standing opposite him.\n\nSomeone packing that box had tangled the hide in a heap of sequinned clothes and folded the head underneath. All that work on the eyes, and the last person to close the lid could hardly have seen them.',
+    source:'The Griffith Institute · The excavators describe the robe and read the forehead',
+    url:'https://www.griffith.ox.ac.uk/gri/carter/044q-c044q-1.html',
+    related:[
+      ['Read the excavators’ account of the jumble in the box','https://www.griffith.ox.ac.uk/gri/carter/044q-c044-5.html'],
+      ['Find Harry Burton’s photographs of the robe','https://www.griffith.ox.ac.uk/gri/carter/044q.html'],
+      ['Inspect the second royal name sewn on the skin','https://www.griffith.ox.ac.uk/gri/carter/044q-c044q-2.html'],
+      ['Compare the leopard on the wall','https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_75.jpg']
+    ]
+  },
+  {
+    secondary:true, title:'The dancer who never gets up', label:'West wall · Second row of baboons', kind:'A name in pictures',
+    at:[-3.17,1.99,.41], focus:[-3.17,1.95,.49], view:[-2.06,1.6,.62], zoom:1.61,
+    translation:'Ibau, “the Dancer”. Find the little dancing person in the black spelling beside the seated animal.',
+    story:'Somewhere among the twelve seated baboons is a dancer. Look down the middle row at their feet. Every last one of them is sitting quite still.\n\nCount two squares in from the left. In the space between the second baboon and the upright line marking the end of its square, there is a tiny human figure in black. One leg is off the ground. That is where the painter put the dance.\n\nWhat brings a human dancer into the company of baboons? This person is part of the writing. The pose gives you the action you need to read the animal’s name, Ibau, the Dancer.\n\nNow follow the same row to its far left end. A bird stands above three long narrow signs. This neighbour has a name that amounts to “the Baboon”. A perfectly good description of every animal on the wall belongs to one individual.\n\nIn the first hour of the sun’s journey through the night, every one of these creatures has a place. Give the artist a handful of signs and you can pick out an old acquaintance in a crowd, even when the dancer sits down.',
+    source:'Steindorff’s list of baboon names, numbered from right to left',
+    url:'https://archive.org/details/ASAE-38-1938/page/n352/mode/1up',
+    related:[
+      ['Inspect the feet of the dancer beside the second baboon','https://commons.wikimedia.org/wiki/File:Tumba_de_Tutankamón,_Valle_de_las_Reyes,_Luxor,_Egipto,_2022-04-03,_DD_76.jpg'],
+      ['Compare the dancing figure in the list of human signs','https://en.wikipedia.org/wiki/List_of_Egyptian_hieroglyphs#A32']
+    ]
+  },
+  {
+    secondary:true, title:'A recipe in the clay', label:'South wall · Anubis in the modern copy', kind:'Workshop evidence',
+    at:[-.98,2.89,2.04], focus:[-1.30,2.70,2.04], view:[-1.68,1.60,.64], zoom:1.34,
+    translation:'Antiu, a word often translated as “myrrh”. At one workshop the containers bearing that label held a prepared mixture.',
+    story:'The god with the long black muzzle rests a hand on the king’s shoulder. Anubis watched over the people who prepared bodies for burial. To find out what went on those workers’ hands, archaeologists went looking for dirty dishes.\n\nAt Saqqara, far north of here, an embalming workshop survived with instructions written on its pots. One white beaker even told the person reaching for it which part of the body to treat. Its contents were for the head.\n\nIn a study published in 2023, researchers examined the remains inside 31 labelled vessels. They could now test the translation of a word against the traces of what someone had actually poured into a bowl.\n\nTake antiu. You will often see it translated as myrrh, a fragrant resin. Five vessels marked with that word yielded traces of animal fat mixed with products of cedar and either juniper or cypress. At this workshop, the embalmers had a recipe.\n\nThose workers lived some seven centuries after Tutankhamun. We cannot put their exact mixture into the hands of the people who prepared his body. But their pots have left us something rare in the world of Anubis, a set of instructions with the ingredients still attached.',
+    source:'Nature · What the team found in the vessels at Saqqara',
+    url:'https://www.nature.com/articles/s41586-022-05663-4',
+    related:[
+      ['Find the white beaker and the red bowl in the excavation diagram','https://www.nature.com/articles/s41586-022-05663-4/figures/1'],
+      ['See Anubis in the original south wall photograph','https://www.griffith.ox.ac.uk/gri/carter/260-p0879b.html'],
+      ['Read about Anubis and the embalmers','https://thebanmappingproject.com/glossary/anubis']
+    ]
+  },
+  {
+    secondary:true, title:'Iron from the sky', label:'Sarcophagus · Beneath the granite lid', kind:'Material analysis',
+    at:[.90,1.60,-.31], focus:[.67,1.55,-.18], view:[1.93,1.6,-1.52], zoom:1.19,
+    translation:'Carter 256k. An iron blade in a gold sheath lay along the king’s right thigh. The metal came from a meteorite.',
+    story:'Inside this stone chest, the innermost of three coffins held two daggers tucked into the king’s wrappings. One had a blade of gold. The other had a few spots of rust. The rusty one had made a much longer journey.\n\nThe team unwrapping Tutankhamun found the iron dagger along his right thigh, its point just above his knee. There was a crystal knob on its handle and a jackal’s head at the end of the feather pattern on its gold sheath. The excavator who examined the blade took care to record that its edge was still very sharp.\n\nWhere had a smith working more than three thousand years ago found iron of this quality? In 2016 a team reported the results of a test that left the edge intact. They directed X-rays at the metal and measured the radiation the different elements gave back.\n\nAlmost eleven per cent of the blade by weight was nickel. Along with a much smaller quantity of cobalt, that gave the researchers a chemical signature matching iron meteorites.\n\nSomewhere, someone had picked up metal that had fallen to Earth. We know just where the finished dagger lay against the king’s leg. Where that first person stood is still a mystery.',
+    source:'Comelli and colleagues · The meteoritic origin of the blade',
+    url:'https://doi.org/10.1111/maps.12664',
+    related:[
+      ['Read the field card noting rust, a sharp edge and the position by the knee','https://www.griffith.ox.ac.uk/gri/carter/256k-c256k-1.html'],
+      ['See the daggers in Harry Burton’s photograph','https://www.griffith.ox.ac.uk/gri/carter/256k-p0869.html'],
+      ['Compare the second dagger with its red gold blade','https://www.griffith.ox.ac.uk/gri/carter/256dd-c256dd-1.html']
+    ]
   }
 ]
 

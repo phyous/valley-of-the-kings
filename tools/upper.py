@@ -131,6 +131,15 @@ def publish(name, hi, base, quality=90):
     print(name, base.shape[1], base.shape[0], flush=True)
 
 
+enlarge=None
+if '--camera-sr' in sys.argv:
+    sys.argv.remove('--camera-sr')
+    from deep_zoom import enhance, model
+    from c_walls import recess_pair
+
+    def enlarge(raw):
+        return enhance(raw,model,True)
+
 selected=sys.argv[1:]
 for key,hi,base in south_plates(selected):
     publish('upper-'+key,hi,base)
@@ -164,10 +173,18 @@ for key, index, corners, w, h, factor in surfaces:
     if key in B_WALLS:
         w,h,factor=B_WALLS[key]
     W, H = int(w * factor), int(h * factor)
+    if enlarge:
+        # Keep more vertical samples on the B and C walls and more
+        # horizontal samples from the overhead view of D. The narrow
+        # dimension benefits from reconstruction before rectification.
+        W,H = {'b-script':(4480,2200), 'serpent':(3456,3100),
+               'd-sky':(2880,6680)}.get(key,(W,H))
     quad = np.float32(corners).reshape(4, 2) * (max(src.shape) / 900)
     m = cv.getPerspectiveTransform(quad, np.float32([[0,0],[W,0],[W,H],[0,H]]))
     if key in B_WALLS:
-        a = b_wall(key, W, H)
+        a = b_wall(key, W, H, enlarge)
+    elif key == 'serpent' and enlarge:
+        a = recess_pair(W, H, enlarge)
     elif key in WALLS:
         a = c_wall(key, W, H)
     elif key == 'd-west':
@@ -177,7 +194,7 @@ for key, index, corners, w, h, factor in surfaces:
         a = corridor_b(src, quad, W, H)
     elif key == 'd-sky':
         from corridor_d import corridor_d
-        a = corridor_d(src, quad, W, H)
+        a = corridor_d(src, quad, W, H, enlarge)
     else:
         a = cv.warpPerspective(src, m, (W,H), flags=cv.INTER_LANCZOS4)
     if key in ('c-sky', 'b-sky'):

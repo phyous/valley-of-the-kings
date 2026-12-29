@@ -12,6 +12,7 @@ import numpy as np
 import spandrel
 from upscale import DEVICE, DTYPE, CROPS, ROOT, warp, tone_match, enhance, write_pages
 from overview import reduce_plate
+from focus import restore, WIDTHS
 
 from zoom_sources import frames
 
@@ -44,9 +45,16 @@ def process(key):
     correlation=float(np.corrcoef(registration(pic),registration(base))[0,1])
     if correlation<.90:
         raise ValueError(f'{key} changed registration ({correlation:.4f})')
-    hi=enhance(pic,model,True)
-    down=cv.resize(hi,pic.shape[1::-1],interpolation=cv.INTER_AREA)
-    error=np.mean(cv.absdiff(down,pic))
+    photo=restore(key,pic)
+    difference=cv.absdiff(photo,pic)
+    if difference.max()>18 or difference.mean()>6:
+        raise ValueError(f'{key} exceeded the source correction limit')
+    if key in WIDTHS:
+        print(key,'mean correction',round(difference.mean(),3),flush=True)
+    del difference,pic
+    hi=enhance(photo,model,True)
+    down=cv.resize(hi,photo.shape[1::-1],interpolation=cv.INTER_AREA)
+    error=np.mean(cv.absdiff(down,photo))
     if error>3:
         raise ValueError(f'{key} failed round trip ({error:.2f})')
     print(key, 'source round trip MAE',round(error,3), flush=True)
@@ -54,8 +62,10 @@ def process(key):
     if folder.exists():
         shutil.rmtree(folder)
     record=write_pages(key,hi,correlation,stage)
-    del hi,pic,down
-    reduce_plate((key,record),stage)
+    # Encode the intermediate grid straight from the restored input.
+    # Avoid reducing and recompressing an already lossy fine grid.
+    reduce_plate((key,record),stage,photo)
+    del hi,down,photo
     # Replace the entire grid, including obsolete edge and half-size tiles.
     # Keep the current tiles until both newly encoded grids have succeeded.
     data=json.loads(manifest.read_text())

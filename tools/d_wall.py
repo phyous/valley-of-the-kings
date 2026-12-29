@@ -1,5 +1,5 @@
 """KV9 north wall in D. Reproject the two overlapping views of the
-recumbent figures and prisoners onto one wall, then split for streaming.
+recumbent figures and catfish-headed gods onto one wall, then split for streaming.
 The last region by the recess only has an oblique source and is separate.
 """
 from pathlib import Path

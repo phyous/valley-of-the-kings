@@ -8,6 +8,13 @@ import {gunzipSync} from 'node:zlib'
 const root='public/'
 const plates=JSON.parse(readFileSync('src/detail.json','utf8'))
 const maps={'kv62/front':[2557,1250],'kv62/end':[1330,1250],'kv62/rock':[1280,1280]}
+// Protect the larger camera-first grids against a generic texture rebuild.
+for(const [key,width,height] of [
+  ['kv9/upper-b-script',8960,4400],['kv9/upper-serpent',6912,6200],['kv9/upper-d-sky',5760,13360]
+]){
+  const [w,h]=plates[key]
+  assert(w>=width&&h>=height,key+' lost its high-resolution registration')
+}
 
 function dimensions(file){
   const data=readFileSync(root+file+'.webp')

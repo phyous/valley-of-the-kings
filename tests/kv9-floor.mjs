@@ -24,13 +24,21 @@ const joins=[
   {name:'H north near the door',eye:[0,-28.02+9.71*3830/6010],yaw:-Math.PI/2,pitch:.24},
   {name:'F north descent',eye:[.6,-7.19],yaw:-Math.PI/2,pitch:.06}
 ]
+// Repeat the visitor's close views after all downloads settle. The three
+// targets are in oblique source photographs, including the first strip of
+// ceiling before the high-resolution overhead photograph begins.
+const details=[
+  {name:'B columns',eye:[.73,32.4],yaw:-1.57,pitch:-.16,zoom:1.25,plate:'upper-b-script'},
+  {name:'C beside the recess',eye:[-.75,29.27],yaw:1.12,pitch:-.26,zoom:2.1,plate:'upper-serpent'},
+  {name:'D scarab',eye:[.585,16],yaw:-1.1,pitch:1.51,zoom:2.25,plate:'upper-d-sky'}
+]
 
 function install(){
   const frame=()=>new Promise(requestAnimationFrame)
-  window.auditFloor=async({name,eye,yaw,pitch,spots})=>{
+  window.auditFloor=async({name,eye,yaw,pitch,spots,plate,zoom=1})=>{
     await room.ready
     const before=canvas.dataset.probe
-    setView(room.move(...eye),yaw,pitch)
+    setView(room.move(...eye),yaw,pitch,zoom)
     setLight(0)
     const end=performance.now()+15000
     for(;;){
@@ -38,6 +46,10 @@ function install(){
       const [n,total]=(canvas.dataset.tiles||'').split('/')
       if(inspected&&canvas.dataset.probe!==before&&n===total&&cameraStationary>.45&&pixelRatio===restRatio)break
       if(performance.now()>end)throw Error('Detail did not settle on '+name)
+    }
+    if(plate){
+      const {detail,medium,tiles}=canvas.dataset
+      return {target:room.detail.source(camera),resident:detail.split(' '),medium:+medium,tiles}
     }
     // Copy the actual WebGL frame before the compositor clears it.
     lookChanged=true
@@ -107,8 +119,14 @@ try{
     await page.goto(new URL((era==='ancient'?'?era=ancient':'')+'#kv9',site).href)
     await page.waitForSelector('#load',{state:'hidden'})
     await page.waitForSelector('#world[data-lit]')
-    for(const pose of [...poses.filter(p=>p.era===era),...joins]){
+    for(const pose of [...poses.filter(p=>p.era===era),...joins,...details]){
       const samples=await page.evaluate(pose=>window.auditFloor(pose),pose)
+      if(pose.plate){
+        const key='kv9/'+pose.plate
+        console.log(era,pose.name,samples.target,samples.tiles,'tiles,',samples.medium,'half-size')
+        if(samples.target!==key||!samples.resident.includes(key)||samples.medium)failures.push(era+' '+pose.name)
+        continue
+      }
       if(!pose.spots){
         const [edge,normal]=samples
         console.log(era,pose.name,edge.toFixed(2),'vs',normal.toFixed(2))

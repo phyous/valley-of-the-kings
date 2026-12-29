@@ -25,7 +25,7 @@ const touch=matchMedia('(pointer:coarse)').matches
 const compact=touch||navigator.deviceMemory<=4
 const seen=new Set()
 const lightNames=['Warm','Daylight','Torch']
-let enhanced=true,air=!reduced,lightMode=lightNames.indexOf('Torch'),showPins=true
+let enhanced=true,air=!reduced,lightMode=lightNames.indexOf('Warm'),showPins=true
 try{
   for(const key of JSON.parse(localStorage.getItem('kings-stories')||'[]'))seen.add(key)
   showPins=localStorage.getItem('kings-pins')!=='off'
@@ -967,10 +967,11 @@ function animate(now){
   }
   // Refine once the eye settles. Slow GPUs keep their adaptive walking
   // resolution and only pay for the sharpest frame while looking closely.
-  if(!inspected&&cameraStationary>.23){
+  const studying=!panel.hidden||zoom>1.14
+  if(!inspected&&cameraStationary>(studying ? .10 : .16)){
     inspected=true
     const cover=panel.hidden||english.active?null:panel.querySelector('aside').getBoundingClientRect()
-    room.detail?.inspect(camera,!panel.hidden||zoom>1.14,cover,zoom)
+    room.detail?.inspect(camera,studying,cover,zoom)
   }
   if(english.active){
     room.update?.(totalTime,camera,panel.hidden?null:room.points[readIndex])

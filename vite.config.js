@@ -7,8 +7,8 @@ import {defineConfig} from 'vite'
 const data=createHash('sha256')
 for(const name of ['src/detail.json','src/hall.json','src/entries.json'])
   data.update(readFileSync(name))
-for(const dir of ['kv9','kv17','kv62','light','valley']){
-  for(const file of readdirSync('public/'+dir).sort())
+for(const dir of ['kv9','kv17','kv62','light','valley','close']){
+  for(const file of readdirSync('public/'+dir,{recursive:dir==='close'}).sort())
     if(/\.(webp|bin)$/.test(file))data.update(readFileSync('public/'+dir+'/'+file))
 }
 
