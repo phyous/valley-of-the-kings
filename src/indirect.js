@@ -93,6 +93,12 @@ export const surfaceResponse=`
     float kindStone=step(.5,surfaceClass)*(1.-step(1.5,surfaceClass));
     float wood=step(1.5,surfaceClass)*(1.-step(2.5,surfaceClass));
     float fig=1.-step(.5,surfaceClass);
+    #if defined(MASONRY) && !defined(BEDROCK)
+      // The exposed foot of a painted surface and the adjacent limestone
+      // share both a colour and a lighting response at their common edge.
+      fig=coverage;
+      kindStone=1.-coverage;
+    #endif
     // Surface finish is independent of a painted sign. No height from
     // pigment. Suppress the general masonry finish in study mode.
     vec3 p=inscriptionPosition;

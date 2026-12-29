@@ -31,9 +31,9 @@ The [close-up pass](../tools/deep_zoom.py) uses the [clean SPAN weights](https:/
 
 ## Checks on the released assets
 
-- [Registration check](../tools/check-tiles.py) decoded 2,000 fine tiles and 541 intermediate tiles for 117 surfaces. Across 3,731 joins the worst mean difference between the two encodings of the same overlap was 2.99 grey levels out of 255. The lowest correlation with the corresponding base image after resizing and smoothing was 0.9458.
-- [Geometry check](../tests/uv.mjs) covered 544,676 painted triangles on 109 images in each era. No painted triangle interiors overlapped within an image or exceeded its bounds. The [photograph review](valley-verification.md) separately checked for two different photographs showing the same scene.
-- [Reading check](../tests/anchors.mjs) found one placement for each of 726 English labels and a clear sightline to every target. This checks placement. The translations depend on the cited publications.
+- [Registration check](../tools/check-tiles.py) decoded 2,113 fine tiles and 582 intermediate tiles for 117 surfaces. Across 3,985 joins the worst mean difference between the two encodings of the same overlap was 2.99 grey levels out of 255. The lowest correlation with the corresponding base image after resizing and smoothing was 0.9458.
+- [Geometry check](../tests/uv.mjs) covered 554,814 painted triangles on 109 images in each era. No painted triangle interiors overlapped within an image or exceeded its bounds. The [photograph review](valley-verification.md) separately checked for two different photographs showing the same scene.
+- [Reading check](../tests/anchors.mjs) found one placement for each of 727 English labels and a clear sightline to every target. This checks placement. The translations depend on the cited publications.
 - [Browser walkthrough](../tests/zoom.mjs) opened all 168 stories at both 4× and 8× in desktop WebKit and mobile-emulated Chromium. The checks cover loading, framing and image delivery. They do not measure performance on a physical phone.
 
 See the [rebuild instructions](../README.md#regenerating-close-ups) and [recordings with measured relief](rendering.md).

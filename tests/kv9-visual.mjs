@@ -20,6 +20,8 @@ function view(id,z,yaw=0,pitch=0,zoom=1,x=0,light=0){
 }
 const pi=Math.PI
 const checks=[
+  ['f-descent',-3.85,.03,-.26],['f-bench',-3.58,-1.56,.045],['f-join',-7.15,-1.52,.04,1,.65],
+  ['h-south',-22.89,1.50,.09],['h-north',-21.83,-1.57,.18],
   // Historical screenshot reproductions from the v8 walk.
   ['sun',39.29,-1.61,.30,1.55,.44],['wall',9.36,-1.46,.45,1,.18],
   ['roof',8.98,-.65,1.18,1,.5],['stripe',23.97,0,1.27],['roof2',14.2,0,1.36],
@@ -83,7 +85,7 @@ for(const era of ['today','ancient']){
     for(const scene of ['kv9','valley']){
       const plans=scene==='kv9'?interiors:out
       for(const p of plans){
-        const inspect=/^(sun|wall|roof|stripe|roof2|gate|rail|seam|landing|ink-4x|coffin|extra-center|extra-vault|extra-pit|extra-pit-coffin|extra-pit-west|day-floor|day-near|day-inside)$/.test(p.id)
+        const inspect=/^(f-descent|f-bench|f-join|h-south|h-north|sun|wall|roof|stripe|roof2|gate|rail|seam|landing|ink-4x|coffin|extra-center|extra-vault|extra-pit|extra-pit-coffin|extra-pit-west|day-floor|day-near|day-inside)$/.test(p.id)
         if(profile!=='desktop'&&!inspect)continue
         if(profile==='landscape'&&era==='ancient')continue
         if(profile==='desktop'&&era==='ancient'&&scene==='kv9'&&!inspect&&!p.extension&&!/^(in|back|up)-.0$|^f-|^i-/.test(p.id))continue

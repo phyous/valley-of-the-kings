@@ -105,6 +105,9 @@ try{
       await page.mouse.move(x,y)
       await page.mouse.down()
       await page.mouse.move(x+32,y,{steps:12})
+      // WebKit can deliver both legs between animation frames. Observe
+      // the outbound movement before returning to the starting bearing.
+      await page.waitForFunction(()=>window.quiet.frames>0,null,{timeout:2500})
       await page.mouse.move(x,y,{steps:12})
       await page.mouse.up()
     }

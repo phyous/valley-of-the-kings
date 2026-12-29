@@ -8,6 +8,12 @@ import sys
 from pathlib import Path
 
 from c_walls import WALLS, c_wall
+from bd_south import plates as south_plates
+from c_registers import procession
+from f_walls import descent
+from f_cobra import cobra
+from h_south import southern_wall
+from h_north import plates as northern_plates
 from b_walls import B_WALLS, b_wall
 import cv2 as cv
 import numpy as np
@@ -22,17 +28,14 @@ cv.setNumThreads(4)
 surfaces = [
     ('re', 187, [14, 1, 641, 0, 645, 677, 2, 672], 1010, 1120, 2),
     ('guide', 198, [3, 0, 674, 1, 673, 890, 0, 897], 900, 1220, 2),
-    ('sleepers', 232, [12, 71, 837, 56, 848, 612, 0, 629], 1500, 1000, 2),
     ('court', 124, [11, 36, 880, 42, 894, 644, 3, 656], 1600, 1110, 2),
     ('serpent', 114, [97, 59, 657, 70, 645, 897, 75, 897], 830, 1240, 2),
     ('inset', 254, [0, 135, 833, 128, 833, 672, 0, 673], 1340, 870, 2),
     ('rod', 153, [0, 1, 673, 1, 674, 896, 3, 895], 880, 1180, 2),
     ('name', 164, [5, 3, 669, 3, 672, 896, 7, 896], 710, 956, 2),
     ('captives', 172, [64, 61, 860, 61, 891, 547, 44, 552], 1696, 1056, 2.4),
-    ('praise', 173, [7, 78, 861, 45, 900, 642, 38, 663], 1560, 1070, 2),
     ('cartouche', 220, [6, 3, 666, 3, 667, 897, 1, 894], 764, 1024, 2),
     ('b-sky', 176, [149, 2, 665, 2, 525, 217, 336, 216], 1024, 3470, 1.45),
-    ('b-wall', 176, [27, 19, 242, 145, 244, 380, 19, 547], 1200, 1040, 1.4),
     ('b-script', 243, [4, 1, 203, 142, 206, 416, 3, 548], 1040, 1000, 1.4),
     ('b-sun', 176, [624, 154, 872, 4, 882, 624, 625, 430], 1200, 1080, 1.4),
     ('c-sky', 133, [1, 9, 897, 10, 899, 661, 3, 660], 1240, 960, 1.6),
@@ -41,23 +44,16 @@ surfaces = [
     ('lintel', 174, [174, 57, 686, 55, 686, 109, 175, 112], 1296, 144, 1.7),
     ('post', 142, [678, 122, 704, 122, 705, 507, 678, 489], 106, 1410, 1.45),
     ('osiris', 142, [0, 0, 164, 62, 165, 505, 0, 638], 800, 1230, 1.3),
-    ('b-damage', 243, [690, 28, 897, 5, 898, 553, 678, 428], 1036, 1040, 1.3),
     ('c-west', 84, [588, 236, 689, 130, 689, 461, 587, 404], 1150, 1120, 1.25),
     ('c-east', 84, [202, 138, 306, 235, 308, 402, 200, 456], 1064, 1110, 1.25),
     ('c-alcove', 84, [699, 194, 783, 194, 782, 355, 698, 357], 540, 540, 1.25),
-    ('d-east', 174, [4, 8, 102, 28, 105, 548, 3, 605], 864, 1160, 1.4),
     ('d-west', 174, [757, 46, 899, 2, 899, 613, 763, 536], 1728, 1088, 2.7),
     ('d-jamb', 142, [194, 118, 225, 118, 224, 501, 192, 522], 121, 1340, 1.35),
     ('d-lintel', 142, [232, 56, 670, 56, 670, 109, 232, 110], 1360, 166, 1.3),
     ('e-jamb', 174, [654, 111, 682, 111, 685, 504, 656, 490], 106, 1368, 1.35),
-    ('h-procession', 235, [3, 5, 895, 3, 895, 672, 3, 673], 1584, 1188, 1.8),
-    ('h-descent', 222, [5, 5, 317, 188, 323, 480, 3, 651], 1260, 1130, 1.6),
-    ('h-boat', 222, [720, 78, 834, 3, 837, 541, 721, 508], 925, 1340, 1.35),
     ('i-corner', 238, [93, 122, 668, 160, 667, 789, 115, 791], 1180, 1340, 1.8),
     ('i-names', 244, [8, 2, 670, 38, 671, 895, 7, 888], 990, 1340, 1.9),
-    ('passengers', 207, [5, 4, 897, 4, 896, 670, 4, 670], 1380, 1040, 1.85),
     ('c-names', 84, [84,187, 189,199, 190,356, 85,355], 600,540,1.3),
-    ('c-band', 84, [813,126, 897,52, 897,563, 810,512], 620,1160,1.35),
     ('d-recess', 174, [111,460, 164,447, 165,528, 112,560], 372,660,1.2),
 ]
 
@@ -125,6 +121,36 @@ def ceiling_cast(photo, key):
     return result if across else cv.transpose(result)
 
 
+# These cameras must be registered *before* the streaming cuts are
+# made. The independent colour pass below would introduce new seams.
+def publish(name, hi, base, quality=90):
+    if not cv.imwrite(str(HI/(name+'.png')), hi, [cv.IMWRITE_PNG_COMPRESSION,1]):
+        raise OSError(name)
+    if not cv.imwrite(str(OUT/(name+'.webp')), base, [cv.IMWRITE_WEBP_QUALITY,quality]):
+        raise OSError(name)
+    print(name, base.shape[1], base.shape[0], flush=True)
+
+
+selected=sys.argv[1:]
+for key,hi,base in south_plates(selected):
+    publish('upper-'+key,hi,base)
+if not selected or 'c-band' in selected:
+    hi=procession()
+    publish('upper-c-band',hi,cv.resize(hi,(1110,1400),interpolation=cv.INTER_AREA))
+if not selected or 'cobra' in selected:
+    hi=cobra()
+    publish('cobra',hi,cv.resize(hi,(1460,960),interpolation=cv.INTER_AREA),94)
+if not selected or set(selected).intersection({'passengers','snake-b'}):
+    for key,hi,base in descent():
+        publish(key,hi,base,94)
+
+if not selected or 'h-descent' in selected:
+    hi=southern_wall()
+    publish('upper-h-descent',hi,cv.resize(hi,None,fx=.5,fy=.5,interpolation=cv.INTER_AREA),94)
+if not selected or set(selected).intersection({'h-procession','h-boat','amduat'}):
+    for key,hi,base in northern_plates():
+        publish(key,hi,base,94)
+
 originals = json.loads(Path('tools/upper.json').read_text())
 for key, index, corners, w, h, factor in surfaces:
     if len(sys.argv)>1 and key not in sys.argv[1:]:continue
@@ -164,7 +190,5 @@ for key, index, corners, w, h, factor in surfaces:
     correction = np.float32(tone) / (.38 * low + .62 * mean)
     a = np.clip((a * cv.resize(correction, (W,H)) - 165)*1.08+165,0,255).astype('uint8')
     name = 'upper-' + key
-    cv.imwrite(str(HI/(name+'.png')), a, [cv.IMWRITE_PNG_COMPRESSION,1])
     base = cv.resize(a, (w,h), interpolation=cv.INTER_AREA)
-    cv.imwrite(str(OUT/(name+'.webp')), base, [cv.IMWRITE_WEBP_QUALITY,90])
-    print(name, w, h, flush=True)
+    publish(name,a,base)

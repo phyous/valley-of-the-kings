@@ -2,6 +2,7 @@
 // generators, including separate meshes and non-indexed geometry. Disjoint
 // crops of the same photograph are fine. Repainting a crop elsewhere isn't.
 import {chromium} from 'playwright'
+import {MirroredRepeatWrapping} from 'three'
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 
@@ -15,7 +16,7 @@ try{
     const page=await browser.newPage()
     await page.route(site,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><canvas id="world"></canvas>'}))
     await page.goto(site)
-    const results=await page.evaluate(async id=>{
+    const results=await page.evaluate(async ([id,mirrored])=>{
       const {createRoom}=await import('/src/'+id+'.js')
       const {detailLayer}=await import('/src/detail.js')
       const sizes=(await import('/src/detail.json')).default
@@ -76,15 +77,27 @@ try{
         room.era(ancient)
         detail.era(ancient)
         const groups=new Map(),issues=[]
+        let floors=0
         room.scene.traverseVisible(mesh=>{
           if(mesh.isMesh)for(const [name,attr] of Object.entries(mesh.geometry.attributes)){
             if(!attr.array.every(Number.isFinite))throw Error(mesh.name+' invalid '+name)
           }
           const key=mesh.userData.plate
+          if(id==='kv9'&&mesh.isMesh){
+            const d=mesh.material.defines
+            if(d.FRAGMENT||d.LUMINAIRE){
+              if(key||mesh.userData.detailKey!==null)issues.push({key,unexpectedTile:mesh.name})
+            }else if(key==='kv9/rock'){
+              floors++
+              const map=mesh.material.uniforms.surface.value
+              if(!d.BEDROCK||map.wrapS!==map.wrapT||map.wrapS!==mirrored)issues.push({key,wrongWrap:true})
+            }
+          }
           if(!key||excluded.test(key))return
           if(!groups.has(key))groups.set(key,[])
           groups.get(key).push(mesh)
         })
+        if(id==='kv9'&&floors!==1)issues.push({floors})
         let faces=0
         for(const key of expected){
           if(!groups.has(key)){issues.push({key,missing:true});continue}
@@ -94,7 +107,7 @@ try{
         }
         return {era:ancient?'ancient':'today',plates:groups.size,faces,issues}
       })
-    },id)
+    },[id,MirroredRepeatWrapping])
     for(const {era,plates,faces,issues} of results){
       assert(plates>0,id+' '+era+' has no painted plates')
       console.log(id,era,plates,'painted plates,',faces,'triangles')

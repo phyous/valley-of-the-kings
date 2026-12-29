@@ -54,8 +54,19 @@ const points = [
     ],
   },
   {
-    at:[-1.575,2.63,36.63], view:[.31,eye(36.71),36.71], zoom:1.47,
-    label:'Corridor B · painted figures', title:'When the doors close',
+    at:[-1.575,4.22,39.65], view:[.18,eye(39.65),39.65], zoom:1.6,
+    label:'Corridor B · Book of Gates', title:'What do the truthful eat?',
+    kind:'Parallel text', translation:'Those who spoke the truth on earth.',
+    story:'Start at the feet. In the worn strip above the broken plaster you can follow one pair of legs after another long after you lose sight of the faces. If you could stand at the end of that line, what would you be waiting for?\n\nIn another copy of the Book of Gates, the sun god stops to feed two groups of twelve. The first twelve praised him while they were alive. He promises them offerings and cool water. Think of the walk up the valley in the midday sun. Even the temperature of the water matters.\n\nThe next twelve once spoke the truth. What will keep them alive now? The answer in the text is truth itself. The Egyptian word maat could mean telling the truth, dealing fairly with another person, or the order that allowed the sun to rise each day. Here the artist gives an abstract idea a place at the table.\n\nTry counting back along the wall. The damage makes it hard to say exactly where one group ends and the next begins. The count of twelve comes from the surviving words in the other copy. Your eyes can still tell you something the count leaves out. Everyone in line has turned the same way, waiting for the sun to reach them.',
+    source:'Book of Gates · The two companies of twelve', url:book(2,95),
+    related:[
+      ['Read the promise of cool water to the first group',book(2,94)],
+      ['Find the surviving figures in Chabe01’s photograph','https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_2.jpg'],
+    ],
+  },
+  {
+    at:[1.575,1.99,28.8], view:[-.31,eye(28.82),28.82], zoom:1.47,
+    label:'Corridor C · painted figures', title:'When the doors close',
     kind:'Parallel text', translation:'The sun brings light and breath to the gods inside their shrines.',
     story:'What would a sunrise lasting only a few minutes feel like? The small upright figures in their separate compartments bring to mind a moving episode in the Book of Gates, the story of the sun’s journey through the night.\n\nThe little yellow enclosures on this stretch of damaged wall are hard to identify individually. The book gives us a way to imagine what a night might feel like inside one of them. Re sails through twelve regions on his way to dawn, spending just one hour in each.\n\nIn that episode a serpent guards a row of closed shrines. Re, the sun god, hears weeping inside. He calls for the doors to open so his light can reach the gods and they can breathe again.\n\nThe account even tells us how these gods manage between visits. They have loaves, a drink made from red barley and cool water stored for them. What they miss most is their visitor.\n\nThey greet him joyfully. Then he has to leave to bring morning to the living. The last sound in the story is the gods crying as their doors swing shut.',
     source:'Explore the painted rows in Chabe01’s photograph', url:'https://commons.wikimedia.org/wiki/File:Tombe_Rams%C3%A8s_V_Rams%C3%A8s_VI_Vall%C3%A9e_Rois_-_Louxor_(EG)_-_2025-12-10_-_7.jpg',
@@ -440,7 +451,7 @@ const points = [
     ],
   },
   {
-    at:[1.55,-.69,-6.7], view:[-.15,eye(-6.45),-6.45], zoom:1.22,
+    at:[1.55,-.85,-6.23], view:[-.15,eye(-6.45),-6.45], zoom:1.22,
     label:'North side of the descent', title:'The other half of Egypt',
     kind:'Symbol', translation:'Dšrt · The Red Crown of Lower Egypt.',
     story:'If you left this valley by boat and let the Nile carry you downstream, you would travel north. The river would take you towards the Delta, where it divides into branches before reaching the Mediterranean. That explains a pair of names that can sound backwards. Lower Egypt lay in the north, downstream. Upper Egypt lay to the south.\n\nThe cobra beside you wears the Red Crown of Lower Egypt. Most of its paint has gone, but a fine curl still rises from the front. On the other side of the ramp the tall White Crown of Upper Egypt fits inside the red one.\n\nThe two serpents have individual identities as well. The survey names this one Meretseger and the one opposite Nekhbet. To see how the artist has fitted the crowns together on Nekhbet’s head, start with the outline you have just learned to recognise here. The curl still has to clear the front of the taller crown.\n\nA pharaoh ruled both lands. His artists could make that claim in a tomb far from the Delta simply by choosing which crowns to carve.\n\nTake a few steps up the ramp and the fine details fade first. The silhouettes remain legible surprisingly far away.',
@@ -675,7 +686,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-.56,-20.24], view:[.4,eye(-20.14),-20.14], zoom:1.35,
+    at:[1.55,-1.81,-20.268], view:[-0.18,eye(-20.268),-20.268], zoom:1.6,
     label:'Corridor H · tenth hour', title:'Holding up a word',
     kind:'Hieroglyph', translation:'Nṯr · “God.”',
     story:'If an Egyptian scribe needed to write the word “god,” one way was to draw a little piece of cloth attached to a pole. A sign like that could fit between the lines on a sheet of papyrus.\n\nHere the painter has enlarged the sign until two seated women can reach out and hold it between them. Their feet touch the ground and their knees are bent, although there is no chair beneath either of them.\n\nThere is a small puzzle in the older translation linked here. The translator describes the object as an axe standing on the end of its handle. He and a reader who sees a strip of cloth can still agree on what it says. The shape a sign imitates and the word it writes are two separate questions.\n\nThis scene belongs to the tenth hour of the sun’s journey underground. Another copy of the story says that the goddesses emerge from the very sign they hold. They help gather souls and purify spirits as the sun passes. The artist has given them a way to show you exactly where they came from.\n\nThe account pairs these women with two others who come out of a double serpent. Here on a single wall, a creature and a written word can each give birth to a pair of goddesses.',
@@ -686,7 +697,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-.21,-19.15], view:[-.12,eye(-19.27),-19.27], zoom:1.99, secondary:true,
+    at:[1.55,-1.817,-20.835], view:[0.25,eye(-20.835),-20.835], zoom:1.95, secondary:true,
     label:'Corridor H · tenth hour', title:'The women who restored an eye',
     kind:'Parallel text', translation:'The goddesses who make the eye of Horus shine again.',
     story:'The standing goddess with the animal muzzle belongs to a group with a surprisingly delicate task. During the tenth hour of the night eight goddesses must help put an eye back in working order.\n\nIn stories about a struggle for the throne, the god Horus lost or injured an eye fighting his uncle Seth. Here a company of women, four with lionesses’ heads, recite words to make the eye shine again each day.\n\nThe directions describe the patient in an extraordinary position. The eye rests in both hands of a god in the form of a baboon. His own tail stiffens under him to serve as a seat. Facing him, the women have to work through the power of their voices.\n\nAn Egyptian could carry the happy ending of that story. People wore little charms shaped like the restored eye in the hope that some of its power to heal would pass to them.\n\nThe charm’s Egyptian name, wedjat, means the one that is sound. Its outline combines a human eye with the markings of a falcon, the bird associated with Horus. Even the name announces that the treatment has worked.',
@@ -697,7 +708,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-.26,-22.45], view:[.31,eye(-21.99),-21.99], zoom:1.67,
+    at:[1.55,-1.559,-19.078], view:[0.15,eye(-19.078),-19.078], zoom:2.3,
     label:'Corridor H · tenth hour', title:'Life between the fangs',
     kind:'Hieroglyph', translation:'ꜥnḫ · “Life” or “to live.”',
     story:'In Egyptian scenes of a king meeting a god, the god sometimes holds a little looped cross up to the king’s nose. That is where the king draws breath. The gift he is receiving is life itself.\n\nThe cross is an ankh. A scribe could draw it to write the word “life” or the verb “to live.” A craftsman could make a solid one small enough to wear. Here the artist has hung one from the mouth of a snake.\n\nA wooden ankh from a burial at Meir measures almost sixteen centimetres across. A person could have held it with a whole hand. The same sign could fit into the gap between two written words or fill a considerable part of a tomb painting.\n\nTwo snakes stand upright under the red sun. The ankh hangs beside the head of the one on the left. It is the tenth hour of the night journey, and the sun that entered the earth at dusk is preparing to return to the living world.\n\nTo see how the painter put the sign to work, imagine removing it for a moment. A snake baring its mouth might seem a threat. With the little loop in its keeping the animal can offer the same gift as a god.',
@@ -708,7 +719,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-2.73,-21.62], view:[-.14,eye(-21.67),-21.67], zoom:1.43, secondary:true,
+    at:[1.55,-3.156,-19.789], view:[.75,eye(-19.789),-19.789], zoom:1.23, secondary:true,
     label:'Corridor H · ninth hour', title:'The snakes that swallow fire',
     kind:'Parallel text', translation:'The cobras who light the darkness with fire from their mouths.',
     story:'Trace one of these snakes down from its head. Its body doubles back in a tight fold and comes to rest on a little raised stand. Each snake has a place to itself and a name in the narrow space beside it.\n\nHigh on the stands they rise well clear of the floor. That turns out to be a useful distinction when the text introduces a second company of snakes, the ones moving about on the ground.\n\nIn the ninth hour of the Amduat, the account of the sun’s journey through the night, twelve cobras have the job of lighting the way. The light comes from fire they breathe out through their mouths.\n\nIn the translated account, the fires also drive back the snakes below. There is a surprising reason to worry about those creatures. Even the god of the underworld does not recognise all the forms they take. With the cobras on watch the travellers can at least see what lies ahead of them.\n\nFor anyone following the sun god, timing mattered. As soon as he had passed, the cobras swallowed their flames and the road went dark again.',
@@ -719,7 +730,7 @@ const points = [
     ],
   },
   {
-    at:[-1.55,-.32,-21.77], view:[.44,eye(-21.61),-21.61], zoom:1.7,
+    at:[1.55,-1.539,-19.479], view:[0.08,eye(-19.479),-19.479], zoom:1.93,
     label:'Corridor H · tenth hour detail', title:'A child in a crown',
     kind:'Gesture', translation:'A finger to the mouth marks childhood.',
     story:'A small figure sits beside two snakes with a finger pressed to her mouth. If you saw that gesture today you might think she was asking for quiet. To someone reading an Egyptian painting, it was a clue to her age. This goddess is a child.\n\nIn another copy of the tenth hour of the sun’s night journey, a pair of young goddesses sits on either side of a red sun. One wears the tall White Crown of southern Egypt. The other wears the Red Crown of the north. Both bring a finger to the mouth.\n\nThe crowns identify the two halves of the kingdom. The gesture lets you recognise the children even when their proportions and their elaborate headgear make them look much older.\n\nOn a much later statuette of the child Horus in New York, the pointing finger has broken away. Can you still recognise a child? The sculptor gave him a plump body and little rolls of flesh at the throat. A lock of hair once hung from the crown. In a small sculpture that has taken a few knocks it helps to have more than one clue.',
@@ -912,6 +923,13 @@ const fragmentShader = /* glsl */`
     uniform sampler2D neighbour;
   #endif
   #ifdef FRAGMENT
+    // This stone is always resident and has no photographic tile grid.
+    // Pass its own albedo into the same lighting model as the painted walls.
+    #define PAINTED_SURFACE
+    vec3 photograph, captureBalance;
+    vec2 reliefSlope;
+    const bool hasParallax=false, hasFinish=false;
+    uniform sampler2D parallax;
     varying vec4 tint;
     // Four crops of unlettered stone, with their own mip aprons.
     float grainAt(vec2 tile,vec2 p){
@@ -926,9 +944,9 @@ const fragmentShader = /* glsl */`
     varying vec3 trimNormal;
   #endif
   void main(){
-    #ifdef FRAGMENT
-      vec3 c;
-      #ifdef PAINTED_SURFACE
+    #if defined(FRAGMENT) || defined(LUMINAIRE)
+      vec3 c=vec3(0.);
+      #ifdef FRAGMENT
         captureBalance=vec3(1.);
         reliefSlope=vec2(0.);
       #endif
@@ -960,9 +978,19 @@ const fragmentShader = /* glsl */`
       vec3 broad=texture2D(limestone,stoneUV).rgb;
       vec3 fine=texture2D(limestone,mat2(.76,.51,-.51,.76)*plane).rgb;
       vec3 lime=(broad*.68+fine*.32)*vec3(1.12,1.10,1.04);
+      // Work in metres, including where a short photograph only covers
+      // part of a pier. Registered edges have no mask at all.
       float mm=min(min(edges.x,edges.y),min(edges.z,edges.w));
-      float erosion=smoothstep(.32,.60,fine.r*.72+broad.r*.28);
-      float coverage=smoothstep(.003,.028+.027*erosion,mm);
+      float wear=.5+.24*sin(plane.x*9.3+plane.y*5.4)+.18*cos(plane.y*13.-plane.x*5.8);
+      float coverage=smoothstep(.001,.092+.070*wear+.038*(broad.r-.5),mm);
+      #ifdef BEDROCK
+        // This strip of tool marks is narrow. Keep its fine relief but
+        // let the larger limestone field carry the colour across folds.
+        vec3 mean=textureLod(surface,tex,4.).rgb;
+        vec2 fold=abs(fract(tex)-.5);
+        float grainStrength=.81-.49*smoothstep(.37,.50,max(fold.x,fold.y));
+        c=max(mix(lime*.68,mean,.34)+grainStrength*(c-mean),.02);
+      #endif
       c=mix(lime,c,coverage);
       #ifdef PAINTED_SURFACE
         photograph=c;
@@ -1183,7 +1211,7 @@ async function model(scene,preview,oilLamp) {
     const ny=max(1,ceil(max(abs(t0-b0),abs(t1-b1))*steps))
     const group=type==='rim'?'rim':name
     const b=batches.get(group) || {pos:[],uv:[],rgb:[],ix:[],margins:[]}
-    const cuts=options.cuts||''
+    const cuts=options.cuts??(type==='pillar'&&bottom===.23?'f':'')
     const bare=name==='rock'&&type!=='floor'&&type!=='sky'
     if(cuts||bare)b.masonry=true
     batches.set(group,b)
@@ -1200,25 +1228,19 @@ async function model(scene,preview,oilLamp) {
         if(name==='upper-b-sun'||name==='upper-guide'){
           const [U,V]=entranceUV(name,1-u,v)
           b.uv.push(U,1-V)
+        }else if(name==='rock'&&type==='floor'){
+          // One continuous field for the entire descent and both benches.
+          // Turn the grain off-axis and vary its phase gently in metres.
+          // Bake into the UVs so page requests see the identical mapping.
+          const along=.92*x+.39*z+.15*Math.sin(1.33*z+.71*x)+.083*Math.sin(1.9*x-1.65*z)
+          const across=.92*z-.39*x+.143*Math.sin(1.4*x-.68*z)+.096*Math.sin(1.9*x+1.47*z)
+          b.uv.push(.42+along*.41,.19+across*1.62)
         }else if(name==='rock'){
           // Continue the unfigured stone through panel and ramp boundaries.
           b.uv.push((heights||x0!==x1?x:z)*.41,(heights?z:y)*1.59)
         }else{
           const t=options.clipTop
           let down=t==null?v:(t-y)/(t-mix(b0,b1,u))
-          // Register boundaries measured at the shared vertical cut in H.
-          // Preserve both photograph edges and all three bands of figures.
-          // H, south side. At the cut the matched horizontal rules in
-          // the two views fall at (.341,.766) and (.170,.542). Preserve
-          // their shared physical height, easing into each camera frame.
-          if(name==='amduat'||name==='upper-h-descent'){
-            const [a,b]=name==='amduat'?[.341,.766]:[.170,.542]
-            const edge=v<.254?v*a/.254:v<.651?a+(v-.254)*(b-a)/.397:b+(v-.651)*(1-b)/.349
-            // Distribute the correction across the whole photograph so
-            // sloping rules remain straight, right up to the junction.
-            const f=clamp(1-abs(z+23)/4.69,0,1)
-            down=mix(down,edge,f)
-          }
           // 174 looks down D at a steep angle. Pin its slanted upper
           // rule to the one on 171. The final text column leans to
           // the right, so follow its outer edge at each height.
@@ -1231,10 +1253,6 @@ async function model(scene,preview,oilLamp) {
           }else if(name==='upper-d-west'){
             // Keep the leading column, clear of the adjacent crop.
             across+=u*.007*max(0,1-v/.66)
-          }
-          if(name==='upper-h-boat'){
-            down=v<.295?v*.365/.295:v<.637?.365+(v-.295)*.325/.342:
-              v<.93?.69+(v-.637)*.26/.293:.95+(v-.93)*.05/.07
           }
           b.uv.push(across,1-mix(uv[1],uv[3],rotate?u:down))
         }
@@ -1465,8 +1483,10 @@ async function model(scene,preview,oilLamp) {
     // rock and paint share edges instead of overlapping coplanar faces.
     const stop=-4.73
     wall('rock',s*span,0,stop,0,[0,floor(stop)],'ramp')
-    wall('rock',s*span,stop,-F,0,[-.25,-.11],'ramp')
-    wall(s<0?'cobra':'snake-b',s*span,stop,-F,[-.25,-.11],[floor(stop),floor(-F)],'ramp',{cuts:'at'})
+    // The north wall is one rectification through the change in ceiling
+    // height. Both sides of -F sample the very same vertical column.
+    if(s<0)wall('rock',s*span,stop,-F,0,[-.25,-.11],'ramp')
+    wall(s<0?'cobra':'snake-b',s*span,stop,-F,s<0?[-.25,-.11]:0,[floor(stop),floor(-F)],'ramp',{cuts:s<0?'at':'a'})
     wall(s<0?'passage':'upper-passengers',s*span,-F,-9.83,.77,-3.26,'ramp')
     front('rock',-9.83,s*span,s*1.34,.51,-3.3)
     front('rock',-G,s*span,s*1.34,.5,-3.3)
@@ -1526,9 +1546,11 @@ async function model(scene,preview,oilLamp) {
   }
   panel(-1,45.68,44.62,'cartouche',[.24,0,.7,1])
   panel(-1,44.62,41.88,'re')
-  panel(-1,41.88,38.11,'b-wall')
-  panel(-1,38.11,34.21,'sleepers')
-  panel(-1,34.21,30.74,'b-damage')
+  // Three windows onto one rectified wall. Keep their interior edges
+  // intact. The middle asset retains its original streaming key.
+  panel(-1,41.88,37.42,'b-wall',undefined,'af')
+  panel(-1,37.42,34.21,'sleepers',undefined,'f')
+  panel(-1,34.21,30.74,'b-damage',undefined,'bf')
   panel(1,45.68,43.18,'guide',undefined,'af')
   // A continuous register. Both sides share the same source column
   // at z=39.01, including its vertical perspective under entranceUV.
@@ -1579,8 +1601,8 @@ async function model(scene,preview,oilLamp) {
   panel(-1,19.21,17.61,'osiris',undefined,'bf')
   panel(1,25.24,19.45,'c-west',undefined,'af')
   panel(1,19.45,17.61,'rod',undefined,'bf')
-  panel(-1,16.85,11.34,'praise')
-  panel(-1,11.34,8.48,'d-east')
+  panel(-1,16.85,12.73,'praise',undefined,'af')
+  panel(-1,12.73,8.48,'d-east',undefined,'bf')
   panel(-1,8.48,7.48,'name',[.25,0,.76,1])
   // The silhouettes and the two red disks share a registered boundary.
   // Nearer the recess the photographs have no usable common edge.
@@ -1605,17 +1627,25 @@ async function model(scene,preview,oilLamp) {
     front('rock',-hallH,s*span,s*1.34,.08,-3.59)
     front('rock',-18.31,s*span,s*1.34,.08,-3.59)
     wall('rock',s*1.34,-hallH,-18.31,.08,-3.68)
-    const split=s<0?-23:-21.46
-    const name=s<0?'upper-h-descent':'upper-h-procession'
-    wall(s<0?'amduat':'upper-h-boat',s*span,-18.31,split,.25,[floor(-18.31),floor(split)],'wall',{cuts:s<0?'':'b'})
-    // The ceiling drops by 36 cm under KV12. Keep the same vertical
-    // registration on the two sides of the step and clip the hidden top.
-    const mid=(-25.34-split)/(-hallI-split)
-    const u=t=>s<0?t:1-t
-    wall(name,s*span,split,-25.34,.25,[floor(split),floor(-25.34)],'wall',
-      {uv:[u(0),0,u(mid),1],cuts:s<0?'':'a'})
-    wall(name,s*span,-25.34,-hallI,[-.11,-.35],[floor(-25.34),floor(-hallI)],'wall',
-      {uv:[u(mid),0,u(1),1],clipTop:.25})
+    // The banks of the Amduat belong to two different walls. Both are
+    // registered before cutting the streaming plates (tools/h_north.py).
+    // Carry each wall's UVs through the ceiling drop under KV12.
+    const run=(name,a,b)=>{
+      const part=(start,end,top,options={})=>
+        wall(name,s*span,start,end,top,[floor(start),floor(end)],'wall',options)
+      const step=-25.34
+      if(b>=step)return part(a,b,.25)
+      const mid=(step-a)/(b-a)
+      part(a,step,.25,{uv:s<0?[0,0,mid,1]:[1-mid,0,1,1]})
+      part(step,b,[-.11,-.35],{uv:s<0?[mid,0,1,1]:[0,0,1-mid,1],clipTop:.25})
+    }
+    if(s<0)run('upper-h-descent',-18.31,-hallI)
+    else{
+      const at=u=>mix(-hallI,-18.31,u/6010)
+      run('amduat',-18.31,at(3830))
+      run('upper-h-boat',at(3830),at(1770))
+      run('upper-h-procession',at(1770),-hallI)
+    }
     front('rock',-hallI,s*span,s*1.34,-1.77,-5.47)
     wall('rock',s*1.34,-hallI,-28.8,-1.77,-5.47)
     front('rock',-28.8,s*2.08,s*1.34,-1.77,-5.47)
@@ -1657,7 +1687,7 @@ async function model(scene,preview,oilLamp) {
     // Run the limestone continuously beneath the removable deck.
     const level=z=>floor(z)+(z>5.7?.004:.009)
     const side=start<=-33.83?(start<=-34.32?1.34:1.49):start<=-31.5?1.31:start<=0&&start>-F?span:2.09
-    if(start>-36.95)lid('rock',-side,side,start,end,level(start),level(end),'floor',{uv:[-side*.58,-start*.65,side*.58,-end*.65]})
+    if(start>-36.95)lid('rock',-side,side,start,end,level(start),level(end),'floor')
     for(let i=0;i<10;i++){
       const x=-.9+.2*i
       const span=2.45+.72*rnd()
@@ -1716,7 +1746,9 @@ async function model(scene,preview,oilLamp) {
   if(preview)await pause()
   const textures=await atlas
   await Promise.all([...batches].map(async ([batch,b])=>{
-    const key=['rim','grit','display'].includes(batch)?'rock':batch
+    // No atlas lookup or tile identity for the mineral shader or lamps.
+    // Their geometry still writes depth during the visibility probe.
+    const key=b.tint||batch==='rim'?null:batch
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.Float32BufferAttribute(b.pos,3))
     geometry.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2))
@@ -1725,21 +1757,23 @@ async function model(scene,preview,oilLamp) {
     geometry.setAttribute('baked',new T.Float32BufferAttribute(b.rgb,3))
     if(b.normals)geometry.setAttribute('normal',new T.Float32BufferAttribute(b.normals,3))
     geometry.setIndex(b.ix)
-    const map=b.tint?null:await textures.create(key)
+    const map=key?await textures.create(key):null
     if(batch==='upper-b-sun')neighbour.value=map
     const material=new T.ShaderMaterial({
       defines:b.normals?(batch==='rim'?{TRIM:1,LUMINAIRE:1}:{TRIM:1,WOOD:1}):{...(b.tint?{FRAGMENT:1}:{}),...(b.masonry?{MASONRY:1}:{}),...(batch==='upper-guide'?{REGISTERED:1}:{})},
-      uniforms:{surface:b.tint?stone:batch==='upper-b-sun'?neighbour:{value:map},limestone:b.tint?stone:limestone,neighbour,oilLamp,varnish:{value:key==='cedar'?1:0}},
+      uniforms:{surface:batch==='upper-b-sun'?neighbour:{value:map},limestone:b.tint?stone:limestone,neighbour,oilLamp,varnish:{value:key==='cedar'?1:0}},
       vertexShader,fragmentShader, side:T.DoubleSide
     })
     material.defines.KV9=1
+    if(batch==='rock')material.defines.BEDROCK=1
     if(batch==='j-lid')material.defines.COFFIN=1
     if(batch==='j-west')material.defines.REAR_BAYS=1
     const mesh=new T.Mesh(geometry,material)
-    mesh.name='KV9 · '+key
+    mesh.name='KV9 · '+batch
+    mesh.userData.detailKey=key
     mesh.userData.modern=batch==='rim'||batch==='display'||key==='planks'||key==='cedar'
     scene.add(mesh)
-    if(!b.tint)textures.defer(key,material.uniforms.surface)
+    if(key)textures.defer(key,material.uniforms.surface)
   }))
   return textures.finish(preview,loadStone)
 }

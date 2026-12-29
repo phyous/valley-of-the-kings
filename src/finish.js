@@ -4,7 +4,30 @@ import * as T from 'three'
 // Use constant sampler indices so the fragment shader runs on mobile Safari.
 export const slots=10
 const samples=Array.from({length:slots},(_,i)=>
-  `if (number == tileIds[${i}]) return reconstruct(closeTiles[${i}], local, dx, dy, size, feather[${i}], original);`).join('\n')
+  `if (number == tileIds[${i}]) return reconstruct(closeTiles[${i}], local, dx, dy, size, border, feather[${i}], original);`).join('\n')
+
+// Encode the whole neighbourhood once when residency changes. In left,
+// bottom, right, top order, +1 fades an edge and -1 fades only the corner
+// with the next edge. A missing edge already covers both its corners.
+export function tileFeather(ids,mask,columns,rows,repeat){
+  for(let slot=0;slot<ids.length;slot++){
+    const n=ids[slot]
+    if(n<0)continue
+    function missing(dx,dy){
+      let x=n%columns+dx,y=Math.floor(n/columns)+dy
+      // A clamped or mirrored photo ends on itself. Only ordinary repeat
+      // has another page beyond its perimeter.
+      if(repeat){x=(x+columns)%columns;y=(y+rows)%rows}
+      return x>=0&&x<columns&&y>=0&&y<rows&&!ids.includes(x+y*columns)
+    }
+    const left=missing(-1,0),bottom=missing(0,1),right=missing(1,0),top=missing(0,-1)
+    const k=slot*4
+    mask[k]=left?1:!bottom&&missing(-1,1)?-1:0
+    mask[k+1]=bottom?1:!right&&missing(1,1)?-1:0
+    mask[k+2]=right?1:!top&&missing(1,-1)?-1:0
+    mask[k+3]=top?1:!left&&missing(-1,-1)?-1:0
+  }
+}
 
 // UV addressing is identical for the feedback pass and the colour pass.
 // Textures are flipped by Three.js, but tile numbers count from the top.
@@ -83,7 +106,7 @@ vec3 restorePaint(vec3 ink,vec2 st){
 // Collapse the two positive Catmull-Rom weights into a linear tap.
 // The four tiny negative-lobe corner products are omitted. Normalise
 // the five remaining taps and bound overshoot close to painted strokes.
-vec4 reconstruct(sampler2D page,vec2 uv,vec2 dx,vec2 dy,vec2 size,vec4 fade,vec4 base){
+vec4 reconstruct(sampler2D page,vec2 uv,vec2 dx,vec2 dy,vec2 size,vec4 border,vec4 fade,vec4 base){
   vec4 raw=textureGrad(page,uv,dx,dy);
   vec2 span=vec2(length(dx*size),length(dy*size));
   float stepSize=max(span.x,span.y);
@@ -105,10 +128,10 @@ vec4 reconstruct(sampler2D page,vec2 uv,vec2 dx,vec2 dy,vec2 size,vec4 fade,vec4
     c/=w.x+w.y-w.x*w.y;
     value=mix(clamp(c,raw-.034,raw+.034),raw,smoothstep(.56,1.,stepSize));
   }
-  // Only feather borders with a missing neighbour. Never blur a join
-  // between two native tiles or along the outer edge of the photograph.
-  vec4 border=vec4(uv,1.-uv)*size.xyxy-12.;
-  vec4 edge=(1.-smoothstep(vec4(0.),vec4(68.),border))*fade;
+  // For a missing diagonal, the product of the adjacent edge weights
+  // matches the fade on both neighbours exactly along the shared joins.
+  vec4 weight=1.-smoothstep(vec4(0.),vec4(68.),border);
+  vec4 edge=weight*max(fade,-fade*weight.yzwx);
   return mix(value,base,max(max(edge.x,edge.y),max(edge.z,edge.w)));
 }
 vec4 readTile(sampler2D plate, vec2 coords){
@@ -121,7 +144,11 @@ vec4 readTile(sampler2D plate, vec2 coords){
   // The 12-pixel gutter, including real neighbours, supports anisotropic
   // mip filtering. Differentiate the continuous UV before wrapping it.
   vec2 size=plateSize.zw+24.;
-  vec2 local=(pixel-page*plateSize.zw+12.)/size;
+  vec2 offset=pixel-page*plateSize.zw;
+  // Exclude padding on a partial last row or column before flipping Y.
+  vec2 farEdge=min(plateSize.zw-offset,plateSize.xy*tileScale-pixel);
+  vec4 border=vec4(offset.x,farEdge.y,farEdge.x,offset.y);
+  vec2 local=(offset+12.)/size;
   local.y=1.-local.y;
   vec2 dx=dFdx(coords)*plateSize.xy*tileScale/size;
   vec2 dy=dFdy(coords)*plateSize.xy*tileScale/size;

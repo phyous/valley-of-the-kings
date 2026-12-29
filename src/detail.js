@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { finish, addressing, slots } from './finish.js'
+import { finish, addressing, slots, tileFeather } from './finish.js'
 import sizes from './detail.json'
 
 // A single tiny, depth-tested render tells us exactly which pieces of which
@@ -8,13 +8,15 @@ import sizes from './detail.json'
 const W=92,H=66
 const pairs=new Set(['king','incense','osiris','thoth','libate','jamb-l','jamb-r','sun-disc','h-sky'])
 const unpainted=new Set(['limestone','floor','wood','stair','rock','planks','cedar'])
-function probe(uniforms,id){
+function probe(uniforms,id,floor){
   return new T.ShaderMaterial({
     uniforms:{...uniforms,plateNumber:{value:id}},
     side:T.DoubleSide,
     vertexShader:`varying vec2 v;varying float depth;
+      ${floor?'attribute vec4 margins;varying float stone;':''}
       void main(){
         v=uv;
+        ${floor?'stone=margins.x;':''}
         vec4 p=modelViewMatrix*vec4(position,1.);
         depth=-p.z;
         gl_Position=projectionMatrix*p;
@@ -23,9 +25,10 @@ function probe(uniforms,id){
       varying vec2 v;
       varying float depth;
       uniform float plateNumber;
+      ${floor?'varying float stone;':''}
       void main(){
         float page=pageIndex(floor(pagePosition(v)/plateSize.zw));
-        gl_FragColor=vec4(plateNumber,page,min(255.,depth*20.),255.)/255.;
+        gl_FragColor=vec4(plateNumber${floor?'*stone':''},page,min(255.,depth*20.),255.)/255.;
       }`
   })
 }
@@ -69,11 +72,17 @@ export function detailLayer(room,id,renderer,compact){
     for(let node=mesh;node;node=node.parent)if(node.userData.period)return
     const mat=mesh.material
     const map=mat.uniforms?.surface?.value||mat.uniforms?.pigment?.value||mat.map
-    const key=id+'/'+(map?.name||mesh.name.split(' · ')[1])
-    const size=sizes[key]
+    // A display name is not a texture identifier. A null key explicitly
+    // marks an occluder with no UV-addressed photograph.
+    const name=mesh.userData.detailKey===undefined?(map?.name||mesh.name.split(' · ')[1]):mesh.userData.detailKey
+    const key=id+'/'+name
+    const size=name&&sizes[key]
     let plate=keys.get(key)
+    const wrap=map?.wrapS===T.MirroredRepeatWrapping?2:map?.wrapS===T.RepeatWrapping?1:0
+    if(size&&(!map||map.wrapS!==map.wrapT||plate&&plate.uniforms.wrapping.value!==wrap)){
+      throw Error('Missing map or inconsistent texture wrapping for '+key)
+    }
     if(size&&!plate){
-      const wrap=map.wrapS===T.MirroredRepeatWrapping?2:map.wrapS===T.RepeatWrapping?1:0
       const uniforms={
         plateSize:{value:new T.Vector4(...size)},wrapping:{value:wrap},
         closeTiles:{value:Array(slots).fill(null)},
@@ -97,10 +106,10 @@ export function detailLayer(room,id,renderer,compact){
     const u=plate?.uniforms||{plateSize:{value:new T.Vector4(1,1,1,1)},wrapping:{value:0}}
     // Reserve 255 for the always-resident stone and vector relief maps.
     const relief=mat.uniforms?.front?.value?.name==='front'&&mat.uniforms.side?.value?.name==='end'
-    // The granite has its own world-space material. It masks objects behind
-    // it, but its construction UVs must never request wall detail tiles.
-    const index=mat.defines?.FRAGMENT?0:relief?255:plate?.index||0
-    const copy=new T.Mesh(mesh.geometry,probe({plateSize:u.plateSize,wrapping:u.wrapping},index))
+    const index=relief?255:plate?.index||0
+    // The rock batch also contains plaster infills (margins.x == 0).
+    // They still occlude the wall behind them but need no floor pages.
+    const copy=new T.Mesh(mesh.geometry,probe({plateSize:u.plateSize,wrapping:u.wrapping},index,mat.defines?.BEDROCK))
     copy.matrixAutoUpdate=false
     copy.matrix.copy(mesh.matrixWorld)
     feedback.add(copy)
@@ -125,16 +134,15 @@ export function detailLayer(room,id,renderer,compact){
       u.tileIds.value[page.slot]=page.number
       u.detailed.value=true
       u.tileScale.value=page.medium ? .5 : 1
-      const columns=page.medium?Math.ceil(page.plate.cols/2):page.plate.cols
-      const rows=page.medium?Math.ceil(page.plate.rows/2):page.plate.rows
-      const x=page.number%columns,y=Math.floor(page.number/columns)
-      const missing=n=>!wanted.some(q=>q.plate===page.plate&&q.number===n&&cache.has(q.url))
-      u.feather.value.set([x>0&&missing(page.number-1),y<rows-1&&missing(page.number+columns),
-        x<columns-1&&missing(page.number+1),y>0&&missing(page.number-columns)],page.slot*4)
       loaded++
       shown.add(key)
       if(id!=='kv62'&&!unpainted.has(page.plate.name))loadField(page.plate,'plaster','grounds/'+key+'.webp'+import.meta.env.VITE_DATASET)
       if(id==='kv9'&&pairs.has(page.plate.name))loadField(page.plate,'parallax','parallax/'+page.plate.name+'.png')
+    }
+    for(const key of shown){
+      const {uniforms:u,cols,rows}=keys.get(key)
+      const scale=u.tileScale.value
+      tileFeather(u.tileIds.value,u.feather.value,Math.ceil(cols*scale),Math.ceil(rows*scale),u.wrapping.value===1)
     }
     canvas.dataset.parallax=[...shown].filter(key=>keys.get(key).uniforms.hasParallax.value).join(' ')
     canvas.dataset.detail=[...shown].join(' ')
@@ -290,7 +298,7 @@ export function detailLayer(room,id,renderer,compact){
     source(camera){
       const ray=new T.Raycaster(camera.position,camera.getWorldDirection(new T.Vector3()))
       const objects=[]
-      scene.traverseVisible(mesh=>{if(mesh.userData.plate)objects.push(mesh)})
+      scene.traverseVisible(mesh=>{if(mesh.userData.plate||mesh.userData.detailKey===null)objects.push(mesh)})
       return ray.intersectObjects(objects,false)[0]?.object.userData.plate
     },
     era(ancient){

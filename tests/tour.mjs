@@ -72,7 +72,7 @@ async function tour(mobile) {
   await click('#audio')
   assert.equal(await page.locator('#audio').getAttribute('aria-pressed'),'true')
   await click('#audio')
-  for (const [id,title,n] of [['kv9','Ramesses',72],['kv17','Seti I',46],['kv62','Tutankhamun',50]]) {
+  for (const [id,title,n] of [['kv9','Ramesses',73],['kv17','Seti I',46],['kv62','Tutankhamun',50]]) {
     if(id!=='kv9')await destination(id,title)
     await page.waitForSelector('#world[data-lit]')
     assert.equal(await page.locator('#world').getAttribute('data-lit'),({kv9:'92/92',kv17:'23/23',kv62:'19/19'})[id])
