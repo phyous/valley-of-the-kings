@@ -14,6 +14,7 @@ try{
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  if(process.env.NO_WORKER)await page.addInitScript(()=>Object.defineProperty(window,'Worker',{value:undefined}))
   await page.addInitScript(()=>{
     const data=window.arrival={progress:[],uploads:0,frames:[],reopened:false}
     new MutationObserver(()=>{

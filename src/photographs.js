@@ -28,11 +28,12 @@ function decode(blob,flip){
   })
 }
 
-async function unpack(map,blob,flip){
-  const bitmap=await decode(blob,flip)
-  map.flipY=!bitmap&&flip
-  if(bitmap)map.image=bitmap
-  else{
+// When workers or ImageBitmap are unavailable, even assigning image.src
+// can start decoding. Keep simultaneous fetches from decoding in a burst.
+let fallbackSlot=Promise.resolve()
+function decodeInPage(map,blob){
+  const job=fallbackSlot.then(async()=>{
+    await new Promise(resolve=>requestAnimationFrame(resolve))
     const src=URL.createObjectURL(blob)
     try{
       const image=new Image()
@@ -40,7 +41,17 @@ async function unpack(map,blob,flip){
       await image.decode()
       map.image=image
     }finally{URL.revokeObjectURL(src)}
-  }
+  })
+  // Let the original caller handle failures without blocking later photos.
+  fallbackSlot=job.catch(()=>{})
+  return job
+}
+
+async function unpack(map,blob,flip){
+  const bitmap=await decode(blob,flip)
+  map.flipY=!bitmap&&flip
+  if(bitmap)map.image=bitmap
+  else await decodeInPage(map,blob)
   map.needsUpdate=true
 }
 
