@@ -142,14 +142,23 @@ void rig(string id){
     lamp(s*6.06f,-4.31f,z,2.2f,.92f);
     lamp(s*2.72f,-4.38f,z,1.8f,.81f);
    }
-   for(float z:{-42.49f,-43.67f,-44.68f}){
-    lamp(s*1.04f,-5.16f,z,1.40f,.72f);
+   // Diffusers beside the cast and along the painted bays. Several
+   // samples give the breaks in the lid a soft shadow on the board.
+   for(int i=0;i<12;i++){
+    float f=(i+.5f)/12;
+    lamp(s*1.045f,-5.25f,-42.06f-3.37f*f,.53f,.60f);
+    lamp(s*(2.56f+3.76f*f),-4.30f,-42.45f,.47f,.95f);
    }
+   // A broad return from the vault.
+   for(int i=0;i<5;i++)lamp(s*(.35f+.37f*i),-2.12f,-39.1f-.31f*i,.32f,1.65f,false);
+   lamp(s*.65f,-4.58f,-46.08f,2.98f,1.16f);
    lamp(s*1.13f,-5.58f,-35.24f,1.51f,.70f);
    lamp(s*.81f,-5.92f,-44.61f,2.95f,.94f);
    lamp(s*1.72f,.24f,-6.68f,1.88f);
    lamp(s*.93f,3.32f,46.09f,8.f,1.14f,false,{.81f,.91f,1.06f});
   }
+  // Oblique light from the two heads beside the south pier only.
+  for(int i=0;i<4;i++)lamp(-1.01f,-3.56f-i*.068f,-42.91f-i*.032f,2.94f,.76f,false);
  }else if(id=="kv17"){
   for(float s:{-1.f,1.f}){
    for(float x:{-.81f,2.f})for(float z:{1.20f,-1.42f}){
@@ -270,7 +279,7 @@ int main(int argc,char **argv){
   V colour=id=="kv62"?V{.724f,.532f,.297f}:V{.71f,.608f,.497f};
   // The wood is below handrail height. Reflecting the centre of the roof
   // as timber would reintroduce a darker band in the diffuse field.
-  if(!ancient&&id=="kv9"&&abs(p.x)<1.08&&p.y<ground(p.z)+1.1f)colour={.35f,.194f,.104f};
+  if(!ancient&&id=="kv9"&&p.z>-38.30f&&abs(p.x)<1.08&&p.y<ground(p.z)+1.1f)colour={.35f,.194f,.104f};
   if(id=="kv17"&&p.y>3.03)colour={.184f,.228f,.326f};
   reflectance.push_back(colour);
  }

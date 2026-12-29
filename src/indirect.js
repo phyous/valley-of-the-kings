@@ -109,6 +109,15 @@ export const surfaceResponse=`
     float fade=(1.-study)*(1.-smoothstep(3.4,8.,eyeDistance));
     vec3 slope=tangent*(field.r-.5)+bitangent*(field.g-.5);
     vec3 normalRaised=normalize(N+slope*fade*(.165*fig+1.2*kindStone));
+    #if defined(KV9) && defined(FRAGMENT)
+      // Let the side light catch the same mineral texture as the colour.
+      // Derivatives of the continuous surface avoid a UV seam on a bevel.
+      vec3 dx=dFdx(p),dy=dFdy(p);
+      vec3 across=cross(dy,N),along=cross(N,dx);
+      float height=(broad+.39*chips)*mix(.004,.012,cut)*amplitude;
+      vec3 tilt=(across*dFdx(height)+along*dFdy(height))/max(dot(dx,across),1e-8);
+      normalRaised=normalize(N-tilt*inversesqrt(1.+3.*dot(tilt,tilt)));
+    #endif
     float rough=clamp(.78-.33*wood+.12*(field.b-.48),.37,.88);
     float NoV=clamp(dot(normalRaised,V),.03,1.);
     float NoL=max(dot(normalRaised,L),0.);
@@ -135,6 +144,27 @@ export const surfaceResponse=`
     weight=mix(weight,.36,kindStone);
     weight*=1.-.68*study;
     if(surfaceClass>2.5)weight=0.;
+    #if defined(KV9) && !defined(TRIM)
+      // J opens into a high vault. Keep reflected fill in the foreground,
+      // letting the raking lights pick out the recess and the cut floor.
+      float chamber=smoothstep(34.4,36.9,-p.z)*(1.-.82*study);
+      weight=mix(weight,.84,chamber);
+      #ifdef FRAGMENT
+        radiance+=pigment*vec3(.082,.079,.076)*AO*(.66+.34*N.y);
+        // Let the inclined faces of granite fall away from the key.
+        radiance*=.67+.41*max(0.,dot(N,normalize(vec3(.51,.78,.34))));
+      #endif
+      #ifdef COFFIN
+        // Neutral light on the conserved stone, warm on the wall behind.
+        float stone=smoothstep(-46.,-44.6,p.z);
+        radiance*=mix(vec3(1.09,1.07,1.045),vec3(1.45,1.75,2.27),stone);
+      #endif
+      #ifdef REAR_BAYS
+        // The fronts of the two piers face away from the illuminated cut.
+        float piers=step(1.239,abs(p.x))*step(abs(p.x),2.391)*step(.96,N.z);
+        radiance*=mix(vec3(1.),vec3(.58,.65,.77),piers);
+      #endif
+    #endif
     if(ancient<.5){
       roomLight=mix(roomLight,radiance,weight*fixedLight);
       roomLight*=1.+clamp(rake,-.4,.4)*kindStone*.49;

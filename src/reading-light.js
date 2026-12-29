@@ -91,6 +91,10 @@ export function readingLight(scene,id){
             float side=abs(dot(plane,normalize(lampOffset)));
             float pool=exp(-7.6*angle)*nearWall;
             float wash=(.112*nearWall+.53*pool)*(.37+.63*side);
+            #if defined(KV9) && defined(FRAGMENT)
+              // Preserve shadows beneath the lid and between the blocks.
+              wash*=.41;
+            #endif
             float shade=inside*(1.-.74*pool);
             roomLight*=1.-shade*mix(vec3(.23,.205,.16),vec3(.385,.34,.255),ancient);
             roomLight+=inside*clay*vec3(1.12,.815,.51)*wash*(1.-.41*ancient)*max(vec3(0.),1.-roomLight);

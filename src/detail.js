@@ -97,7 +97,10 @@ export function detailLayer(room,id,renderer,compact){
     const u=plate?.uniforms||{plateSize:{value:new T.Vector4(1,1,1,1)},wrapping:{value:0}}
     // Reserve 255 for the always-resident stone and vector relief maps.
     const relief=mat.uniforms?.front?.value?.name==='front'&&mat.uniforms.side?.value?.name==='end'
-    const copy=new T.Mesh(mesh.geometry,probe({plateSize:u.plateSize,wrapping:u.wrapping},relief?255:plate?.index||0))
+    // The granite has its own world-space material. It masks objects behind
+    // it, but its construction UVs must never request wall detail tiles.
+    const index=mat.defines?.FRAGMENT?0:relief?255:plate?.index||0
+    const copy=new T.Mesh(mesh.geometry,probe({plateSize:u.plateSize,wrapping:u.wrapping},index))
     copy.matrixAutoUpdate=false
     copy.matrix.copy(mesh.matrixWorld)
     feedback.add(copy)
@@ -222,7 +225,9 @@ export function detailLayer(room,id,renderer,compact){
       const plate=plates[data[4*i]]
       if(!plate&&data[4*i]!==255)continue
       const depth=data[4*i+2]/20
-      if(!studying&&depth>4.2*(id==='kv9'?Math.max(1,zoom):1))continue
+      // The visitor rail keeps the lid and the pilasters about 6 m away.
+      const distance=plate?.name.startsWith('j-')?7.1:4.2
+      if(!studying&&depth>distance*(id==='kv9'?Math.max(1,zoom):1))continue
       const u=(i%W+.5)/W,v=(Math.floor(i/W)+.5)/H
       // A short card leaves real wall visible above and below it.
       if(cover&&u*innerWidth>cover.left&&u*innerWidth<cover.right&&

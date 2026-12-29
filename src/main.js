@@ -558,6 +558,7 @@ function openReading(i,keepZoom=false){
     previousFocus=document.activeElement
   }
   panel.dataset.address='#'+id+'/'+slug(p)
+  sound.reading(true)
   setLink(panel.dataset.address)
   if(!seen.has(id+p.title)){
     seen.add(id+p.title)
@@ -647,6 +648,7 @@ function closeReading(updateLink=true){
   $('#photo').close()
   clearInput()
   panel.hidden=true
+  sound.reading(false)
   panel.after($('#eras'))
   $('#compare').before($('#lightMode'))
   english.move()
@@ -754,7 +756,7 @@ function controls(){
   $('#audio').onclick=()=>{
     const on=sound.toggle(),b=$('#audio')
     b.innerHTML=icon(on?'sound':'mute')
-    b.title=on?'Turn sound off':'Turn sound on'
+    b.title=on?'Mute music and sound':'Play music and sound'
     b.setAttribute('aria-label',b.title)
     b.setAttribute('aria-pressed',String(on))
   }

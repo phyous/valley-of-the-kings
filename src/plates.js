@@ -64,7 +64,7 @@ export async function plates(scene){
       }
     }
   }
-  function finish(preview){
+  function finish(preview,onUpgrade){
     image?.dispose()
     const entrances=['upper-re','upper-guide','upper-b-sky','upper-b-script','upper-b-wall','upper-b-sun','upper-post','upper-lintel','upper-cartouche','upper-wing']
     const rank=({key})=>{
@@ -74,7 +74,10 @@ export async function plates(scene){
     queue.sort((a,b)=>rank(a)-rank(b))
     let loading
     function upgrade(){
-      if(!loading)loading=Promise.all(Array.from({length:4},worker))
+      if(!loading){
+        onUpgrade?.()
+        loading=Promise.all(Array.from({length:4},worker))
+      }
       return loading
     }
     if(!preview)upgrade()

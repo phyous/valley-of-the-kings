@@ -1,6 +1,23 @@
-// Synthesised wind and footfalls only. Audio begins on an explicit gesture.
+// Wind, footsteps and a single continuous score share the visitor's mute switch.
 export function soundscape(){
   let ctx, master, wind, filter, buffer, outside=false, enabled=false, stride=0
+  let music,loading,reading=false,sleep
+  function mix(){
+    if(music)music.gain.setTargetAtTime(reading?.36:outside?.46:.68,ctx.currentTime,.82)
+  }
+  async function playScore(){
+    const response=await fetch(import.meta.env.BASE_URL+'music/light-in-the-valley.mp3')
+    if(!response.ok)throw Error(response.status)
+    const track=await ctx.decodeAudioData(await response.arrayBuffer())
+    const source=ctx.createBufferSource()
+    source.buffer=track
+    source.loop=true
+    music=ctx.createGain()
+    music.gain.value=0
+    source.connect(music).connect(master)
+    source.start()
+    mix()
+  }
   function start(){
     ctx=new AudioContext()
     master=ctx.createGain()
@@ -26,6 +43,7 @@ export function soundscape(){
     if(!ctx)return
     wind.gain.setTargetAtTime(outside?.24:.082,ctx.currentTime,.5)
     filter.frequency.setTargetAtTime(outside?580:205,ctx.currentTime,.5)
+    mix()
   }
   function foot(distance){
     if(!enabled)return
@@ -41,13 +59,23 @@ export function soundscape(){
     s.connect(low).connect(g).connect(master)
     s.start(t,Math.random()*4,.31)
   }
-  return {change,foot,toggle(){
+  return {change,foot,reading(on){
+    reading=on
+    mix()
+  },toggle(){
     if(!ctx)start()
-    ctx.resume()
+    clearTimeout(sleep)
     enabled=!enabled
+    if(enabled){
+      ctx.resume()
+      // Keep the wind and steps available on a slow or failed download.
+      loading??=playScore().catch(()=>{loading=null})
+    }else sleep=setTimeout(()=>ctx.suspend(),560)
     master.gain.setTargetAtTime(enabled?.58:0,ctx.currentTime,.085)
     return enabled
   },pause(paused){
-    if(ctx&&enabled){if(paused)ctx.suspend();else ctx.resume()}
+    if(!ctx)return
+    if(paused)ctx.suspend()
+    else if(enabled)ctx.resume()
   }}
 }

@@ -882,8 +882,8 @@ const vertexShader = /* glsl */`
     varying vec4 edges;
   #endif
   #ifdef FRAGMENT
-    attribute vec3 stoneTint;
-    varying vec3 tint;
+    attribute vec4 stoneTint;
+    varying vec4 tint;
   #endif
   attribute vec3 baked;
   void main(){
@@ -912,7 +912,12 @@ const fragmentShader = /* glsl */`
     uniform sampler2D neighbour;
   #endif
   #ifdef FRAGMENT
-    varying vec3 tint;
+    varying vec4 tint;
+    // Four crops of unlettered stone, with their own mip aprons.
+    float grainAt(vec2 tile,vec2 p){
+      vec2 uv=.5*tile+.0078125+.484375*fract(p);
+      return textureGrad(limestone,uv,.484375*dFdx(p),.484375*dFdy(p)).r-.502;
+    }
   #endif
   uniform float varnish, oilLamp;
   varying vec2 tex;
@@ -921,7 +926,15 @@ const fragmentShader = /* glsl */`
     varying vec3 trimNormal;
   #endif
   void main(){
-    vec3 c=texture2D(surface,tex).rgb;
+    #ifdef FRAGMENT
+      vec3 c;
+      #ifdef PAINTED_SURFACE
+        captureBalance=vec3(1.);
+        reliefSlope=vec2(0.);
+      #endif
+    #else
+      vec3 c=texture2D(surface,tex).rgb;
+    #endif
     #ifdef TRIM
       vec3 n=normalize(trimNormal);
     #else
@@ -958,14 +971,32 @@ const fragmentShader = /* glsl */`
       #endif
     #endif
     #ifdef FRAGMENT
-      // Grain follows the stone in metres, including the broken returns.
+      // Align the bedding across the cut floor, its lip and the pit.
+      // Blend projections on the bevels. The second scale breaks up the
+      // repetition of the stone and is fixed to the same world position.
       vec3 weights=n*n;
-      vec3 local=wp*1.53;
-      vec3 mineral=weights.x*texture2D(limestone,local.zy).rgb
-                  +weights.y*texture2D(limestone,local.xz).rgb
-                  +weights.z*texture2D(limestone,local.xy).rgb;
-      vec3 flecks=texture2D(limestone,local.xz*2.11+local.yy).rgb;
-      c=(vec3(.058,.055,.047)+mineral*.78+flecks*.14)*tint;
+      weights*=weights;
+      weights/=dot(weights,vec3(1.));
+      float cut=step(2.5,tint.a)*(1.-step(3.5,tint.a));
+      vec2 tile=vec2(step(1.5,tint.a),0.);
+      vec3 local=wp*mix(vec3(.77,.47,.76),vec3(.49,.89,.55),cut);
+      local+=.074*sin(local.zxy*3.7+local.yzx*1.4);
+      vec2 top=mix(tile,vec2(0.,1.),cut),side=mix(tile,vec2(1.),cut);
+      float broad=weights.x*grainAt(side,local.zy)
+                 +weights.y*grainAt(top,local.xz)
+                 +weights.z*grainAt(side,local.xy);
+      vec3 fine=wp*vec3(1.48,1.29,1.45);
+      mat2 twist=mat2(.91,.41,-.41,.91);
+      vec2 grain=vec2(0.,cut);
+      float chips=weights.x*grainAt(grain,twist*fine.zy)
+                 +weights.y*grainAt(grain,twist*fine.xz)
+                 +weights.z*grainAt(grain,twist*fine.xy);
+      float amplitude=tint.a<.5?.22:1.;
+      c=tint.rgb*max(.22,1.+amplitude*(broad*(1.82-.69*cut)+chips*(1.04+.32*cut)));
+      if(tint.a>3.5){
+        float timber=wp.y+.013*sin(wp.z*6.+wp.x*3.)+.002*chips;
+        c=tint.rgb*(1.+chips*.51+.064*sin(timber*430.)+.038*cos(timber*182.));
+      }
       #ifdef PAINTED_SURFACE
         photograph=c;
       #endif
@@ -1015,6 +1046,7 @@ const fragmentShader = /* glsl */`
       vec3 housing=irradiance*reflectance+vec3(.13,.098,.061)*grazing;
       vec3 diffuser=irradiance*(.84+.16*abs(dot(n,v)));
       c=mix(housing,diffuser,smoothstep(.17,.29,irradiance.r));
+      if(wp.z < -37.)c+=smoothstep(.35,.92,irradiance.r)*vec3(2.,1.77,1.25);
     #endif
     c*=.99;
     c-=min(c*.16,vec3(.009));
@@ -1116,6 +1148,20 @@ function light(x,y,z,type){
 // contact shadows sit on vertices so a phone can render each plate in one draw.
 async function model(scene,preview,oilLamp) {
   const atlas=plates(scene)
+  // The exterior gate preview needs neither the granite nor its upload.
+  // Until it arrives use neutral grey so missing grain cannot black out J.
+  const fallback=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1)
+  fallback.needsUpdate=true
+  const stone={value:fallback}
+  function loadStone(){
+    new T.TextureLoader().load(new URL('./chamber-stone.webp',import.meta.url).href,map=>{
+      map.flipY=false
+      map.anisotropy=4
+      stone.value=map
+      fallback.dispose()
+      scene.userData.refresh=true
+    })
+  }
   const limestone={value:new T.TextureLoader().load(import.meta.env.BASE_URL+'kv62/limestone.webp',map=>{
     map.colorSpace=T.SRGBColorSpace
     map.wrapS=map.wrapT=T.MirroredRepeatWrapping
@@ -1674,25 +1720,28 @@ async function model(scene,preview,oilLamp) {
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.Float32BufferAttribute(b.pos,3))
     geometry.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2))
-    if(b.tint)geometry.setAttribute('stoneTint',new T.Float32BufferAttribute(b.tint,3))
+    if(b.tint)geometry.setAttribute('stoneTint',new T.Float32BufferAttribute(b.tint,4))
     if(b.masonry)geometry.setAttribute('margins',new T.Float32BufferAttribute(b.margins,4))
     geometry.setAttribute('baked',new T.Float32BufferAttribute(b.rgb,3))
     if(b.normals)geometry.setAttribute('normal',new T.Float32BufferAttribute(b.normals,3))
     geometry.setIndex(b.ix)
-    const map=await textures.create(key)
+    const map=b.tint?null:await textures.create(key)
     if(batch==='upper-b-sun')neighbour.value=map
     const material=new T.ShaderMaterial({
       defines:b.normals?(batch==='rim'?{TRIM:1,LUMINAIRE:1}:{TRIM:1,WOOD:1}):{...(b.tint?{FRAGMENT:1}:{}),...(b.masonry?{MASONRY:1}:{}),...(batch==='upper-guide'?{REGISTERED:1}:{})},
-      uniforms:{surface:batch==='upper-b-sun'?neighbour:{value:map},limestone,neighbour,oilLamp,varnish:{value:key==='cedar'?1:0}},
+      uniforms:{surface:b.tint?stone:batch==='upper-b-sun'?neighbour:{value:map},limestone:b.tint?stone:limestone,neighbour,oilLamp,varnish:{value:key==='cedar'?1:0}},
       vertexShader,fragmentShader, side:T.DoubleSide
     })
+    material.defines.KV9=1
+    if(batch==='j-lid')material.defines.COFFIN=1
+    if(batch==='j-west')material.defines.REAR_BAYS=1
     const mesh=new T.Mesh(geometry,material)
     mesh.name='KV9 · '+key
     mesh.userData.modern=batch==='rim'||batch==='display'||key==='planks'||key==='cedar'
     scene.add(mesh)
-    textures.defer(key,material.uniforms.surface)
+    if(!b.tint)textures.defer(key,material.uniforms.surface)
   }))
-  return textures.finish(preview)
+  return textures.finish(preview,loadStone)
 }
 
 export async function createRoom(preview=false){
