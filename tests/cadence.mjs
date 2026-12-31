@@ -31,6 +31,37 @@ for(let i=0,t=0;i<80;i++)screen.sample(Math.round(t+=1000/60),true)
 assert(Math.abs(screen.interval-16.7)<.5&&!screen.skip(1000,992))
 run(screen,120,600,5)
 assert(screen.interval<10,'Notice 120 Hz even while every callback draws')
+// One phone went back and forth between 120 and 60 Hz: 8, 17, 8, 17 ms.
+screen=display()
+{
+  let t=1000,drawn=0
+  const kept=[]
+  for(let i=0;i<400;i++){
+    t+=i%3?8.3:16.7
+    screen.sample(t,true)
+    if(screen.skip(t,drawn))continue
+    if(i>60)kept.push(t-drawn)
+    drawn=t
+  }
+  assert(kept.every(ms=>ms>=12.5&&ms<=25.1),'A mixed display must not show frames 8 ms apart')
+}
+// A 60 Hz phone with a late frame now and then: 33 ms, or 25 and then 8 to
+// catch up. Every callback is still wanted.
+for(const [late,catchUp] of [[25,8.3],[26,7.3],[33.3,16.7],[24,9.3]]){
+  screen=display()
+  let t=1000,drawn=1000,skipped=0
+  for(let i=0;i<600;i++){
+    t+=i%4===1?late:i%4===2?catchUp:16.7
+    screen.sample(Math.round(t),true)
+    if(screen.skip(Math.round(t),drawn))skipped++
+    else drawn=Math.round(t)
+  }
+  assert.equal(skipped,0,'A good frame was dropped after a late one of '+late+' ms')
+}
+// A steady 90 Hz display keeps every frame.
+screen=display()
+for(let i=0,t=0;i<80;i++)screen.sample(t+=1000/90,true)
+assert(!screen.skip(1000,989))
 screen=display()
 for(let i=0,t=0;i<80;i++)screen.sample(t+=1000/30,true)
 assert(screen.interval>30&&!screen.skip(5000,4967))

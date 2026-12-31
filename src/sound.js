@@ -19,6 +19,9 @@ export function soundscape(){
     mix()
   }
   function start(){
+    // Mix with whatever the visitor already listens to, and stay silent when
+    // the phone is switched to silent.
+    if(navigator.audioSession)navigator.audioSession.type='ambient'
     ctx=new AudioContext()
     master=ctx.createGain()
     master.gain.value=0
@@ -59,10 +62,12 @@ export function soundscape(){
     s.connect(low).connect(g).connect(master)
     s.start(t,Math.random()*4,.31)
   }
-  return {change,foot,reading(on){
+  return {change,foot,get live(){return enabled&&ctx.state==='running'},reading(on){
     reading=on
     mix()
-  },toggle(){
+  },resume(){
+    if(enabled)ctx.resume()
+  },toggle(slowly=false){
     if(!ctx)start()
     clearTimeout(sleep)
     enabled=!enabled
@@ -71,7 +76,7 @@ export function soundscape(){
       // Keep the wind and steps available on a slow or failed download.
       loading??=playScore().catch(()=>{loading=null})
     }else sleep=setTimeout(()=>ctx.suspend(),560)
-    master.gain.setTargetAtTime(enabled?.58:0,ctx.currentTime,.085)
+    master.gain.setTargetAtTime(enabled?.58:0,ctx.currentTime,slowly?1.3:.085)
     return enabled
   },pause(paused){
     if(!ctx)return

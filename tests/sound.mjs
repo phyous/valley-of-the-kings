@@ -44,11 +44,25 @@ try{
   const mix=()=>page.evaluate(()=>window.mixState())
   await page.goto(site+'#kv9',{waitUntil:'domcontentloaded'})
   await page.waitForSelector('#load',{state:'hidden'})
+  // On by default, but a browser stays silent until the visitor touches the
+  // page. Until then the speaker offers to start it.
+  assert.equal(await page.getAttribute('#audio','title'),'Play music and sound')
   assert.equal(requests.length,0)
   assert.equal((await mix()).count,0)
   await page.click('#audio')
+  assert.equal(await page.getAttribute('#audio','title'),'Mute music and sound')
+  await page.click('#audio')
+  assert.equal(await page.getAttribute('#audio','aria-pressed'),'false')
+  // Muted once, it stays silent on the next visit.
+  await page.reload({waitUntil:'domcontentloaded'})
+  await page.waitForSelector('#load',{state:'hidden'})
+  await page.mouse.click(400,300)
+  assert.equal((await mix()).count,0,'The choice is forgotten')
+  requests.length=0
   await page.click('#audio')
   await page.click('#audio')
+  await page.click('#audio')
+  assert.equal(requests.length,1)
   release()
   await page.waitForFunction(()=>window.mixState().state==='running')
   const walk=await mix()
@@ -67,6 +81,28 @@ try{
   assert.deepEqual(await mix(),walk)
   assert.equal(walk.count,2)
   assert.equal(requests.length,1)
+  // A new visitor: the first tap anywhere starts it, once, and slowly.
+  const fresh=await browser.newPage()
+  let downloads=0
+  fresh.on('request',r=>{if(/\.mp3/.test(r.url()))downloads++})
+  await fresh.addInitScript(()=>{
+    const make=window.AudioContext
+    window.contexts=[]
+    window.AudioContext=class extends make{constructor(...a){super(...a);window.contexts.push(this)}}
+  })
+  await fresh.goto(site+'#kv9',{waitUntil:'domcontentloaded'})
+  await fresh.waitForSelector('#load',{state:'hidden'})
+  assert.equal(await fresh.evaluate(()=>window.contexts.length),0)
+  await fresh.mouse.click(400,300)
+  await fresh.waitForFunction(()=>window.contexts[0]?.state==='running',null,{timeout:8000})
+  await fresh.keyboard.press('w')
+  await fresh.mouse.click(420,300)
+  assert.equal(await fresh.evaluate(()=>window.contexts.length),1)
+  assert.equal(downloads,1)
+  assert.equal(await fresh.getAttribute('#audio','aria-pressed'),'true')
+  await fresh.click('#audio')
+  await fresh.waitForFunction(()=>window.contexts[0].state==='suspended')
+  await fresh.close()
   assert.deepEqual(errors,[])
   console.log(engine.name(),walk.seconds,'s loop, one download, shared mute, reading fade and resume passed')
 }finally{

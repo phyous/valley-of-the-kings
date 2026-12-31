@@ -86,7 +86,7 @@ em{height:16px;width:1px;background:var(--edge);margin-inline:8px}
 }
 #reading,#modal,#load{z-index:6}
 #reading{display:flex;justify-content:flex-end;align-items:center;padding:var(--pad);padding-left:0;background:linear-gradient(90deg,#10090414 55%,#130b0469);pointer-events:auto}
-#reading aside,#modal section{border-radius:20px;color:#fdf4de;border:1px solid #d1b48455;box-shadow:0 20px 80px #07040168;background:linear-gradient(145deg,#2c2119f5,#150f0bf7 74%);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);max-height:100%;overflow:auto;scrollbar-color:#b4946399 transparent;scrollbar-width:thin;user-select:text}
+#reading aside,#modal section{border-radius:20px;color:#fdf4de;border:1px solid #d1b48455;box-shadow:0 20px 80px #07040168;background:linear-gradient(145deg,#2c2119f5,#150f0bf7 74%);max-height:100%;overflow:auto;scrollbar-color:#b4946399 transparent;scrollbar-width:thin;user-select:text}
 #reading aside{width:min(410px,43vw);padding:clamp(23px,2.2vw,36px)}
 .split{justify-content:space-between;gap:12px}
 .close{width:36px;height:36px}
@@ -804,3 +804,15 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
 .hd-pack button{min-height:42px;padding:9px 16px;border:1px solid var(--edge);border-radius:30px;font-weight:700}
 .hd-pack button:first-child{background:var(--gold);color:var(--ink)}
 .hd-pack button:disabled{opacity:.6;cursor:wait}
+
+/* A phone redraws the scene sixty times a second. Each blurred button and each
+   filtered shadow over it costs another pass over the picture, every time, and
+   none of it shows at this size. Keep the look with plain colour and shadows
+   that are painted once. */
+@media(pointer:coarse){
+  .glass,#modal{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .glass{background:rgba(30,21,13,.74)}
+  .mark,.phrase,#aim,.identity img,#location{filter:none}
+  #location{text-shadow:0 1px 3px #140a00b8,0 2px 14px #140a00a0}
+  #modal{background:#110b05c7}
+}

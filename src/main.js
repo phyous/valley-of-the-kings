@@ -15,7 +15,7 @@ import { bowls } from './bowls.js'
 import { dust } from './particles.js'
 import { contactLight } from './contact.js'
 import { stillFrame } from './still.js'
-import { collect } from './readback.js'
+import { collect, contextLost } from './readback.js'
 import { display, governor } from './cadence.js'
 import { setProgress, finishLoading, resetLoading, failLoading } from './loading.js'
 import { drain, forgetHandles, restorePhotographs } from './photographs.js'
@@ -37,12 +37,13 @@ const compact=touch||navigator.deviceMemory<=4
 const picture=stillFrame(renderer)
 const seen=new Set()
 const lightNames=['Warm','Daylight','Torch']
-let enhanced=true,air=!reduced,lightMode=lightNames.indexOf('Warm'),showPins=true
+let enhanced=true,air=!reduced,music=true,lightMode=lightNames.indexOf('Torch'),showPins=true
 try{
   for(const key of JSON.parse(localStorage.getItem('kings-stories')||'[]'))seen.add(key)
   showPins=localStorage.getItem('kings-pins')!=='off'
   enhanced=localStorage.getItem('kings-enhance')!=='off'
   air=!reduced&&localStorage.getItem('kings-air')!=='off'
+  music=localStorage.getItem('kings-sound')!=='off'
 }catch{}
 function store(key,value){
   try{localStorage.setItem('kings-'+key,value)}catch{}
@@ -852,13 +853,32 @@ function controls(){
   $('#explain').onclick=()=>interact()
   $('#prev').onclick=()=>step(-1)
   $('#next').onclick=()=>step(1)
-  $('#audio').onclick=()=>{
-    const on=sound.toggle(),b=$('#audio')
+  function audible(on){
+    const b=$('#audio')
     b.innerHTML=icon(on?'sound':'mute')
-    b.title=on?'Mute music and sound':'Play music and sound'
+    b.title=on&&playing?'Mute music and sound':'Play music and sound'
     b.setAttribute('aria-label',b.title)
-    b.setAttribute('aria-pressed',String(on))
+    b.setAttribute('aria-pressed',String(on&&playing))
   }
+  // The music belongs to the visit. Browsers stay silent until the first tap
+  // or key, so begin there. Whoever mutes it once finds it muted next time.
+  let playing=false
+  audible(music)
+  $('#audio').onclick=()=>{
+    // Still silent, so whoever taps the speaker wants to hear it.
+    music=!playing
+    store('sound',music?'on':'off')
+    if(music!==playing)playing=sound.toggle()
+    audible(music)
+  }
+  const wake=e=>{
+    if(!music||e.target.closest?.('#audio'))return
+    if(!playing){playing=sound.toggle(true);audible(true)}
+    else if(!sound.live)sound.resume()
+    else for(const type of wakes)removeEventListener(type,wake,true)
+  }
+  const wakes=['pointerup','touchend','click','keydown']
+  for(const type of wakes)addEventListener(type,wake,true)
   if(!document.fullscreenEnabled)$('#full').hidden=true
   $('#full').onclick=async()=>{
     try{
@@ -1147,7 +1167,9 @@ function uploadPhotographs(now){
   lastCall=now
   if(recovering||hidden)return 0
   const scale=compact?1:2.5
-  const budget=loading?64e6:jump?24e6:(cameraStationary>.1?10e6:4e6)*scale
+  // On a phone 4 MB took up to half of a frame. Two still bring in a tile
+  // every four frames.
+  const budget=loading?64e6:jump?24e6:cameraStationary>.1?10e6*scale:compact?2e6:10e6
   // A late frame only matters to a moving eye.
   return drain(renderer,budget,!loading&&!jump&&interval>20&&cameraStationary<.1)
 }
@@ -1248,7 +1270,7 @@ function tick(now,clean){
   const animated=air&&panel.hidden&&zoom<1.8
   if(resizeForDetail){pixelRatio=restRatio;changeResolution()}
   const rested=!lookChanged&&!(room.door??room.outside)?.dirty&&still
-  if(rested&&(!animated||now-(room.lastDraw||0)<39))return
+  if(rested&&(!animated||now-(room.lastDraw||0)<30))return
   if(!full){adaptiveResolution(delta);motionRatio=pixelRatio}
   if(!english.active)room.update?.(totalTime,camera,panel.hidden?null:room.points[readIndex])
   if(fixedView()&&!cameraStationary)room.contact?.invalidate()
@@ -1270,6 +1292,7 @@ resize()
 canvas.addEventListener('webglcontextlost',e=>{
   e.preventDefault()
   recovering=true
+  contextLost()
   forgetHandles()
   picture.release(true)
   room?.forget?.()

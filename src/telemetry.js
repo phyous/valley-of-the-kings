@@ -46,12 +46,18 @@ export function telemetry(renderer,state){
       return result
     }
   }
-  wrap('texStorage2D',(ms,[,levels,f,w,h])=>{row.up+=ms;keep(gl.getParameter(gl.TEXTURE_BINDING_2D),size(Math.floor(levels),f,w,h))})
-  wrap('texStorage3D',(ms,[,levels,f,w,h,d])=>{row.up+=ms;keep(gl.getParameter(gl.TEXTURE_BINDING_2D_ARRAY),size(levels,f,w,h)*d)})
-  wrap('renderbufferStorage',(ms,[,f,w,h])=>keep(gl.getParameter(gl.RENDERBUFFER_BINDING),size(1,f,w,h)))
+  // Asking the context what is bound would stall it. Remember it instead.
+  const bound={}
+  for(const name of ['bindTexture','bindBuffer','bindRenderbuffer']){
+    const old=gl[name]
+    gl[name]=(target,object)=>{bound[target]=object;return old.call(gl,target,object)}
+  }
+  wrap('texStorage2D',(ms,[,levels,f,w,h])=>{row.up+=ms;keep(bound[gl.TEXTURE_2D],size(Math.floor(levels),f,w,h))})
+  wrap('texStorage3D',(ms,[,levels,f,w,h,d])=>{row.up+=ms;keep(bound[gl.TEXTURE_2D_ARRAY],size(levels,f,w,h)*d)})
+  wrap('renderbufferStorage',(ms,[,f,w,h])=>keep(bound[gl.RENDERBUFFER],size(1,f,w,h)))
   wrap('bufferData',(ms,[target,data])=>{
     if(target!==gl.ARRAY_BUFFER&&target!==gl.ELEMENT_ARRAY_BUFFER)return
-    keep(gl.getParameter(target===gl.ARRAY_BUFFER?gl.ARRAY_BUFFER_BINDING:gl.ELEMENT_ARRAY_BUFFER_BINDING),data?.byteLength??data??0,'buffers')
+    keep(bound[target],data?.byteLength??data??0,'buffers')
   })
   for(const name of ['deleteTexture','deleteRenderbuffer','deleteBuffer'])wrap(name,(ms,[object])=>forget(object))
   // Three passes a target, level, offset and size first in every form that it

@@ -154,27 +154,33 @@ function advance(renderer,job,room){
     job.row=0
   }
   const gl=renderer.getContext(),{state}=renderer
+  // The smaller levels cost about as much as a band. They get a frame of their own.
   const rows=Math.min(height-job.row,Math.max(16,Math.floor(room/stride)))
   state.bindTexture(gl.TEXTURE_2D,renderer.properties.get(map).__webglTexture,gl.TEXTURE0)
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE)
-  gl.texSubImage2D(gl.TEXTURE_2D,0,0,job.row,width,rows,gl.RGBA,gl.UNSIGNED_BYTE,data,job.row*stride)
+  if(rows)gl.texSubImage2D(gl.TEXTURE_2D,0,0,job.row,width,rows,gl.RGBA,gl.UNSIGNED_BYTE,data,job.row*stride)
   job.row+=rows
-  if(job.row===height)gl.generateMipmap(gl.TEXTURE_2D)
+  const complete=job.row===height&&(rows===height||!rows)
+  if(complete)gl.generateMipmap(gl.TEXTURE_2D)
   state.unbindTexture()
-  if(job.row===height){
+  if(job.row===height)job.sent=calls
+  if(complete){
     map.onUpdate()
     leave(map,true)
   }
-  return rows*stride
+  return rows?rows*stride:Math.round(total/3)
 }
+let calls=0
 export function drain(renderer,budget,patient=false){
   let spent=0
+  calls++
   while(queue.size&&spent<budget){
     let best,first=Infinity
     for(const job of queue.values()){
+      if(job.sent===calls)continue
       const wanted=job.signal?.aborted?undefined:job.rank()
       if(wanted===undefined){leave(job.map,false);continue}
       // Finish a photograph that is already under way among its equals.

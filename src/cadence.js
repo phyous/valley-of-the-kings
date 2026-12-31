@@ -4,21 +4,31 @@
 // callback counts, because our own work can stretch the others. One shorter
 // than the current estimate always counts: nothing can speed a display up.
 export function display(){
-  const gaps=[]
-  let last=0,interval=1000/60
+  const gaps=[],quick=[]
+  let last=0,interval=1000/60,mixed=false,before=0
   return {
     get interval(){return interval},
     sample(now,idle){
-      const gap=now-last
+      const gap=now-last,sum=gap+before
       last=now
+      before=gap
       if(gap<3||gap>120||!idle&&gap>interval*.75)return
       gaps.push(gap)
       if(gaps.length>60)gaps.shift()
-      if(gaps.length>=20)interval=[...gaps].sort((a,b)=>a-b)[gaps.length>>1]
+      if(gaps.length>=20){
+        interval=[...gaps].sort((a,b)=>a-b)[gaps.length>>1]
+      }
+      // A phone can switch between 120 and 60 Hz as it goes. A short gap that
+      // only catches up after a late frame is no sign of that: together the
+      // two make whole frames of 60 Hz. Skipping then would lose a good frame.
+      const whole=Math.abs(sum/(1000/60)-Math.round(sum/(1000/60)))<.13
+      quick.push(gap<10&&!(sum-gap>gap+3&&whole))
+      if(quick.length>60)quick.shift()
+      mixed=quick.length>=20&&quick.filter(Boolean).length>quick.length*.2
     },
     // A phone at 120 Hz would hold some frames for 8 ms and others for 17,
     // which looks like stutter. Draw every second callback instead.
-    skip(now,drawn){return interval<10&&now-drawn<12.5}
+    skip(now,drawn){return (interval<10||mixed)&&now-drawn<12.5}
   }
 }
 
