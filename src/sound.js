@@ -1,7 +1,7 @@
 // Wind, footsteps and a single continuous score share the visitor's mute switch.
 export function soundscape(){
   let ctx, master, wind, filter, buffer, outside=false, enabled=false, stride=0
-  let music,loading,reading=false,sleep
+  let music,loading,reading=false,sleep,asked=0
   function mix(){
     if(music)music.gain.setTargetAtTime(reading?.36:outside?.46:.68,ctx.currentTime,.82)
   }
@@ -23,6 +23,7 @@ export function soundscape(){
     // the phone is switched to silent.
     if(navigator.audioSession)navigator.audioSession.type='ambient'
     ctx=new AudioContext()
+    ctx.onstatechange=()=>api.changed?.()
     master=ctx.createGain()
     master.gain.value=0
     master.connect(ctx.destination)
@@ -62,16 +63,22 @@ export function soundscape(){
     s.connect(low).connect(g).connect(master)
     s.start(t,Math.random()*4,.31)
   }
-  return {change,foot,get live(){return enabled&&ctx.state==='running'},reading(on){
+  const api={change,foot,changed:null,
+  // Heard, or asked for and refused by the browser.
+  get live(){return enabled&&ctx.state==='running'},
+  get blocked(){return enabled&&ctx.state!=='running'&&performance.now()-asked>400},reading(on){
     reading=on
     mix()
   },resume(){
-    if(enabled)ctx.resume()
+    if(!enabled)return
+    asked=performance.now()
+    ctx.resume()
   },toggle(slowly=false){
     if(!ctx)start()
     clearTimeout(sleep)
     enabled=!enabled
     if(enabled){
+      asked=performance.now()
       ctx.resume()
       // Keep the wind and steps available on a slow or failed download.
       loading??=playScore().catch(()=>{loading=null})
@@ -83,4 +90,5 @@ export function soundscape(){
     if(paused)ctx.suspend()
     else if(enabled)ctx.resume()
   }}
+  return api
 }

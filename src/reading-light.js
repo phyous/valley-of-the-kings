@@ -126,12 +126,18 @@ export function readingLight(scene,id){
             #endif
             roomLight=mix(roomLight,neutral,.8*nearWall*inside);
           }else{
+            #ifdef KV9
+              // Through the lens the beam keeps its size on the screen, or the
+              // whole picture would lie in its glare.
+              vec2 lens=(gl_FragCoord.xy-.5*viewportSize)/viewportSize.y*1.274;
+              angle=max(angle,1.-1./sqrt(1.+dot(lens,lens)));
+            #endif
             float halo=exp(-4.2*angle),beam=exp(-16.*angle)*(.54+.46*incidence);
             #ifdef KV9
               // Evenly lit plates stay bright on their own. Let the passage go
               // dark around the beam and keep just enough to walk by.
               roomLight*=1.-inside*mix(.905-.15*halo,.86-.18*halo,ancient);
-              roomLight+=inside*clay*vec3(1.41,1.03,.60)*nearWall*(.25*halo+1.85*beam*lampShadow);
+              roomLight+=inside*clay*vec3(1.41,1.03,.60)*nearWall*(.25*halo+mix(1.85,1.3,ancient)*beam*lampShadow);
             #else
               roomLight*=1.-inside*(.71-.24*halo);
               roomLight+=inside*clay*vec3(1.41,1.07,.67)*nearWall*(.48*halo+1.41*beam*lampShadow);

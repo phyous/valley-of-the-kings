@@ -71,8 +71,8 @@ async function tour(mobile) {
   await click('#info')
   await click('#pins')
   await click('#modal .close')
-  // On from the start, and one tap away from silence.
-  assert.equal(await page.locator('#audio').getAttribute('aria-pressed'),'true')
+  // On since the first tap, and one more away from silence.
+  await page.waitForSelector('#audio[aria-pressed=true]')
   await click('#audio')
   assert.equal(await page.locator('#audio').getAttribute('aria-pressed'),'false')
   await click('#audio')

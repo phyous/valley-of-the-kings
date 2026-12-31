@@ -50,7 +50,7 @@ try{
   assert.equal(requests.length,0)
   assert.equal((await mix()).count,0)
   await page.click('#audio')
-  assert.equal(await page.getAttribute('#audio','title'),'Mute music and sound')
+  await page.waitForSelector('#audio[title="Mute music and sound"]')
   await page.click('#audio')
   assert.equal(await page.getAttribute('#audio','aria-pressed'),'false')
   // Muted once, it stays silent on the next visit.
@@ -99,10 +99,37 @@ try{
   await fresh.mouse.click(420,300)
   assert.equal(await fresh.evaluate(()=>window.contexts.length),1)
   assert.equal(downloads,1)
-  assert.equal(await fresh.getAttribute('#audio','aria-pressed'),'true')
+  await fresh.waitForSelector('#audio[aria-pressed=true]')
   await fresh.click('#audio')
   await fresh.waitForFunction(()=>window.contexts[0].state==='suspended')
   await fresh.close()
+  // An iPhone gives no permission for a drag: nothing may start, and the
+  // speaker must offer to play. The first real tap then starts it.
+  const iphone=await browser.newPage()
+  await iphone.addInitScript(()=>{
+    window.allowed=false
+    Object.defineProperty(navigator,'userActivation',{value:{get isActive(){return window.allowed}}})
+    const make=window.AudioContext
+    window.contexts=[]
+    window.AudioContext=class extends make{constructor(...a){super(...a);window.contexts.push(this)}}
+  })
+  await iphone.goto(site+'#kv9',{waitUntil:'domcontentloaded'})
+  await iphone.waitForSelector('#load',{state:'hidden'})
+  await iphone.mouse.move(400,300);await iphone.mouse.down();await iphone.mouse.move(460,300,{steps:5});await iphone.mouse.up()
+  await iphone.keyboard.press('Escape')
+  assert.equal(await iphone.evaluate(()=>window.contexts.length),0,'A drag tried to start the music')
+  assert.equal(await iphone.getAttribute('#audio','title'),'Play music and sound')
+  await iphone.evaluate(()=>{window.allowed=true})
+  await iphone.click('#audio')
+  await iphone.waitForSelector('#audio[title="Mute music and sound"]')
+  assert.equal(await iphone.evaluate(()=>localStorage.getItem('kings-sound')),'on')
+  // Something else silenced the page. A tap on the speaker brings it back.
+  await iphone.evaluate(()=>window.contexts[0].suspend())
+  await iphone.waitForSelector('#audio[title="Play music and sound"]')
+  await iphone.waitForTimeout(500)
+  await iphone.click('#audio')
+  await iphone.waitForSelector('#audio[title="Mute music and sound"]')
+  await iphone.close()
   assert.deepEqual(errors,[])
   console.log(engine.name(),walk.seconds,'s loop, one download, shared mute, reading fade and resume passed')
 }finally{

@@ -853,32 +853,36 @@ function controls(){
   $('#explain').onclick=()=>interact()
   $('#prev').onclick=()=>step(-1)
   $('#next').onclick=()=>step(1)
-  function audible(on){
-    const b=$('#audio')
-    b.innerHTML=icon(on?'sound':'mute')
-    b.title=on&&playing?'Mute music and sound':'Play music and sound'
-    b.setAttribute('aria-label',b.title)
-    b.setAttribute('aria-pressed',String(on&&playing))
-  }
   // The music belongs to the visit. Browsers stay silent until the first tap
   // or key, so begin there. Whoever mutes it once finds it muted next time.
+  // The icon shows what the visitor wants, the label what is really heard.
   let playing=false
-  audible(music)
+  function audible(){
+    const b=$('#audio'),heard=playing&&sound.live
+    b.innerHTML=icon(music?'sound':'mute')
+    b.title=heard?'Mute music and sound':'Play music and sound'
+    b.setAttribute('aria-label',b.title)
+    b.setAttribute('aria-pressed',String(heard))
+  }
+  sound.changed=audible
+  audible()
   $('#audio').onclick=()=>{
-    // Still silent, so whoever taps the speaker wants to hear it.
-    music=!playing
+    // Still silent: whoever taps the speaker now wants to hear something.
+    if(playing&&sound.blocked)sound.resume()
+    else playing=sound.toggle()
+    music=playing
     store('sound',music?'on':'off')
-    if(music!==playing)playing=sound.toggle()
-    audible(music)
+    audible()
   }
+  // A drag and the thumbstick are no permission on an iPhone, only a tap is.
+  // Keep listening: a phone call can silence the page again.
   const wake=e=>{
-    if(!music||e.target.closest?.('#audio'))return
-    if(!playing){playing=sound.toggle(true);audible(true)}
-    else if(!sound.live)sound.resume()
-    else for(const type of wakes)removeEventListener(type,wake,true)
+    if(!music||sound.live||e.target.closest?.('#audio')||navigator.userActivation?.isActive===false)return
+    if(playing)sound.resume()
+    else playing=sound.toggle(true)
+    audible()
   }
-  const wakes=['pointerup','touchend','click','keydown']
-  for(const type of wakes)addEventListener(type,wake,true)
+  for(const type of ['pointerup','touchend','click','keydown'])addEventListener(type,wake,true)
   if(!document.fullscreenEnabled)$('#full').hidden=true
   $('#full').onclick=async()=>{
     try{
@@ -1161,15 +1165,19 @@ function animate(now){
 let lastTick=0,idle=true,clean=false
 // Bytes of photograph per frame. Behind the loader, or while a distant cut
 // holds the last picture, nothing moves and the next view matters more.
-let lastCall=0
+let lastCall=0,slow=0
 function uploadPhotographs(now){
   const interval=now-lastCall
   lastCall=now
+  slow=interval>22?slow+1:0
   if(recovering||hidden)return 0
   const scale=compact?1:2.5
-  // On a phone 4 MB took up to half of a frame. Two still bring in a tile
-  // every four frames.
-  const budget=loading?64e6:jump?24e6:cameraStationary>.1?10e6*scale:compact?2e6:10e6
+  // On a phone 4 MB took up to half of a frame at 60 Hz, so send two. A phone
+  // held at 30, as in low power mode, has half the frames and twice the time:
+  // there a whole tile fits, and walls sharpen as fast. One late frame is no
+  // sign of that.
+  const step=slow>2?4.4e6:2e6
+  const budget=loading?64e6:jump?24e6:cameraStationary>.1?10e6*scale:compact?step:10e6
   // A late frame only matters to a moving eye.
   return drain(renderer,budget,!loading&&!jump&&interval>20&&cameraStationary<.1)
 }

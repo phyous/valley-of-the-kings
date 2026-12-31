@@ -21,7 +21,8 @@ function install(){
       while(camera.position.z>to){
         bytes=mips=0
         await wait()
-        frames.push([bytes,mips])
+        const [here,wanted]=(canvas.dataset.tiles||'0/0').split('/').map(Number)
+        frames.push([bytes,mips,wanted?1-here/wanted:0])
       }
       held.delete('KeyW')
       return {frames,tiles:canvas.dataset.tiles,refining:canvas.classList.contains('refining')}
@@ -85,6 +86,33 @@ try{
     console.log(url,JSON.stringify(r))
     assert(r.resident&&r.raw&&!r.different&&!r.blank&&!r.error)
   }
-  assert.deepEqual(errors,[])
   assert(most<=4.1e6,'A moving frame sent '+most)
+  // Low power mode holds a phone at 30 frames a second. Half the frames must
+  // not mean half the photographs: walls were soft all along the passage.
+  const slow=await browser.newPage({viewport:{width:890,height:626},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+  slow.on('pageerror',e=>errors.push(e.message))
+  await slow.addInitScript(()=>{
+    // Let every second display frame through, each callback in its own task.
+    const real=window.requestAnimationFrame.bind(window),stop=window.cancelAnimationFrame.bind(window),live=new Map()
+    let last=0,turn=0,id=0
+    window.requestAnimationFrame=f=>{
+      const me=++id,born=turn
+      const go=t=>{
+        if(t!==last){last=t;turn++}
+        if(turn%2||turn===born)live.set(me,real(go))
+        else{live.delete(me);f(t)}
+      }
+      live.set(me,real(go))
+      return me
+    }
+    window.cancelAnimationFrame=me=>{stop(live.get(me));live.delete(me)}
+  })
+  await slow.goto(server.resolvedUrls.local[0]+'#kv9/review-relief')
+  await slow.waitForFunction(()=>document.querySelector('#load')?.classList.contains('off'),null,{timeout:90000})
+  await slow.waitForTimeout(3000)
+  const walk=(await slow.evaluate(()=>window.uploads.walk(46,8))).frames.slice(30)
+  const missing=walk.reduce((a,f)=>a+f[2],0)/walk.length
+  console.log('at 30 fps:',walk.length,'frames,',(100*missing).toFixed(1)+'% of tiles missing, most in one frame',(Math.max(...walk.map(f=>f[0]))/1e6).toFixed(1),'MB')
+  assert(missing<.04,'Walls stay soft at 30 frames a second: '+missing)
+  assert.deepEqual(errors,[])
 }finally{await browser.close();await server.close()}

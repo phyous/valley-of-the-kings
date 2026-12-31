@@ -1,8 +1,8 @@
 // Read a small render target a frame after it was drawn. Three's own reader
 // allocates a buffer and an array for each probe and polls its fence every
 // 4 ms, and in Safari every poll is a round trip to the GPU process. Reuse
-// both and ask once per frame, before the frame that needs the answer. The
-// answer is never there in the very next frame, so don't ask for it then.
+// both and ask once per frame, before the frame that needs the answer. At
+// 60 Hz the answer is rarely there in the very next frame, so don't ask then.
 const waiting=new Set()
 let epoch=0
 // Buffers and fences die with their context. Keep count here: asking the
@@ -11,7 +11,7 @@ export function contextLost(){epoch++}
 export function collect(){
   for(const job of waiting){
     const gone=job.epoch!==epoch
-    if(!gone&&++job.frames<2)continue
+    if(!gone&&performance.now()-job.asked<20)continue
     const {gl,sync}=job,status=gone?gl.WAIT_FAILED:gl.clientWaitSync(sync,0,0)
     if(status===gl.TIMEOUT_EXPIRED)continue
     waiting.delete(job)
@@ -45,7 +45,7 @@ export function readback(renderer,target){
       renderer.setRenderTarget(previous)
       const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
       gl.flush()
-      return new Promise((resolve,reject)=>waiting.add({gl,sync,slot,resolve,reject,epoch,frames:0}))
+      return new Promise((resolve,reject)=>waiting.add({gl,sync,slot,resolve,reject,epoch,asked:performance.now()}))
     },
     done(slot){
       if(alive)free.push(slot)
