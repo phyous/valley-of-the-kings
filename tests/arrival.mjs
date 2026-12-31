@@ -71,7 +71,7 @@ try{
   const {reopened,uploads,frames}=await page.evaluate(()=>window.arrival)
   assert(!reopened,'Loader interrupted the walk')
   assert.equal(uploads,0,'Photograph uploaded while descending the entrance ramp')
-  assert.equal(await page.textContent('#lightMode span'),'Torch')
+  assert.equal(await page.textContent('#lightMode span'),'Warm')
   assert.deepEqual(errors,[])
   const gaps=frames.slice(1).map((t,i)=>t-frames[i]).sort((a,b)=>a-b)
   console.log(engine.name(),progress.length,'progress updates from 0 to 100%,',uploads,'approach uploads,',gaps.length,

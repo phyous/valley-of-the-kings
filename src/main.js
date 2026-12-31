@@ -37,7 +37,7 @@ const compact=touch||navigator.deviceMemory<=4
 const picture=stillFrame(renderer)
 const seen=new Set()
 const lightNames=['Warm','Daylight','Torch']
-let enhanced=true,air=!reduced,music=true,lightMode=lightNames.indexOf('Torch'),showPins=true
+let enhanced=true,air=!reduced,music=true,lightMode=lightNames.indexOf('Warm'),showPins=true
 try{
   for(const key of JSON.parse(localStorage.getItem('kings-stories')||'[]'))seen.add(key)
   showPins=localStorage.getItem('kings-pins')!=='off'
