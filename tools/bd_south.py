@@ -129,43 +129,12 @@ BP = {
         [-0.00185827431, 0.00000349488769, 0.795084292],
     ],
 }
-BF = mat([32, 49, 2900, 45, 2980, 716, 32, 649], UNIT)
-
-
-def b_maps(u, v):
-    # Ease the top of the common plane inside the camera footprints at both
-    # ends. The central loss and the baseline of the figures are continuous.
-    return u, v + (0.092 * ramp((0.115 - u) / 0.115) + 0.138 * ramp((u - 0.35) / 0.4)) * (1 - v) ** 1.7
-
-
-def b_south(w, h):
-    u = (np.arange(w, dtype=np.float32)[None, :] + 0.5) / w
-    v = (np.arange(h, dtype=np.float32)[:, None] + 0.5) / h
-    # At the overlap, the view up the passage covers a triangular field.
-    # Above it the first camera still includes the topmost columns.
-    v = b_maps(u, v)[1]
-    to3 = ramp((u - 0.79) / 0.058) * ramp((v + 1.65 * (u - 0.90) - 0.003) / 0.018)
-    to2 = ramp((u - 0.426) / 0.056) * ramp((v - 0.007 - 1.61 * (u - 0.695)) / 0.016)
-    weights = [(1 - to2) * (1 - to3), to2 * (1 - to3), to3]
-    out = np.zeros((h, w, 3), np.float32)
-    for k, a in zip((176, 243, 209), weights):
-        layer(out, k, BF @ BP[k], a, b_maps)
-    return grade(out)
-
-
-# panel name, z start and end, normal-resolution width
-B_LAYOUT = [
-    ("b-wall", 41.88, 37.42, 1338),
-    ("sleepers", 37.42, 34.21, 963),
-    ("b-damage", 34.21, 30.74, 1041),
-]
-
 # D. The black line at the end of photo 296 abuts the painted divider in
 # 20 and 23. 22 and 23 share 167 SIFT inliers. 20 provides the triangular
 # area missed by both cameras, matched across 1553 patches. At the far
 # end 174 covers the last four figures and the lower procession. Eleven
 # hand-picked landmarks locate the heads and feet of the two groups.
-D_LAYOUT = [("praise", 16.85, 12.73, 1484), ("d-east", 12.73, 8.48, 1530)]
+D_LAYOUT = [("praise", 16.85, 12.2365, 1484), ("d-east", 12.2365, 7.48, 1530)]
 D_LEFT = mat([2, 2, 895, 2, 897, 416, 2, 408], UNIT)
 D_RIGHT = mat([0, 20, 935, 7, 915, 416, 0, 415], UNIT)
 DP = {
@@ -220,7 +189,7 @@ def d_south(w, h):
 
 def plates(keys=()):
     """Yield the key, high-resolution plate and base image, in BGR order."""
-    for layout, h, render in ((B_LAYOUT, 864, b_south), (D_LAYOUT, 840, d_south)):
+    for layout, h, render in ((D_LAYOUT, 840, d_south),):
         if keys and not any(key in keys for key, *_ in layout):
             continue
         cols = sum(k[3] for k in layout)

@@ -6,3 +6,4 @@ dist/
 .cache/
 test-results/
 __pycache__/
+node_modules

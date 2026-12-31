@@ -23,7 +23,7 @@ try{
       const room=await createRoom()
       await room.ready
       const detail=detailLayer(room,id,{domElement:document.querySelector('#world')},false)
-      const excluded=/\/(limestone|floor|wood|stair|rock|planks|cedar)$/
+      const excluded=/\/(limestone|floor|wood|stair|rock|sand|planks|cedar)$/
       const expected=Object.keys(sizes).filter(k=>k.startsWith(id+'/')&&!excluded.test(k))
 
       // Two float32 ULPs near 1.0. A shared edge has zero interior area.
@@ -58,6 +58,24 @@ try{
             triangles.push({a,b:det>0?b:c,c:det>0?c:b,x,r,y,t,face:triangles.length})
           }
         }
+        // How much of the plate two overlapping triangles share.
+        function shared(s,t){
+          let poly=[s.a,s.b,s.c]
+          for(const [a,b] of [[t.a,t.b],[t.b,t.c],[t.c,t.a]]){
+            const next=[]
+            poly.forEach((p,i)=>{
+              const q=poly[(i+1)%poly.length],d=cross(a,b,p),e=cross(a,b,q)
+              if(d>=0)next.push(p)
+              if(d*e<0)next.push([p[0]+(q[0]-p[0])*d/(d-e),p[1]+(q[1]-p[1])*d/(d-e)])
+            })
+            poly=next
+          }
+          let area=0
+          for(let i=2;i<poly.length;i++)area+=cross(poly[0],poly[i-1],poly[i])/2
+          return area
+        }
+        let twice=0
+        const total=triangles.reduce((n,t)=>n+cross(t.a,t.b,t.c)/2,0)
         // Only pairs overlapping along both UV axes require edge tests.
         triangles.sort((s,t)=>s.x-t.x)
         for(let i=0;i<triangles.length;i++){
@@ -66,12 +84,13 @@ try{
             const t=triangles[j]
             if(t.y>=s.t-eps||t.t<=s.y+eps||separated(s,t)||separated(t,s))continue
             overlaps++
+            twice+=shared(s,t)
             first??=[s.face,t.face]
           }
         }
         const bounds=[minU,minV,maxU,maxV]
         const out=minU< -eps||minV< -eps||maxU>1+eps||maxV>1+eps
-        return {faces:triangles.length,invalid,flat,out,bounds,overlaps,first}
+        return {faces:triangles.length,invalid,flat,out,bounds,overlaps,twice:twice/total,first}
       }
       return [false,true].map(ancient=>{
         room.era(ancient)
@@ -87,23 +106,27 @@ try{
             const d=mesh.material.defines
             if(d.FRAGMENT||d.LUMINAIRE){
               if(key||mesh.userData.detailKey!==null)issues.push({key,unexpectedTile:mesh.name})
-            }else if(key==='kv9/rock'){
+            }else if(key==='kv9/rock'||key==='kv9/sand'){
+              // The cutting outside gate B is bedrock. Sand covers the rest.
               floors++
               const map=mesh.material.uniforms.surface.value
-              if(!d.BEDROCK||map.wrapS!==map.wrapT||map.wrapS!==mirrored)issues.push({key,wrongWrap:true})
+              if(!!d.BEDROCK!==(key==='kv9/rock')||map.wrapS!==map.wrapT||map.wrapS!==mirrored)issues.push({key,wrongWrap:true})
             }
           }
           if(!key||excluded.test(key))return
           if(!groups.has(key))groups.set(key,[])
           groups.get(key).push(mesh)
         })
-        if(id==='kv9'&&floors!==1)issues.push({floors})
+        if(id==='kv9'&&floors!==2)issues.push({floors})
         let faces=0
         for(const key of expected){
           if(!groups.has(key)){issues.push({key,missing:true});continue}
           const info=audit(groups.get(key))
           faces+=info.faces
-          if(!info.faces||info.invalid||info.flat||info.out||info.overlaps)issues.push({key,...info})
+          // Scanned stone folds over itself. A few neighbouring chips of bare
+          // rubble may share a patch of texture. Nothing painted may.
+          const scanned=/\/j-(rock|corner|stone|box|coffin)$/.test(key)
+          if(!info.faces||info.invalid||info.flat||info.out||(scanned?info.twice>.03:info.overlaps))issues.push({key,...info})
         }
         return {era:ancient?'ancient':'today',plates:groups.size,faces,issues}
       })
@@ -115,6 +138,8 @@ try{
     }
     await page.close()
   }
+  // One line for each plate. The assertion alone runs to several screens.
+  for(const {id,era,key,bounds,first,...item} of failures)console.log(era,key??id,JSON.stringify(item),'first pair',first?.join('/')??'none')
   assert.deepEqual(failures,[])
 }finally{
   await browser.close()

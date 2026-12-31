@@ -8,12 +8,23 @@ import {gunzipSync} from 'node:zlib'
 const root='public/'
 const plates=JSON.parse(readFileSync('src/detail.json','utf8'))
 const maps={'kv62/front':[2557,1250],'kv62/end':[1330,1250],'kv62/rock':[1280,1280]}
-// Protect the larger camera-first grids against a generic texture rebuild.
+// Protect the registered scale against a generic texture rebuild. The plan
+// and the photographs agree on 1320 pixels per metre. Only the slope over the
+// lower passage is foreshortened, by less than a tenth. Name the largest of
+// the curved surfaces.
 for(const [key,width,height] of [
-  ['kv9/upper-b-script',8960,4400],['kv9/upper-serpent',6912,6200],['kv9/upper-d-sky',5760,13360]
+  ['kv9/j-recess',10708,11296],['kv9/j-coffin',10020,10020],['kv9/j-sky-l',8904,9508],['kv9/j-sky-r',8904,9508]
 ]){
   const [w,h]=plates[key]
   assert(w>=width&&h>=height,key+' lost its high-resolution registration')
+}
+const span=(a,b,w=1,h=1)=>Math.hypot((a[0]-b[0])*w,(a[1]-b[1])*h,(a[2]??0)-(b[2]??0))
+for(const {k,p,uv} of JSON.parse(readFileSync('src/kv9-plan.json','utf8'))){
+  const [w,h]=plates['kv9/'+k]
+  for(const [a,b] of [[0,1],[2,3],[0,2],[1,3]]){
+    const metres=span(p[a],p[b])
+    if(metres)assert(span(uv[a],uv[b],w,h)>=.9*1320*metres,k+' lost its high-resolution registration')
+  }
 }
 
 function dimensions(file){
@@ -69,14 +80,10 @@ console.log(files('finds').length,'full-size object and excavation photographs')
 // Every painted plate has a local illumination estimate for the reconstruction.
 // No runtime request should depend on a private archive or a missing file.
 for(const key of Object.keys(plates)){
-  if(!/\/(limestone|floor|wood|stair|rock|planks|cedar)$/.test(key))dimensions('grounds/'+key)
+  if(!/\/(limestone|floor|wood|stair|rock|sand|planks|cedar)$/.test(key))dimensions('grounds/'+key)
 }
 const originals=JSON.parse(readFileSync('src/photos.json','utf8'))
-for(const name of readdirSync(root+'parallax')){
-  const key='kv9/'+name.replace(/\.png$/,'')
-  assert.equal(originals[key]?.length,2,key)
-  assert.equal(readFileSync(root+'parallax/'+name).toString('ascii',1,4),'PNG')
-}
+for(const key of Object.keys(originals))assert(plates[key]&&originals[key].length,key)
 const archive=JSON.parse(readFileSync('src/archive.json','utf8'))
 for(const [key,url] of Object.entries(archive)){
   assert.match(url,/^https:\/\//)
@@ -85,7 +92,14 @@ for(const [key,url] of Object.entries(archive)){
 console.log(Object.keys(archive).length,'historical images and',Object.keys(originals).length,'surface photograph records')
 
 // Fail if a deployment drops any of the binary lighting or survey data.
-for(const [id,total] of [['kv9',92],['kv17',23],['kv62',19],['kv9-ancient',88],['kv17-ancient',20],['kv62-ancient',18]]){
+const atlas=JSON.parse(readFileSync('src/hall.json','utf8'))
+const n=atlas.names.length
+assert.deepEqual(atlas.names.slice().sort(),Object.keys(plates).filter(k=>k.startsWith('kv9/')).map(k=>k.slice(4)).sort())
+assert.deepEqual(dimensions('hall'),[atlas.cells*atlas.cols,atlas.cells*Math.ceil(n/atlas.cols)])
+assert(Math.max(...dimensions('hall'))<=4096)
+// One field per plate, plus the lamps today. The deck, the rails and the
+// lamps are gone from the ancient tomb.
+for(const [id,total] of [['kv9',n+1],['kv17',23],['kv62',19],['kv9-ancient',n-2],['kv17-ancient',20],['kv62-ancient',18]]){
   const data=gunzipSync(readFileSync(root+'light/'+id+'.bin'))
   assert.equal(data.readUInt32LE(0),total,id)
   const hashes=new Set()
@@ -116,7 +130,7 @@ const rubble=gunzipSync(readFileSync(root+'valley/rubble.bin'))
 assert.equal(rubble.length,4+2*(rubble.readUInt16LE(0)+1)*(rubble.readUInt16LE(2)+1))
 assert.deepEqual(dimensions('valley/approach'),[3072,2048])
 assert.deepEqual(dimensions('valley/start/approach'),[768,512])
-console.log('259 light fields and 2 local 3D studies verified')
+console.log(2*n+79,'light fields and 2 local 3D studies verified')
 
 // Each reading addresses an upright source image. Count source regions
 // once, regardless of the number of times the plate appears in the model.
@@ -146,7 +160,13 @@ for(const id of ['kv9','kv17','kv62']){
     total++
   }
 }
-const plain=['kv9/rock','kv9/planks','kv9/cedar',
-  'kv17/floor','kv17/stair','kv17/wood','kv62/floor','kv62/limestone']
-for(const key of Object.keys(plates))assert(plain.includes(key)||marked.has(key),key)
+const plain=['kv9/rock','kv9/sand','kv9/planks','kv9/cedar',
+  'kv17/floor','kv17/stair','kv17/wood','kv62/floor','kv62/limestone',
+  // Bare stone, plaster and the granite box of the burial chamber.
+  ...['rock','corner','stone','box','aisle','gate'].map(k=>'kv9/j-'+k),
+  // One room now has several plates to a wall. Nobody has annotated these
+  // pieces yet, although some are painted. Remove a name once it's read.
+  ...['b-sky1','b-sky2','c-right2','c-sky1','e-back','f-back-l','f-back-r','f-right2','f-sky-r',
+    'g-right1','g-sky1','h-left1','j-pillar-r','j-sky-r'].map(k=>'kv9/'+k)]
+assert.deepEqual(Object.keys(plates).filter(key=>!marked.has(key)).sort(),plain.sort())
 console.log(total,'English readings on',marked.size,'decorated plates')

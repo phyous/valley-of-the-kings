@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {cover,coverTest} from './still.js'
 
 // Metres, relative to the visitor lights. Dust only catches light in the
 // wash above each strip. Nothing follows the eye or wraps across the lens.
@@ -43,7 +44,7 @@ export function dust(room,id){
   cloud.setAttribute('seed',new T.Float32BufferAttribute(seeds,4))
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-    uniforms:{time,opacity,density},defines:outside?{WIND:1}:{},
+    uniforms:{time,opacity,density,...cover},defines:outside?{WIND:1}:{},
     vertexShader:`
     uniform float time, opacity, density;
     attribute vec4 seed;
@@ -75,7 +76,9 @@ export function dust(room,id){
       gl_PointSize=density*clamp((3.35+5.1*seed.w)/max(d,1.),1.8,4.15);
     }`,
     fragmentShader:`varying float strength;
+    ${coverTest}
     void main(){
+      hideBehindScene();
       vec2 v=gl_PointCoord-.5;
       float alpha=exp(-21.*dot(v,v));
       gl_FragColor=vec4(1.,.81,.53,strength*alpha);
@@ -93,7 +96,7 @@ export function dust(room,id){
     geo.instanceCount=anchors.length
     haze=new T.Mesh(geo,new T.ShaderMaterial({
       transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true,
-      uniforms:{opacity},
+      uniforms:{opacity,...cover},
       vertexShader:`attribute vec3 origin;
         varying vec2 q;
         varying float falloff;
@@ -109,7 +112,9 @@ export function dust(room,id){
       fragmentShader:`uniform float opacity;
         varying vec2 q;
         varying float falloff;
+        ${coverTest}
         void main(){
+          hideBehindScene();
           float core=exp(-5.8*q.x*q.x-4.5*q.y)*smoothstep(0.,.045,q.y);
           gl_FragColor=vec4(1.,.63,.31,.105*opacity*falloff*core);
         }`
@@ -119,11 +124,13 @@ export function dust(room,id){
   }
   motes.visible=false
   if(haze)haze.visible=false
-  return (seconds,dpr,zoom,enabled)=>{
+  const drift=(seconds,dpr,zoom,enabled)=>{
     time.value=seconds
     density.value=dpr
     opacity.value=enabled?1-T.MathUtils.smoothstep(zoom,1,1.8):0
     motes.visible=opacity.value>0
     if(haze)haze.visible=motes.visible
   }
+  drift.layers=haze?[motes,haze]:[motes]
+  return drift
 }

@@ -3,7 +3,8 @@ import {icon} from './icons.js'
 const books=import.meta.glob('./readings/*.json',{import:'default'})
 const labels={text:'Translation',name:'Name',sign:'Sign',parallel:'From another copy',scene:'Scene guide',uncertain:'Uncertain reading'}
 const literal=row=>row[5]==='text'||row[5]==='name'
-const late=row=>row[0]==='boats'&&row[2]>.49&&row[4]<.63&&literal(row)
+// The two visitors are catalogued in Baillet. Re-registering the wall can move their UVs.
+const late=row=>row[8]?.includes('/MIFAO42-2/')
 const $=s=>document.querySelector(s)
 const point=new T.Vector3(),screen=new T.Vector3()
 const ray=new T.Raycaster()

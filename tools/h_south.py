@@ -82,4 +82,5 @@ def southern_wall():
                 )
             wall += alpha * (a - wall)
     wall = np.uint8(np.clip(wall + 0.5, 0, 255))
-    return wall
+    from survey_h import complete
+    return complete(wall,'south')

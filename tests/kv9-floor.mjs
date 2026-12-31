@@ -1,4 +1,4 @@
-// Sample the visible limestone after the streaming layer has replaced the
+// Sample the visible sand floor after the streaming layer has replaced the
 // preview. UV overlap audits skip repeated materials and cannot catch a
 // clamp on either texture axis. Use the real visitor cameras and shaders.
 // Run with node tests/kv9-floor.mjs or point SITE at an unbundled Vite site.
@@ -6,7 +6,7 @@ import {chromium,webkit} from 'playwright'
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 
-// Each target is a clear patch of stone in metres, away from pillars, lamps
+// Each target is a clear patch of sand in metres, away from pillars, lamps
 // and the timber walkway. The sloping floor follows the F ramp gradient.
 const poses=[
   {name:'North bench',era:'today',eye:[.6,-3.58],yaw:-Math.PI/2,pitch:-.3,spots:[[2,0,-3.58],[3.15,0,-3.58]]},
@@ -17,20 +17,30 @@ const poses=[
 ]
 // Centre the join in the framebuffer. Do not score painted dividers or
 // architectural corners. Internal resolution can be odd on either axis.
+// Every long wall and ceiling is cut into plates here. Overhead, face a side
+// wall so that the cut also runs up the screen. The two joins at the foot of
+// the hall's descent are left out: a painted border runs along each of them.
+const left=Math.PI/2,right=-left
 const joins=[
-  {name:'B first join',eye:[0,37.42],yaw:Math.PI/2,pitch:.34},
-  {name:'B loss in plaster',eye:[0,34.21],yaw:Math.PI/2,pitch:.24},
-  {name:'H north by the step',eye:[0,-28.02+9.71*1770/6010],yaw:-Math.PI/2,pitch:.25},
-  {name:'H north near the door',eye:[0,-28.02+9.71*3830/6010],yaw:-Math.PI/2,pitch:.24},
-  {name:'F north descent',eye:[.6,-7.19],yaw:-Math.PI/2,pitch:.06}
+  {name:'B left, first join',eye:[0,40.7],yaw:left,pitch:.34},
+  {name:'B right, second join',eye:[0,35.72],yaw:right,pitch:.24},
+  {name:'B ceiling',eye:[0,40.7],yaw:left,pitch:1.5},
+  {name:'C left',eye:[0,21.7333],yaw:left,pitch:.24},
+  {name:'C ceiling',eye:[0,21.7333],yaw:left,pitch:1.5},
+  {name:'D right',eye:[0,11.665],yaw:right,pitch:.24},
+  {name:'D ceiling',eye:[0,11.665],yaw:left,pitch:1.5},
+  {name:'F left wall',eye:[0,-3.595],yaw:left,pitch:.1},
+  {name:'G left',eye:[0,-14.08],yaw:left,pitch:.2},
+  {name:'G ceiling',eye:[0,-14.08],yaw:left,pitch:1.5},
+  {name:'H right by the step',eye:[0,-23.165],yaw:right,pitch:.25},
+  {name:'H left near the door',eye:[0,-25.34],yaw:left,pitch:.1}
 ]
-// Repeat the visitor's close views after all downloads settle. The three
-// targets are in oblique source photographs, including the first strip of
-// ceiling before the high-resolution overhead photograph begins.
+// Repeat a visitor's close views after all downloads settle: small writing on
+// two walls, and a ceiling almost straight overhead.
 const details=[
-  {name:'B columns',eye:[.73,32.4],yaw:-1.57,pitch:-.16,zoom:1.25,plate:'upper-b-script'},
-  {name:'C beside the recess',eye:[-.75,29.27],yaw:1.12,pitch:-.26,zoom:2.1,plate:'upper-serpent'},
-  {name:'D scarab',eye:[.585,16],yaw:-1.1,pitch:1.51,zoom:2.25,plate:'upper-d-sky'}
+  {name:'B columns',eye:[.73,32.4],yaw:-1.57,pitch:-.16,zoom:1.25,plate:'b-right3'},
+  {name:'C beside the recess',eye:[-.75,29.27],yaw:1.12,pitch:-.26,zoom:2.1,plate:'c-left1'},
+  {name:'D scarab',eye:[.585,16],yaw:-1.1,pitch:1.51,zoom:2.25,plate:'d-sky1'}
 ]
 
 function install(){
@@ -44,7 +54,9 @@ function install(){
     for(;;){
       await frame()
       const [n,total]=(canvas.dataset.tiles||'').split('/')
-      if(inspected&&canvas.dataset.probe!==before&&n===total&&cameraStationary>.45&&pixelRatio===restRatio)break
+      // A distant jump can still be holding the last composited frame
+      // while a base photograph arrives, even with all detail tiles ready.
+      if(!jump&&inspected&&canvas.dataset.probe!==before&&n===total&&cameraStationary>.45&&pixelRatio===restRatio)break
       if(performance.now()>end)throw Error('Detail did not settle on '+name)
     }
     if(plate){
@@ -53,11 +65,14 @@ function install(){
     }
     // Copy the actual WebGL frame before the compositor clears it.
     lookChanged=true
+    const last=room.lastDraw
     await frame()
+    if(room.lastDraw===last)throw Error('No new draw for '+name)
     const w=canvas.width,h=canvas.height
     const ctx=new OffscreenCanvas(w,h).getContext('2d')
     ctx.drawImage(canvas,0,0)
     const rgba=ctx.getImageData(0,0,w,h).data
+    if(!rgba.some(value=>value))throw Error('Empty framebuffer for '+name)
     const pixel=new T.Vector3()
     function sample(x,y,z){
       pixel.set(x,y,z).project(camera)
@@ -102,7 +117,8 @@ function install(){
   }
 }
 
-const server=process.env.SITE?null:await createServer({server:{host:'127.0.0.1',port:5196,hmr:false}})
+// A worktree may link to the node_modules of its neighbour. Serve the fonts.
+const server=process.env.SITE?null:await createServer({server:{host:'127.0.0.1',port:5196,hmr:false,fs:{strict:false}}})
 await server?.listen()
 const site=process.env.SITE||server.resolvedUrls.local[0]
 const browser=process.env.ENGINE==='webkit'?await webkit.launch():await chromium.launch({args:[process.platform==='darwin'?'--use-angle=metal':'--enable-unsafe-swiftshader']})

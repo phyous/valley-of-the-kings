@@ -1,6 +1,7 @@
 // Exercise the production room generators with a blank document. For every
 // English reading, trace a ray from a known visitor viewpoint to the actual
 // UV-mapped location, including the rails, cut stone and piers in the test.
+// Do the same for the dot of every story.
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
@@ -38,12 +39,24 @@ try{
           break
         }
       }
-      return {placements:book.targets.length,reachable:seen.size,total:rows.length,
+      // Each KV9 story names the plate it was placed on. Look at it from the
+      // spot where the story opens, past the same rails and pillars.
+      const strayed=[]
+      for(const p of room.points){
+        if(!p.plate)continue
+        const at=vec.clone().fromArray(p.at)
+        vec.fromArray(p.view)
+        ray.direction.subVectors(at,vec).normalize()
+        const hit=book.pick(ray)
+        if(hit?.mesh.userData.plate!==id+'/'+p.plate||hit.point.distanceTo(at)>.08)strayed.push([p.title,p.plate,hit?.mesh.name])
+      }
+      return {strayed,placements:book.targets.length,reachable:seen.size,total:rows.length,
         unreachable:rows.filter(row=>!seen.has(row)).map(row=>[row[0],row[6]]),
         nested:rows.filter(row=>seen.has(row)&&!read.has(row)).map(row=>[row[0],row[6]])}
     },id)
     console.log(id,stats)
     assert.deepEqual(stats.unreachable,[])
+    assert.deepEqual(stats.strayed,[],'Story dots away from their picture')
     assert.deepEqual(stats.nested,[])
     assert.equal(stats.placements,stats.total,id+" should map every reading exactly once")
     await page.close()

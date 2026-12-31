@@ -1,3 +1,5 @@
+import { views as reviewViews } from './review-views.js'
+import { address } from './address.js'
 import { translator } from './translation.js'
 import { scanRoom } from './scan-room.js'
 import { timeline } from './time.js'
@@ -8,16 +10,23 @@ import { soundscape } from './sound.js'
 import { objectView } from './object-view.js'
 import { threshold, outward } from './threshold.js'
 import { detailLayer } from './detail.js'
+import { mountDownload } from './download.js'
 import { bowls } from './bowls.js'
 import { dust } from './particles.js'
 import { contactLight } from './contact.js'
+import { stillFrame } from './still.js'
+import { collect } from './readback.js'
+import { display, governor } from './cadence.js'
 import { setProgress, finishLoading, resetLoading, failLoading } from './loading.js'
-import { forgetHandles, restorePhotographs } from './photographs.js'
+import { drain, forgetHandles, restorePhotographs } from './photographs.js'
+import { telemetry } from './telemetry.js'
+import { bench } from './bench.js'
 
 const $=s=>document.querySelector(s)
 const body=document.body, canvas=$('#world'), modal=$('#modal'), panel=$('#reading'), veil=$('#load')
 const {clamp,degToRad,radToDeg}=T.MathUtils
 const camera=new T.PerspectiveCamera(65,1,.035,2400)
+const landingCamera=new T.PerspectiveCamera()
 camera.rotation.order='YXZ'
 const renderer=initRenderer()
 const sound=soundscape()
@@ -25,6 +34,7 @@ const showObject=objectView($('#photo'))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const touch=matchMedia('(pointer:coarse)').matches
 const compact=touch||navigator.deviceMemory<=4
+const picture=stillFrame(renderer)
 const seen=new Set()
 const lightNames=['Warm','Daylight','Torch']
 let enhanced=true,air=!reduced,lightMode=lightNames.indexOf('Warm'),showPins=true
@@ -37,7 +47,7 @@ try{
 function store(key,value){
   try{localStorage.setItem('kings-'+key,value)}catch{}
 }
-const held=new Set(), pointers=new Map()
+const held=new Map(), pointers=new Map()
 const stick=new T.Vector2(), velocity=new T.Vector2()
 const vec=new T.Vector3(), screen=new T.Vector3()
 const baseFov=()=>innerHeight>innerWidth*1.2?82:65
@@ -50,11 +60,26 @@ const loaders={
   valley:()=>import('./valley.js')
 }
 let id='',room,loading=true,markers=[],selected=0,readIndex=0,returnView=null, previousFocus
-let yaw=0,pitch=0,zoom=1,floorY=0,travel=0,walking=0
+let yaw=0,pitch=0,zoom=1,floorY=0,travel=0,walking=0,spin=0
 let motionRatio=1,restRatio=1,inspected=false,pixelRatio=1,lastFrame=0,totalTime=0,slowCount=0,fastCount=0,changed=0,noticeTimeout
 let activeTouch, dragDistance=0, focusOverride=-1, interest=-1
 let guided=false,inView=false
+// Two fingers, or a drag that began on a control. No tap comes out of it.
+let gesture=false
 let hidden=false, recovering=false, lookChanged=true, viewKey='', cameraStationary=0
+// Head bob continues after a key or joystick is released. Preserve exact
+// stillness for contact shadows, but stream from the intended view.
+let focusTime=0,focusKey='',focusX=0,focusZ=0,checkLanding=false,lastProbe=-Infinity
+let jump=null
+// One resolution at rest and in motion. A phone keeps it all over the
+// valley, so stepping out of the tomb never softens the picture.
+const fixedView=()=>id==='kv9'||isOutside()&&(compact||room?.entrance)
+const rate=display(),pace=governor()
+// The private preview reports how it runs on the visitor's own phone. The
+// flag is a build constant, so the public bundle contains none of this.
+const meter=import.meta.env.VITE_TELEMETRY?telemetry(renderer,()=>({id,z:camera.position.z,x:+camera.position.x.toFixed(1),
+  yaw:+yaw.toFixed(2),pitch:+pitch.toFixed(2),zoom:+zoom.toFixed(2),ratio:pixelRatio,ready:!loading&&!hidden,
+  moving:cameraStationary===0,level:pace.level,hz:Math.round(1000/rate.interval),tiles:canvas.dataset.tiles,pages:canvas.dataset.residency})):null
 
 const english=translator(camera,reframe=>{
   lookChanged=true
@@ -80,7 +105,7 @@ const time=timeline(currentSurface,ancient=>{
   room.era?.(ancient)
   if(!panel.hidden)adaptStory(ancient)
   room.bowls?.era(ancient)
-  room.illuminate?.era(ancient)
+  room.lightingReady=room.illuminate?.era(ancient)
   room.detail?.era(ancient)
   room.door?.era(ancient)
   room.outside?.era(ancient)
@@ -103,8 +128,9 @@ function initRenderer(){
 function resetResolution(){
   const budget=compact?1900000:4150000
   restRatio=Math.max(.83,Math.min(Math.max(devicePixelRatio,1.36),3,Math.sqrt((compact?3500000:8300000)/(innerWidth*innerHeight))))
+  if(fixedView())restRatio*=pace.scale
   const max=Math.min(devicePixelRatio,2.25,Math.sqrt(budget/(innerWidth*innerHeight)))
-  motionRatio=pixelRatio=clamp(max,.7,2.25)
+  motionRatio=pixelRatio=fixedView()?restRatio:clamp(max,.7,2.25)
   changeResolution()
 }
 function changeResolution(){
@@ -127,6 +153,14 @@ function adaptiveResolution(dt){
     const limit=Math.min(devicePixelRatio,2.25,Math.sqrt((touch?1900000:4150000)/(innerWidth*innerHeight)))
     if(pixelRatio<limit-.05){pixelRatio=Math.min(limit,pixelRatio*1.12);changeResolution()}
   }
+}
+// `clean` marks an interval with no upload or resize to blame for a miss.
+function govern(now,delta,clean){
+  if(!clean||!fixedView()||cameraStationary)return
+  const change=pace.frame(now,delta*1000,rate.interval)
+  if(!change)return
+  resetResolution()
+  meter?.event('governor',{change,level:pace.level,ratio:+pixelRatio.toFixed(2)})
 }
 function fitIntro(aside){
   if(aside.classList.contains('expanded'))return
@@ -182,7 +216,7 @@ function say(text){
 function clearInput(){
   guided=false
   held.clear();pointers.clear();activeTouch=undefined
-  velocity.set(0,0);joystick(0,0);walking=0
+  velocity.set(0,0);joystick(0,0);walking=spin=0
 }
 function dispose(old){
   if(!old)return
@@ -204,6 +238,11 @@ function dispose(old){
   old.dispose?.()
 }
 function setView(at,angle,tilt,mag=1){
+  // A distant story can cross half the tomb in one event. Keep the last
+  // completed frame while preparing that cut. A drag, a pinch or a step
+  // always wins.
+  jump=!loading&&id==='kv9'&&Math.abs(at[2]-camera.position.z)>1.5?
+    {start:performance.now(),probe:canvas.dataset.probe,angle,tilt,z:at[2],mag}:null
   camera.position.fromArray(at)
   floorY=at[1];yaw=angle;pitch=tilt;zoom=mag
   camera.rotation.set(pitch,yaw,0,'YXZ')
@@ -240,12 +279,20 @@ function updateScene(){
   $('#explain').innerHTML=icon(isOutside()?'walk':'eye')+(isOutside()?' Enter tomb':' Explain')+'<kbd>E</kbd>'
   $('#hints').style.opacity=1
 }
-function slug(p){
-  return p.slug||p.title.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
-}
 function openLink(name){
   if(!name||isOutside())return
-  const i=room.points.findIndex(p=>slug(p)===name)
+  // The private comparison includes only curated, walkable positions.
+  // Derive height from the live path so a review link never bypasses it.
+  if(id==='kv9'&&name.startsWith('review-')){
+    const pose=reviewViews.find(([key])=>'review-'+key===name)
+    if(pose){
+      const [,z,angle,tilt,mag,x]=pose
+      setView(room.move(x,z),angle,tilt,mag)
+      room.prioritize?.(()=>[room.detail.source(camera)])
+      return
+    }
+  }
+  const i=room.points.findIndex(p=>address(p)===name)
   if(i>=0)openReading(i)
 }
 // WebKit can rate-limit History calls during very fast paging. Defer the
@@ -265,7 +312,7 @@ function setLink(hash,push=false){
 function followLink(){
   clearTimeout(linkTimer)
   const [key,name]=location.hash.slice(1).split('/')
-  visit(Object.hasOwn(loaders,key)?key:home,true,key?name:'entrance')
+  return visit(Object.hasOwn(loaders,key)?key:home,true,key?name:'entrance')
 }
 function setupTomb(target,key,lights){
   target.illuminate=lights.readingLight(target.scene,key)
@@ -273,7 +320,11 @@ function setupTomb(target,key,lights){
   target.illuminate.setMode(lightMode)
   target.detail=detailLayer(target,key,renderer,compact)
   target.detail.enable(enhanced)
-  target.contact=contactLight(renderer,target.scene,target.illuminate,compact,false)
+  // A room whose photographs hold their own contact shadows returns
+  // contact:false. Nothing of the pass is then created, drawn or sampled.
+  // With contact:'ancient' it exists, and runs only in that era.
+  target.contactEra=target.contact
+  target.contact=target.contact===false?null:contactLight(renderer,target.scene,target.illuminate,compact,false)
   target.dust=dust(target,key)
   target.bowls=bowls(target,key)
 }
@@ -339,8 +390,8 @@ async function visit(key,fromHistory=false,name){
     if(!isOutside())setLight(lightMode)
     english.attach(room,id)
     time.sync()
+    resetResolution()
     if(!entering&&!leaving){
-      resetResolution()
       resetView()
     }else{
       const a=entering?-crossing.yaw:room.door.yaw
@@ -364,11 +415,10 @@ async function visit(key,fromHistory=false,name){
     // Select the story's own photograph before other workers claim it.
     canvas.focus({preventScroll:true})
     openLink(name)
-    // Finish both output variants behind the loader. A timeout here used
+    // Finish every program behind the loader. A timeout here used
     // to move the most expensive first draw onto the moving camera.
     if(entrance){
       const opening=room.door.prepare(first?n=>{interior=n;report()}:undefined)
-      room.door.primeExit(camera)
       const [hall]=await Promise.all([opening,room.ready])
       if(first)setProgress(87)
       // Some drivers create the final pipeline only at first draw. Submit
@@ -382,6 +432,21 @@ async function visit(key,fromHistory=false,name){
         try{renderer.render(hall.scene,view)}
         finally{renderer.setScissorTest(false);hall.dust(0,1,1,false)}
       }
+    }else if(id==='kv9'&&!entering){
+      const z=camera.position.z
+      let plates=0,tiles=0,exit=0
+      const reportInside=()=>{if(first)setProgress(60+12*plates+14*tiles+5*exit)}
+      const prepareDetail=async()=>{
+        const cover=panel.hidden?null:panel.querySelector('aside').getBoundingClientRect()
+        await room.detail.prepare(z,n=>{tiles=n;reportInside()},camera,zoom,cover)
+      }
+      await Promise.all([
+        room.lightingReady,
+        room.prepareViews(z,n=>{plates=n;reportInside()}),
+        prepareDetail(),
+        renderer.compileAsync(room.scene,camera),
+        room.outside.primeExit(camera,n=>{exit=n;reportInside()})
+      ])
     }else if(first){
       if(isOutside())await room.ready
       else{
@@ -390,8 +455,8 @@ async function visit(key,fromHistory=false,name){
       }
     }
     if(first)setProgress(92)
-    room.door?.render(camera)
-    renderer.render(room.scene,camera)
+    if(id==='kv9')room.illuminate.update(performance.now()+330)
+    draw(fixedView()?1:0)
     if(first)await finishLoading()
     lastFrame=performance.now();loading=false
     veil.classList.add('off')
@@ -408,41 +473,43 @@ async function visit(key,fromHistory=false,name){
   }
 }
 function makeMarkers(){
-  const box=$('#markers')
-  box.replaceChildren()
-  markers=room.points.map((point,i)=>{
-    const el=document.createElement('button')
-    const label=isOutside()?stops[point.key].name:point.title
-    const code=isOutside()?'<span class="code">'+stops[point.key].code+'</span>':''
-    el.className='mark'
-    el.hidden=true
-    el.setAttribute('aria-label',(isOutside()?'Enter ':'Explain ')+label)
-    el.innerHTML='<span class="ring"></span><span class="tag">'+code+label+icon(isOutside()?'arrow':'up')+'</span>'
-    el.onclick=()=>interact(i)
-    if(!isOutside()){
-      // A moving dot can leave the pointer between press and release.
-      // Keep the original target for a tap, but let a drag cancel it.
-      let startX,startY
-      el.onpointerdown=e=>{
-        if(e.button!==0)return
-        startX=e.clientX;startY=e.clientY
-        el.setPointerCapture(e.pointerId)
-      }
-      el.onpointermove=e=>{
-        if(el.hasPointerCapture(e.pointerId)&&Math.hypot(e.clientX-startX,e.clientY-startY)>12)
-          el.releasePointerCapture(e.pointerId)
-      }
-      el.onpointerup=e=>{
-        // With one thumb on the joystick, the second touch gets no click.
-        if(e.pointerType==='touch'&&!e.isPrimary&&el.hasPointerCapture(e.pointerId))interact(i)
-      }
-    }
-    el.onpointerenter=e=>{if(e.pointerType==='mouse')interest=i}
-    el.onpointerleave=()=>interest=-1
-    box.append(el)
-    return {el,point,index:i,at:new T.Vector3(...point.at)}
-  })
+  $('#markers').replaceChildren()
+  markers=room.points.map((point,index)=>({point,index,at:new T.Vector3(...point.at),el:null}))
   interest=-1;lookChanged=true
+}
+// Most of the 89 story points are well beyond the doorway. Create
+// a button only on first sight, then retain it for pointer capture.
+function markerButton(point,i){
+  const el=document.createElement('button')
+  const label=isOutside()?stops[point.key].name:point.title
+  const code=isOutside()?'<span class="code">'+stops[point.key].code+'</span>':''
+  el.className='mark'
+  el.hidden=true
+  el.setAttribute('aria-label',(isOutside()?'Enter ':'Explain ')+label)
+  el.innerHTML='<span class="ring"></span><span class="tag">'+code+label+icon(isOutside()?'arrow':'up')+'</span>'
+  el.onclick=()=>interact(i)
+  if(!isOutside()){
+    // A moving dot can leave the pointer between press and release.
+    // Keep the original target for a tap, but let a drag cancel it.
+    let startX,startY
+    el.onpointerdown=e=>{
+      if(e.button!==0)return
+      startX=e.clientX;startY=e.clientY
+      el.setPointerCapture(e.pointerId)
+    }
+    el.onpointermove=e=>{
+      if(el.hasPointerCapture(e.pointerId)&&Math.hypot(e.clientX-startX,e.clientY-startY)>12)
+        el.releasePointerCapture(e.pointerId)
+    }
+    el.onpointerup=e=>{
+      // With one thumb on the joystick, the second touch gets no click.
+      if(e.pointerType==='touch'&&!e.isPrimary&&!gesture&&el.hasPointerCapture(e.pointerId))interact(i)
+    }
+  }
+  el.onpointerenter=e=>{if(e.pointerType==='mouse')interest=i}
+  el.onpointerleave=()=>interest=-1
+  $('#markers').append(el)
+  return el
 }
 function placeMarkers(){
   const w=innerWidth,h=innerHeight
@@ -470,15 +537,17 @@ function placeMarkers(){
     const covered=toolbar&&x>toolbar.left-23&&x<toolbar.right+23&&y>toolbar.top-23&&y<toolbar.bottom+23
     if(descending||distant||covered||screen.z>1||screen.z<0||x<23||x>w-23||y<(h<500?62:90)||y>h-(h<500?105:narrow?248:150)
       ||(room.visible&&!room.visible(point,camera))){
-      el.hidden=true
-      el.classList.remove("active")
+      if(el&&!el.hidden){
+        el.hidden=true
+        el.classList.remove('active')
+      }
       continue
     }
     const score=Math.hypot(screen.x*.84,screen.y)+Math.min(.28,distance/(isOutside()?390:30))
       +(point.secondary&&zoom<1.4 ? .08 : 0)
     // Break near ties in favour of dots already on the wall. Keep their
     // projected positions exact and drop them as soon as they leave view.
-    const rank=score-(!isOutside()&&!el.hidden ? .06 : 0)
+    const rank=score-(!isOutside()&&el&&!el.hidden ? .06 : 0)
     Object.assign(marker,{x,y,score,rank})
     candidates.push(marker)
   }
@@ -504,7 +573,8 @@ function placeMarkers(){
   const order=isOutside()?candidates.sort((a,b)=>a.index-b.index)
     :candidates.sort((a,b)=>Number(b.index===selected)-Number(a.index===selected))
   for(const marker of order){
-    const {el,index,x,y}=marker
+    const {index,x,y}=marker
+    const el=marker.el??=markerButton(marker.point,index)
     const active=index===selected
     el.classList.toggle('active',active)
     el.classList.toggle('flipped',x>w*.56)
@@ -585,7 +655,7 @@ function openReading(i,keepZoom=false){
     returnView={at:camera.position.toArray(),yaw,pitch,zoom,selected}
     previousFocus=document.activeElement
   }
-  panel.dataset.address='#'+id+'/'+slug(p)
+  panel.dataset.address='#'+id+'/'+address(p)
   sound.reading(true)
   setLink(panel.dataset.address)
   if(!seen.has(id+p.title)){
@@ -721,6 +791,7 @@ function showModal(kind){
     }
   }
   if(kind==='help'){
+    mountDownload(section)
     $('#pins').onchange=e=>{
       showPins=e.target.checked
       store('pins',showPins?'on':'off')
@@ -831,7 +902,7 @@ function controls(){
       return
     }
     if(['w','s','a','d','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(k)){
-      held.add(k);e.preventDefault()
+      held.set(e.code,k);e.preventDefault()
     }
     if(e.repeat)return
     if(k==='e')interact()
@@ -842,7 +913,12 @@ function controls(){
     if(k==='f')$('#full').click()
     if(k==='['||k===']')step(k==='['?-1:1)
   })
-  addEventListener('keyup',e=>held.delete(e.key.toLowerCase()))
+  // A key can come back up as another letter, with Option down for one, and
+  // macOS reports no release at all while Command is held.
+  addEventListener('keyup',e=>{
+    if(['Meta','Alt','Control'].includes(e.key))held.clear()
+    else held.delete(e.code)
+  })
   addEventListener('blur',clearInput)
   document.addEventListener('visibilitychange',()=>{
     hidden=document.hidden
@@ -850,37 +926,83 @@ function controls(){
     sound.pause(hidden)
     lastFrame=0
   })
-  canvas.onpointerdown=e=>{
-    if(loading||!modal.hidden)return
+  // Follow every finger over the scene, whatever it lands on. A pinch often
+  // starts with one of them on a story dot, a title or a button.
+  const onText=t=>t.closest?.('#reading aside,#english')
+  const follows=e=>!loading&&modal.hidden&&!time.open&&!survey.visible&&!$('#photo').open&&
+    (e.target===canvas||e.pointerType==='touch'&&!e.target.closest?.('#pad,dialog,#modal,input'))
+  document.addEventListener('pointerdown',e=>{
+    // The first finger on the glass proves that no other is left there. The
+    // browser doesn't always report a finger that was lifted.
+    if(e.isPrimary)pointers.clear()
+    if(!pointers.size)gesture=false
+    if(!follows(e)||e.pointerType==='mouse'&&e.button!==0)return
+    const point=new T.Vector2(e.clientX,e.clientY)
+    point.control=e.target!==canvas
+    point.text=!!onText(e.target)
+    pointers.set(e.pointerId,point)
+    if(pointers.size>1)gesture=true
+    if(point.control)return
     guided=false
     if(!panel.hidden&&lightMode===2)aimLight(e)
-    canvas.setPointerCapture(e.pointerId)
+    if(e.pointerType!=='touch')canvas.setPointerCapture(e.pointerId)
     dragDistance=0
-    pointers.set(e.pointerId,new T.Vector2(e.clientX,e.clientY))
-  }
-  canvas.onpointermove=e=>{
-    if(!panel.hidden&&lightMode===2&&e.pointerType==='mouse')aimLight(e)
-    const prev=pointers.get(e.pointerId)
-    if(!prev||loading||!modal.hidden)return
+  })
+  document.addEventListener('pointermove',e=>{
+    if(!panel.hidden&&lightMode===2&&e.pointerType==='mouse'&&e.target===canvas)aimLight(e)
+    let prev=pointers.get(e.pointerId)
+    if(!prev){
+      // A cut to another view lets go of the fingers. One that is still down
+      // takes hold again.
+      if(e.pointerType==='touch'&&e.target===canvas&&follows(e))pointers.set(e.pointerId,new T.Vector2(e.clientX,e.clientY))
+      return
+    }
+    if(!follows(e))return
     const dx=e.clientX-prev.x,dy=e.clientY-prev.y
-    dragDistance+=Math.hypot(dx,dy)
-    if(pointers.size===1){
+    const [a,b]=pointers.values()
+    if(b){
+      if(prev!==a&&prev!==b)return
+      guided=false
+      dragDistance=10
+      const other=prev===a?b:a
+      magnify(Math.hypot(e.clientX-other.x,e.clientY-other.y)/Math.max(1,prev.distanceTo(other)))
+    }else{
+      if(prev.text)return
+      // Leave a tap on a control alone until the finger clearly moves off.
+      if(prev.control){
+        if(Math.hypot(dx,dy)<10)return
+        prev.control=false
+        prev.set(e.clientX,e.clientY)
+        gesture=true
+        guided=false
+        dragDistance=10
+        return
+      }
+      dragDistance+=Math.hypot(dx,dy)
       const speed=degToRad(camera.fov)/innerHeight*(e.pointerType==='touch'?1.25:1)
       yaw+=dx*speed
       pitch=clamp(pitch+dy*speed,-1.51,1.51)
       if(dragDistance>2)focusOverride=-1
-    }else if(pointers.size===2){
-      dragDistance=10
-      const other=[...pointers.values()].find(v=>v!==prev)
-      magnify(Math.hypot(e.clientX-other.x,e.clientY-other.y)/Math.max(1,prev.distanceTo(other)))
     }
     prev.set(e.clientX,e.clientY)
-  }
-  canvas.onpointerup=e=>{
-    if(pointers.size===1&&dragDistance<5)english.tap(e.clientX,e.clientY)
+  })
+  document.addEventListener('pointerup',e=>{
+    if(e.target===canvas&&pointers.has(e.pointerId)&&pointers.size===1&&dragDistance<5&&!gesture)english.tap(e.clientX,e.clientY)
     pointers.delete(e.pointerId)
-  }
-  canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
+  })
+  document.addEventListener('pointercancel',e=>pointers.delete(e.pointerId))
+  canvas.onlostpointercapture=e=>{if(e.pointerType!=='touch')pointers.delete(e.pointerId)}
+  // Letting go of a pinch or a drag over a button must not press it.
+  document.addEventListener('click',e=>{
+    if(!gesture||e.detail===0)return
+    gesture=false
+    e.preventDefault()
+    e.stopPropagation()
+  },true)
+  // Safari zooms the whole page when two fingers meet a button or a title, and
+  // the scene fills the screen: there is nothing left to pinch it back with.
+  for(const type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,e=>e.preventDefault(),{passive:false})
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false})
   canvas.onwheel=e=>{
     if(loading||!modal.hidden)return
     e.preventDefault()
@@ -905,12 +1027,19 @@ function joystick(x,y){
   $('#stick').style.transform='translate('+stick.x*73+'%,'+stick.y*73+'%)'
 }
 function walk(dt){
-  let right=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft'))+stick.x
-  let fwd=Number(held.has('w')||held.has('arrowup'))-Number(held.has('s')||held.has('arrowdown'))-stick.y
+  const down=k=>[...held.values()].includes(k)
+  let right=stick.x
+  let fwd=Number(down('w')||down('arrowup'))-Number(down('s')||down('arrowdown'))-stick.y
+  // A and D turn the visitor. Ease in and out of the turn, and slow it with
+  // the zoom so that a magnified painting doesn't fly past.
+  const steer=Number(down('a')||down('arrowleft'))-Number(down('d')||down('arrowright'))
+  spin=T.MathUtils.damp(spin,steer*1.75*(down('shift')?1.5:1)/Math.max(1,zoom),12,dt)
+  if(!steer&&Math.abs(spin)<.02)spin=0
+  if(spin){yaw+=spin*dt;focusOverride=-1}
   const stair=room.door?.local(camera.position)
   const near=stair&&Math.abs(stair.x)<2.05&&stair.z<room.gate.length+.6&&stair.z>-.4
   if(guided){
-    if(right||fwd||!stair)guided=false
+    if(steer||right||fwd||!stair)guided=false
     else{
       const d=room.door.yaw-yaw
       yaw+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*9))
@@ -920,7 +1049,7 @@ function walk(dt){
     }
   }
   const pace=near?T.MathUtils.lerp(1.67,2.94,T.MathUtils.smoothstep(stair.z,.95,3.6)):isOutside()?4.7:1.67
-  const speed=pace*(held.has('shift')?1.8:1)/Math.max(1,Math.hypot(right,fwd))
+  const speed=pace*(down('shift')?1.8:1)/Math.max(1,Math.hypot(right,fwd))
   const targetX=(right*Math.cos(yaw)-fwd*Math.sin(yaw))*speed
   const targetZ=(-right*Math.sin(yaw)-fwd*Math.cos(yaw))*speed
   velocity.x=T.MathUtils.damp(velocity.x,targetX,17,dt)
@@ -957,8 +1086,72 @@ function walk(dt){
   c.y=T.MathUtils.damp(c.y,floorY+bob,isOutside()&&!near?5.5:20,dt)
   if(Math.abs(c.y-floorY)<.0001&&walking<.001)c.y=floorY
 }
+// One picture: first whatever shows through the open gate, then this scene
+// around it, in a single pass over the screen.
+function draw(stillTime){
+  const gate=room.door??room.outside,seen=gate?.look(camera)
+  picture.valid=false
+  if(seen==='full'){gate.paint(camera);return seen}
+  room.illuminate?.resize(renderer)
+  if(room.contactEra!=='ancient'||canvas.dataset.era==='ancient')room.contact?.update(camera,stillTime)
+  if(!seen||!gate.paint(camera)){renderer.render(room.scene,camera);return}
+  const {background}=room.scene
+  room.scene.background=null
+  renderer.autoClear=false
+  try{renderer.render(room.scene,camera)}
+  finally{
+    renderer.autoClear=true
+    room.scene.background=background
+  }
+}
+// Nothing but dust and flames moves in a view at rest. Draw the room once
+// without them, keep that picture and let them drift over it.
+function drift(){
+  if(!picture.valid){
+    room.dust(totalTime,pixelRatio,zoom,false)
+    if(room.bowls)room.bowls.flame.visible=false
+    try{picture.plain=draw(1)==='full'}
+    finally{if(room.bowls)room.bowls.flame.visible=true}
+    // Standing in the gate, KV9 fills the view and has no dust yet.
+    if(picture.plain){picture.valid=true;return}
+    picture.capture(room,camera,[...room.dust.layers,...(room.bowls?.lit?[room.bowls.flame]:[])])
+    if(!picture.works){draw(1);return}
+  }else if(picture.plain)return
+  room.dust(totalTime,pixelRatio,zoom,true)
+  room.bowls?.update(totalTime)
+  picture.show(camera)
+}
 function animate(now){
+  // Callbacks run in this order, so an answer from the visibility probe
+  // reaches the page planner just ahead of the next frame.
+  requestAnimationFrame(collect)
   requestAnimationFrame(animate)
+  meter?.begin(now)
+  const before=room?.lastDraw
+  rate.sample(now,idle)
+  if(!compact||!rate.skip(now,lastTick)){
+    lastTick=now
+    const sent=uploadPhotographs(now)
+    tick(now,clean)
+    clean=!sent&&performance.now()-changed>300
+  }
+  idle=room?.lastDraw===before
+  meter?.end(!idle)
+}
+let lastTick=0,idle=true,clean=false
+// Bytes of photograph per frame. Behind the loader, or while a distant cut
+// holds the last picture, nothing moves and the next view matters more.
+let lastCall=0
+function uploadPhotographs(now){
+  const interval=now-lastCall
+  lastCall=now
+  if(recovering||hidden)return 0
+  const scale=compact?1:2.5
+  const budget=loading?64e6:jump?24e6:(cameraStationary>.1?10e6:4e6)*scale
+  // A late frame only matters to a moving eye.
+  return drain(renderer,budget,!loading&&!jump&&interval>20&&cameraStationary<.1)
+}
+function tick(now,clean){
   if(loading||recovering||!room||hidden||!modal.hidden||survey.visible)return
   if(!lastFrame)lastFrame=now-16
   const delta=(now-lastFrame)/1000
@@ -968,15 +1161,25 @@ function animate(now){
   if(panel.hidden&&!time.open)walk(dt)
   if(loading)return
   const {x,y,z}=camera.position
-  const key=[x,y,z,yaw,pitch,zoom,panel.hidden].join()
+  const aim=[id,yaw,pitch,zoom,panel.hidden].join()
+  const key=[x,y,z,aim].join()
   if(interest!==room.interest){room.interest=interest;lookChanged=true}
   room.illuminate?.update(now)
   if(room.scene.userData.refresh){room.scene.userData.refresh=false;lookChanged=true}
   if(key!==viewKey){
-    lookChanged=true;viewKey=key;cameraStationary=0;inspected=false
-    if(pixelRatio!==motionRatio){pixelRatio=motionRatio;changeResolution()}
+    lookChanged=true;viewKey=key;cameraStationary=0
   }
   else cameraStationary+=dt
+  govern(now,delta,clean)
+  // At 0.18 m/s the damped walk has under a centimetre left to travel.
+  // Limit drift for a slow thumbstick, especially when magnified.
+  const focusing=aim!==focusKey||(cameraStationary===0&&panel.hidden&&velocity.lengthSq()>.0324)||
+    Math.max(Math.abs(x-focusX),Math.abs(z-focusZ))*zoom>.013||isOutside()&&cameraStationary===0
+  if(focusing){
+    focusKey=aim;focusX=x;focusZ=z;focusTime=0;inspected=false;checkLanding=false
+    if(pixelRatio!==motionRatio){pixelRatio=motionRatio;changeResolution()}
+  }
+  else focusTime+=dt
   // Suppress hover labels as the walls pass under the cursor, keeping
   // each story button projected and tappable throughout the walk.
   $('#markers').classList.toggle('in-motion',!isOutside()&&cameraStationary<.13)
@@ -993,35 +1196,69 @@ function animate(now){
       placeMarkers()
     }
   }
-  // Refine once the eye settles. Slow GPUs keep their adaptive walking
-  // resolution and only pay for the sharpest frame while looking closely.
+  // Bind resident levels on the very first frame of a turn or pinch.
+  // Depth feedback refines the precomputed walk as the eye moves.
+  room.trackViews?.(z)
+  room.detail?.track?.(z,zoom,velocity.lengthSq()>.1)
   const studying=!panel.hidden||zoom>1.14
-  if(!inspected&&cameraStationary>(studying ? .10 : .16)){
+  const landed=velocity.lengthSq()<=.00045||cameraStationary>.04
+  // Touch devices may coalesce drag events across several frames.
+  const quiet=pointers.size ? .055 : .014
+  const live=id==='kv9'&&now-lastProbe>=(compact?96:72)
+  if((!inspected&&(live||focusTime>=quiet))||(checkLanding&&landed)){
+    lastProbe=now
     inspected=true
+    checkLanding=!landed
     const cover=panel.hidden||english.active?null:panel.querySelector('aside').getBoundingClientRect()
-    room.detail?.inspect(camera,studying,cover,zoom)
+    // Once horizontal motion ends we know the final eye height exactly.
+    // Probe there even while the rendered eye is finishing its last step.
+    let view=camera
+    if(room.detail&&panel.hidden&&y!==floorY){
+      view=landingCamera.copy(camera,false)
+      view.position.y=floorY
+      view.updateMatrixWorld()
+    }
+    room.detail?.inspect(view,studying,cover,zoom)
+  }
+  // An upsize of a multisampled desktop framebuffer can already take
+  // a frame. Schedule it before the main upload burst and reserve that
+  // frame for the resize. Allow longer pauses between touch events.
+  const still=cameraStationary>.4
+  const full=fixedView()||(isOutside()?still:focusTime>=(compact ? .113 : .064))
+  const resizeForDetail=full&&pixelRatio!==restRatio
+  if(room.detail?.update(dt,focusing||(!compact&&resizeForDetail)))lookChanged=true
+  // Walls sharpen over most of a second as their photographs arrive.
+  if(room.settleViews?.(dt)|room.detail?.settleFields?.(dt))lookChanged=true
+  if(jump){
+    const waiting=enhanced&&(jump.probe===canvas.dataset.probe||canvas.classList.contains('refining'))
+    if(id==='kv9'&&yaw===jump.angle&&pitch===jump.tilt&&z===jump.z&&zoom===jump.mag&&now-jump.start<1400&&
+        (waiting||!room.focusReady()))return
+    jump=null
+    room.arriveNow?.()
+    room.detail?.settleFields?.(1)
+    room.contact?.invalidate()
+    lookChanged=true
   }
   if(english.active){
     room.update?.(totalTime,camera,panel.hidden?null:room.points[readIndex])
     english.update(now,key+','+innerWidth+','+innerHeight)
   }
-  const still=cameraStationary>.4
+  room.refineScenery?.(still&&!guided&&walking<.01)
+  room.outside?.refineScenery(still)
   const animated=air&&panel.hidden&&zoom<1.8
-  if(still&&pixelRatio!==restRatio){pixelRatio=restRatio;changeResolution()}
-  if(!lookChanged&&!room.door?.dirty&&still&&(!animated||now-(room.lastDraw||0)<39))return
-  if(!still){adaptiveResolution(delta);motionRatio=pixelRatio}
-  if(room.door?.render(camera)){
-    room.lastDraw=now
-    lookChanged=false
-    return
-  }
-  room.outside?.render(camera)
-  room.illuminate?.resize(renderer)
+  if(resizeForDetail){pixelRatio=restRatio;changeResolution()}
+  const rested=!lookChanged&&!(room.door??room.outside)?.dirty&&still
+  if(rested&&(!animated||now-(room.lastDraw||0)<39))return
+  if(!full){adaptiveResolution(delta);motionRatio=pixelRatio}
   if(!english.active)room.update?.(totalTime,camera,panel.hidden?null:room.points[readIndex])
-  room.contact.update(camera,cameraStationary)
-  room.dust(totalTime,pixelRatio,zoom,animated)
-  room.bowls?.update(animated?totalTime:0)
-  renderer.render(room.scene,camera)
+  if(fixedView()&&!cameraStationary)room.contact?.invalidate()
+  if(rested&&picture.works&&!room.update)drift()
+  else{
+    picture.release()
+    room.dust(totalTime,pixelRatio,zoom,animated)
+    room.bowls?.update(animated?totalTime:0)
+    draw(fixedView()?1:cameraStationary)
+  }
   room.lastDraw=now
   lookChanged=false
 }
@@ -1034,6 +1271,9 @@ canvas.addEventListener('webglcontextlost',e=>{
   e.preventDefault()
   recovering=true
   forgetHandles()
+  picture.release(true)
+  room?.forget?.()
+  room?.outside?.forget()
   say('Restoring graphics…')
 })
 canvas.addEventListener('webglcontextrestored',async()=>{
@@ -1046,5 +1286,10 @@ canvas.addEventListener('webglcontextrestored',async()=>{
   }
 })
 addEventListener('popstate',followLink)
-followLink()
+const opened=followLink()
 requestAnimationFrame(animate)
+if(import.meta.env.VITE_TELEMETRY&&new URLSearchParams(location.search).has('bench'))opened.then(()=>bench({
+  renderer,camera,draw,room:()=>room,visit:key=>visit(key,true,key==='valley'?'entrance':undefined),
+  look(at,angle,tilt){setView(at,angle,tilt);jump=null},dust(on){room.dust(totalTime,pixelRatio,1,on)},
+  hold(on){loading=on;lookChanged=true}
+},meter))

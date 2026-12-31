@@ -53,8 +53,8 @@ function install(){
   animate=function(t){
     if(lastRoom!==room&&room){
       lastRoom=room
-      watch(room.door,'render','portal')
-      watch(room.outside,'render','outward')
+      watch(room.door,'paint','portal')
+      watch(room.outside,'paint','outward')
       watch(room.contact,'update','contact')
       watch(room.detail,'inspect','inspect')
       watch(room,'update','update')
@@ -113,8 +113,8 @@ function install(){
       // Walk at the app's brisk pace. Steer gently while in motion.
       // Leave room for damping when releasing the input at a stop.
       const goal=end===-37.85?end:end+.155
-      held.add('w')
-      held.add('shift')
+      held.set('KeyW','w')
+      held.set('ShiftLeft','shift')
       const start=now()
       while(camera.position.z>goal+.00001){
         const z=camera.position.z
@@ -160,19 +160,19 @@ function roundtrip(){
       await frame()
     }
   }
-  const track=[]
+  const track=[],gates=new Set(['threshold','daylight'])
   const settle=async stage=>{
     await wait(()=>!loading&&inspected&&pixelRatio===restRatio&&!room.door?.dirty&&!lookChanged&&!canvas.classList.contains('refining'),stage)
     await frame();await frame();await frame()
     if(!idMap.has(room))idMap.set(room,++nextId)
-    const portals=room.scene.children.filter(m=>m.material?.map?.isRenderTargetTexture)
+    const portals=room.scene.children.filter(m=>gates.has(m.name))
     track.push({stage,id,key:idMap.get(room),z:room.door?.local(camera.position).z??camera.position.z,
       ...renderer.info.memory,programs:renderer.info.programs.length,portals:portals.length,visible:portals.filter(m=>m.visible).length,
       n:room.scene.children.length,markerCount:markers.length,tiles:canvas.dataset.tiles,era:canvas.dataset.era})
   }
   window.trip=async()=>{
     const next=async (target,caption)=>{
-      held.add('w')
+      held.set('KeyW','w')
       await wait(()=>id===target&&!loading,caption)
       held.clear()
       await settle(caption)
@@ -198,7 +198,7 @@ function roundtrip(){
     look(39,-1.58)
     await settle('sideways')
     look(42,Math.PI)
-    await wait(()=>room.scene.children.some(m=>m.material?.map?.isRenderTargetTexture&&m.visible),'reload')
+    await wait(()=>room.scene.children.some(m=>gates.has(m.name)&&m.visible),'reload')
     await settle('reload')
     await next('valley','return')
     await visit('kv62')
@@ -279,7 +279,9 @@ for(const profile of profiles){
       const stage=name=>track.find(s=>s.stage===name)
       assert.equal(stage('release').visible,0)
       assert.equal(stage('sideways').visible,0)
-      assert(group.at(-1).textures>stage('release').textures)
+      // Out in the valley KV9 keeps only the pages around its entrance.
+      const outside=group.filter(s=>s.id==='valley').map(s=>s.textures)
+      assert(outside.every(n=>n===outside[0]))
       assert.equal(stage('reload').visible,1)
       continue
     }

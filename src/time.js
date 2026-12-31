@@ -90,8 +90,9 @@ export function timeline(context,apply){
         const sourceLink=document.createElement('a')
         sourceLink.target='_blank'
         sourceLink.rel='noopener noreferrer'
-        sourceLink.href='https://commons.wikimedia.org/wiki/File:'+file
-        sourceLink.textContent=files.length>1?'Photo '+(i+1)+' ↗':'Original photograph ↗'
+        const tour=file.startsWith('https:')
+        sourceLink.href=tour?file:'https://commons.wikimedia.org/wiki/File:'+file
+        sourceLink.textContent=tour?'360° tour by Mused ↗':'Photo '+(i+1)+' ↗'
         originals.append(sourceLink)
       }
     }

@@ -171,6 +171,10 @@ export const surfaceResponse=`
         radiance*=mix(vec3(1.),vec3(.58,.65,.77),piers);
       #endif
     #endif
+    #ifdef PHOTOLIT
+      // The lamps of today are already in the photograph.
+      if(ancient<.5)weight=0.;
+    #endif
     if(ancient<.5){
       roomLight=mix(roomLight,radiance,weight*fixedLight);
       roomLight*=1.+clamp(rake,-.4,.4)*kindStone*.49;

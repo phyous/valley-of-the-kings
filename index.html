@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#170f0b">
   <title>Valley of the Kings · Luxor, Egypt</title>
   <meta name="description" content="Walk through the East Valley at Luxor and read the paintings of Seti I, Tutankhamun and Ramesses V and VI in a three-dimensional reconstruction.">
@@ -17,7 +17,7 @@
 </head>
 <body>
   <main id="tour">
-    <canvas id="world" aria-label="First-person 3D tour. Drag to look around. Use WASD or the arrow keys to walk." tabindex="0"></canvas>
+    <canvas id="world" aria-label="First-person 3D tour. Drag to look around. Use W and S or the up and down arrows to walk. Use A and D or the left and right arrows to turn." tabindex="0"></canvas>
     <div class="vignette"></div>
     <header>
       <div class="identity"><img alt="" src="./scarab.svg"><span>Valley of the Kings</span></div>
@@ -37,7 +37,7 @@
         <div class="room"><i data-icon="pin"></i><span id="area"></span><button id="stories" title="Browse stories (B)" hidden></button></div>
       </div>
       <button id="nearby" class="glass"><span class="eyebrow"></span><strong></strong></button>
-      <div id="hints"><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div> Move <em></em><i data-icon="mouse"></i> Drag to look</div>
+      <div id="hints"><div class="keys"><kbd>W</kbd><kbd>S</kbd></div> Walk <em></em><div class="keys"><kbd>A</kbd><kbd>D</kbd></div> Turn <span class="drag"><em></em><i data-icon="mouse"></i> Drag to look</span></div>
       <div id="navigation">
         <button id="prev" class="circle glass" data-icon="left" title="Previous scene" aria-label="Previous scene"></button>
         <button id="next" class="circle glass" data-icon="right" title="Next scene" aria-label="Next scene"></button>

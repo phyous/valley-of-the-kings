@@ -1,8 +1,9 @@
+import { valleyCull } from './valley-cull.js'
 import * as T from 'three'
 import {pavingShader} from './paving.js'
 import { buildSite } from './site.js'
 import { banks,bankWalk } from './entry-stone.js'
-import { photograph } from './photographs.js'
+import { photograph, upload } from './photographs.js'
 
 const prefix = import.meta.env.BASE_URL + 'valley/'
 const sun = new T.Vector3(-.72,.51,.44).normalize()
@@ -78,7 +79,7 @@ uniform mat4 lightVP, nearVP;
 uniform sampler2D contactMap;
 uniform vec3 contact;
 uniform vec3 sun;
-uniform float dawn;
+uniform float dawn, glare;
 varying vec3 wp, norm, tint;
 varying vec2 vUv;
 float filterShadow(highp sampler2DShadow imageDepth,vec3 l,float bias){
@@ -130,7 +131,13 @@ vec3 atmosphere(vec3 c){
   return c+vec3(.32,.18,.082)*pow(light,4.)*min(ds*.019,1.);
 }
 `
-const groundFS=shared+`
+// Daylight in the open gate, as an eye used to the passage sees it.
+const exposure=`
+void overexpose(inout vec4 c){
+  if(glare>.5)c=linearToOutputTexel(clamp(c,0.,1.));
+}
+`
+const groundFS=shared+exposure+`
 uniform sampler2D surface, cliff, stone, debris, sand, stone9;
 void main(){
   vec3 field=texture2D(surface,vUv).rgb;
@@ -180,8 +187,9 @@ void main(){
     result*=mix(vec3(1.),vec3(1.12,1.19,1.31)*(.6+.81*mix(first,other,smoothstep(.295,.63,wash.b))),shoulder);
   }
   gl_FragColor=vec4(atmosphere(result),1.);
+  overexpose(gl_FragColor);
 }`
-const propFS=shared+`
+const propFS=shared+exposure+`
 uniform sampler2D blocks, cliff, grain, cedar, approach, stone9;
 #ifdef ROCK
   uniform sampler2D surface;
@@ -390,11 +398,12 @@ void main(){
   float rim=pow(1.-facing,4.);
   vec3 specular=shine*(vec3(1.,.79,.56)*gloss*sunlit+vec3(.36,.37,.41)*rim);
   gl_FragColor=vec4(atmosphere((direct+shade)*albedo+specular),1.);
+  overexpose(gl_FragColor);
 }`
 
-function sunMap(size,radius){
+function sunMap(size,radius,precision){
   const camera=new T.OrthographicCamera(-radius,radius,radius,-radius,1,490)
-  const target=new T.WebGLRenderTarget(size,size,{depthTexture:new T.DepthTexture(size,size),format:T.RedFormat})
+  const target=new T.WebGLRenderTarget(size,size,{depthTexture:new T.DepthTexture(size,size,precision),format:T.RedFormat})
   target.depthTexture.compareFunction=T.LessEqualCompare
   target.depthTexture.minFilter=target.depthTexture.magFilter=T.LinearFilter
   const vp=new T.Matrix4()
@@ -407,7 +416,7 @@ function sunMap(size,radius){
   return {target,camera,vp,align}
 }
 
-export async function createValley(renderer,progress) {
+export async function createValley(renderer,progress,entry=false) {
   const loader=new T.TextureLoader()
   const tex=async (name,detail=false)=>{
     const file=prefix+name+'.webp'+import.meta.env.VITE_DATASET
@@ -443,9 +452,13 @@ export async function createValley(renderer,progress) {
     return result
   }))
   const scene=new T.Scene()
+  // An open iPhone Duo is as wide as a small laptop, with a phone's memory.
+  // Keep its shadows as sharp and store the broad map in 16 bits: a step of
+  // 7 mm over 490 m, well inside the 8 cm bias.
+  const compact=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
   const size=Math.min(renderer.capabilities.maxTextureSize,innerWidth<700?2048:4096)
-  const broad=sunMap(size,112), close=sunMap(size===2048?1280:2048,11)
-  const uniforms=Object.fromEntries(Object.entries({sun:sun.clone(),dawn:0,sky,surface,cliff,stone,debris,sand,blocks,grain,cedar,approach,stone9,
+  const broad=sunMap(size,112,compact?T.UnsignedShortType:undefined), close=sunMap(size===2048?1280:2048,11)
+  const uniforms=Object.fromEntries(Object.entries({sun:sun.clone(),dawn:0,glare:0,sky,surface,cliff,stone,debris,sand,blocks,grain,cedar,approach,stone9,
       contactMap:null,contact:new T.Vector3(),lightVP:broad.vp,nearVP:close.vp,nearShadow:close.target.depthTexture,shadowMap:broad.target.depthTexture
     }).map(([k,value])=>[k,{value}]))
   // Keep first paint cheap. Upload the near field first and never put
@@ -453,26 +466,54 @@ export async function createValley(renderer,progress) {
   // Keep the terrain mesh and shader programs for backtracking. Release
   // the large outdoor images and both shadow maps deep inside the tomb.
   // A generation prevents an old download overwriting a later visit.
-  let disposed=false,dormant=false,generation=0
+  let disposed=false,dormant=false,receded=false,waking=false,generation=0
   const maps=Object.entries({approach:'approach',stone9:'kv9-field',grain:'sandstone_cracks',sand:'gravelly_sand',cliff:'cliff_side',
     blocks:'blocks',stone:'rock_face_03',debris:'dry_ground_rocks'})
   const previews=new Map(maps.map(([key])=>[key,uniforms[key].value]))
-  let backlog=maps.slice()
-  let slot=Promise.resolve()
+  // The two photographs of the entrance itself. The rest repeat every few
+  // metres. From 3.4 m inside the gate their small versions change 310 of
+  // 3.5 million pixels by more than 8/255, and from 7.4 m only five.
+  const local=new Set(['approach','stone9'])
+  // The close approach and KV9 entrance are required for the first frame.
+  // Distant cliffs, gravel and masonry already have mipmapped startup maps.
+  // Keep the very same full resolution set and stream it while stationary.
+  const first=entry?2:maps.length
+  let backlog=maps.slice(0,first)
+  const distant=maps.slice(first)
+  let busy=false,idle=false
+  function refineScenery(still){
+    idle=still
+    if(!idle||disposed||dormant)return
+    if(!busy&&distant.length){
+      busy=true
+      const [key,name]=distant.shift()
+      const token=generation
+      tex(name,true).then(map=>install(key,map,token,()=>idle?2:Infinity))
+        .catch(()=>console.warn('Retaining terrain preview for '+key))
+        .finally(()=>{busy=false})
+    }
+  }
+  const waiting=new Set()
+  async function install(key,map,token,rank){
+    waiting.add(map)
+    const resident=!disposed&&token===generation&&await upload(map,{rank})
+    waiting.delete(map)
+    if(!resident||disposed||token!==generation){map.dispose();return}
+    uniforms[key].value.dispose()
+    uniforms[key].value=map
+    scene.userData.refresh=true
+  }
+  function releasePending(){
+    for(const map of [...waiting])map.dispose()
+    distant.length=0
+  }
   async function refine(token=generation,complete){
     while(backlog.length&&!disposed&&token===generation){
       const [key,name]=backlog.shift()
       const map=await tex(name,true).catch(()=>null)
-      if(!map){complete?.();continue}
-      // Decodes can finish together. Reserve one upload per frame even
-      // on first load, when a cold arrival may not render again for a while.
-      slot=slot.then(()=>new Promise(requestAnimationFrame))
-      await slot
-      if(disposed||token!==generation){map.dispose();return}
-      renderer.initTexture(map)
-      uniforms[key].value.dispose()
-      uniforms[key].value=map
-      scene.userData.refresh=true
+      // A cold arrival may not render again for a while. The shared budget
+      // spreads these over frames whether or not anything is drawn.
+      if(map)await install(key,map,token,()=>1)
       complete?.()
     }
   }
@@ -485,12 +526,14 @@ export async function createValley(renderer,progress) {
   const approachBanks=new T.Mesh(banks(ground),propMat)
   approachBanks.name='KV9 limestone and scree'
   scene.add(approachBanks)
+  valleyCull(scene,gate)
   const skyGeo=new T.SphereGeometry(1600,40,22)
   const dome=new T.Mesh(skyGeo,new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 d;
       void main(){d=position; gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}`,
     fragmentShader:`uniform sampler2D sky; uniform vec3 sun;
-uniform float dawn; varying vec3 d;
+uniform float dawn, glare; varying vec3 d;
+      ${exposure}
       void main(){
         vec3 v=normalize(d);
         float u=atan(v.z,v.x)/6.283185-.415+.59;
@@ -501,6 +544,7 @@ uniform float dawn; varying vec3 d;
         c=mix(c,c*vec3(1.27,1.04,.84),dawn*exp(-max(0.,v.y)*3.));
         c+=vec3(.32,.19,.06)*pow(s,8.)+vec3(.93,.64,.26)*pow(s,190.)+vec3(1.)*smoothstep(.99991,.99998,s);
         gl_FragColor=vec4(c,1.);
+        overexpose(gl_FragColor);
       }`}))
   // Recompute shadows only on a change of era or a context restoration.
   function era(on){
@@ -512,27 +556,42 @@ uniform float dawn; varying vec3 d;
     else direction.copy(sun)
     if(!dormant)bake()
   }
-  function bake(){
+  const depthOnly=new T.MeshDepthMaterial(),baked=new Set()
+  function bake(list=[broad,close]){
     const portal=scene.getObjectByName('threshold')
     if(portal)portal.visible=false
     dome.visible=false
-    scene.overrideMaterial=new T.MeshDepthMaterial()
+    scene.overrideMaterial=depthOnly
     const stairs=new T.Vector3(...gate.origin).add(new T.Vector3(5.1*Math.sin(gate.yaw),1,5.1*Math.cos(gate.yaw)))
-    for(const map of [broad,close]){
+    for(const map of list){
+      if(baked.has(map))map.target.dispose()
       map.align(map===broad?center:stairs,uniforms.sun.value)
       renderer.setRenderTarget(map.target)
       renderer.render(scene,map.camera)
+      renderer.setRenderTarget(null)
+      // Three insists on a colour attachment that nothing ever reads. Free
+      // it and its framebuffer, leaving the depth texture for the shaders.
+      // Disposing the target before the next bake clears up the rest.
+      const gl=renderer.getContext(),{properties}=renderer
+      gl.deleteFramebuffer(properties.get(map.target).__webglFramebuffer)
+      gl.deleteTexture(properties.get(map.target.texture).__webglTexture)
+      baked.add(map)
     }
-    renderer.setRenderTarget(null)
-    scene.overrideMaterial.dispose()
     scene.overrideMaterial=null
     if(portal)portal.visible=true
     dome.visible=true
   }
+  // Drop handles that died with a graphics context, before a new one exists.
+  function forget(){
+    broad.target.dispose()
+    close.target.dispose()
+    baked.clear()
+  }
   function suspend(){
-    if(dormant||disposed)return
-    dormant=true
+    if(disposed||dormant&&!waking)return
+    dormant=receded=true
     generation++
+    releasePending()
     for(const [key,preview] of previews){
       uniforms[key].value.dispose()
       uniforms[key].value=preview
@@ -540,23 +599,59 @@ uniform float dawn; varying vec3 d;
     broad.target.dispose()
     close.target.dispose()
   }
-  function resume(){
-    if(!dormant||disposed)return
-    dormant=false
-    bake()
-    backlog=maps.slice()
-    scene.userData.refresh=true
+  // Walking in, the small maps return one at a time. This frees 116 MB
+  // before the tiles of the next corridor arrive.
+  async function recede(){
+    if(receded||dormant||disposed)return
+    receded=true
+    const token=++generation
+    releasePending()
+    for(const [key,preview] of previews){
+      if(local.has(key)||uniforms[key].value===preview)continue
+      if(!await upload(preview,{rank:()=>token===generation?2:undefined}))return
+      uniforms[key].value.dispose()
+      uniforms[key].value=preview
+    }
+  }
+  // Rebuild the outdoor shadows over a few frames, before the gate comes
+  // into view on the way out.
+  async function wake(){
+    if(!dormant||waking||disposed)return
+    waking=true
+    const token=generation,current=()=>dormant&&!disposed&&token===generation
+    const frame=()=>new Promise(requestAnimationFrame)
+    for(const preview of previews.values())if(current())await upload(preview,{rank:()=>current()?1:undefined})
+    for(const map of [broad,close]){
+      await frame()
+      if(current())bake([map])
+    }
+    if(current()){dormant=false;scene.userData.refresh=true}
+    waking=false
+  }
+  function resume(near=true){
+    if(disposed)return
+    if(dormant){
+      dormant=false
+      bake()
+      scene.userData.refresh=true
+    }
+    if(!near||!receded)return
+    receded=false
+    generation++
+    backlog=maps.filter(([key])=>uniforms[key].value===previews.get(key))
     refine()
   }
   scene.add(dome)
   bake()
   let refined=0
-  const complete=()=>progress?.(.5+.5*(++refined/maps.length))
+  const complete=()=>progress?.(.5+.5*(++refined/first))
   const ready=Promise.all(Array.from({length:3},()=>refine(generation,complete)))
   const spawn=[-4,ground(-4,24)+17,24]
-  return {area:'East Valley',ready,suspend,resume,contactInputs:uniforms,era,gate,scene,spawn,points,move:bankWalk(approachBanks.geometry,move),ground,yaw:2.23,pitch:-.145,bake,dispose(){
+  return {area:'East Valley',ready,suspend,resume,recede,wake,forget,get dormant(){return dormant},refineScenery,contactInputs:uniforms,era,gate,scene,spawn,points,move:bankWalk(approachBanks.geometry,move),ground,yaw:2.23,pitch:-.145,bake,dispose(){
       disposed=true
+      releasePending()
       for(const preview of previews.values())preview.image.close?.()
+      depthOnly.dispose()
       broad.target.dispose()
       close.target.dispose()
     },

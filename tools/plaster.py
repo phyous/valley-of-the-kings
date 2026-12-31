@@ -13,7 +13,8 @@ root=Path('public/grounds')
 # camera correction smoothly to unity at a shared edge, so even a wall
 # with only one half loaded never acquires a vertical exposure step.
 joins={
-    'upper-b-wall':'r','upper-sleepers':'lr','upper-b-damage':'l',
+    'upper-b-script':'r','upper-b-sun':'lr','upper-guide':'l',
+    'upper-b-king':'r','upper-re':'lr','upper-b-wall':'lr','upper-sleepers':'lr','upper-b-damage':'l',
     'upper-praise':'r','upper-d-east':'l',
     'upper-h-procession':'r','upper-h-boat':'lr','amduat':'l',
     'upper-passengers':'r','snake-b':'l',

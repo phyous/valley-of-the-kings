@@ -8,21 +8,15 @@ The audit compared the upright source photographs, the rectified WebP plates and
 
 ## Joins with measured registration
 
-**Corridor B, right wall.** Photographs 176 and 198 both include a walking figure whose foot meets an outstretched hand. Three small baskets and the loops below them also recur. The match between `upper-guide` and `upper-b-sun` had 301 inliers. The normalized guide coordinates run from the upper left. Multiplying the column vector [x, y, 1] by this matrix and dividing by its third component gives coordinates in the wider view.
+**Corridor B, both walls.** In the earlier reconstruction, matching the close view of a hand to the wider photograph set the crop for a whole panel. This cut off the heads of the procession near the ceiling. The [shared dimensions](../src/survey.json) now put the origin of the painted band at gate C, z = 30.74 m. The band runs 14.94 m towards the entrance and extends 2.89 m down from the sloping ceiling. Each wall is assembled in full before cutting the three northern and five southern plates for streaming. The four entrance stories use distances along these surfaces.
 
-```text
- 0.49131899  -0.08140414   0.85882998
--0.02657355   0.76565533   0.19877174
- 0.03708569  -0.05254078   1
-```
+**Right wall and ceiling.** The [projection](../tools/survey_b.py) follows the same edge in photographs 176 and 243 for the top of the wall and the side of the ceiling. Both long views also show the gold border across the passage. Photograph 209 supplies the text nearest gate C. The walking figure whose foot meets an outstretched hand ties 198 to the wider view. This close-up contributes detail inside `upper-b-sun`. The standing figure closer to daylight in `upper-guide` comes from the much more oblique view in 243.
 
-The cut follows guide x = .003, y = .002–.974. That line runs from (.8601, .2002) to (.8230, .9953) on the wider view. A vertical crop in both images would split the figures. [The coordinate function](../src/entrance.js) projects each row of the wide panel to the cut. Only the join is registered. Extending this transformation across the entire wide panel would demand pixels outside the photograph. Some painted enclosures at the very top are outside the new crop. The reading for the enclosures points to the upright examples on the left. The hand and baskets now use the close photograph. The opposite entrance wall shows different groups in `upper-re` and `upper-b-wall`.
+**Left wall.** The [south wall projection](../tools/south_survey.py) uses the long views in 176 and 243, the return to gate C in 209 and the close view of the falcon god in 187. The disk, hands and shoulders help locate the close-up. The king beside the falcon survives in 243 at a much shallower angle. Comparing the upper edge of this wall with the independent ceiling trace at 1,001 positions gave a maximum difference of 17.7 mm in model space. This measures agreement between two reconstructions of the same corner. It cannot establish the physical accuracy of the survey.
 
-**Corridor B, looking back towards the entrance.** The [registered wall](../tools/b_walls.py) combines photographs 176, 243 and 209. At z = 39.01 m the edge of `upper-b-script` and the edge of `upper-b-sun` use the same column of 176. Both follow the same vertical perspective as the hand in 198. The larger losses in the plaster provide tie points between 176 and 243, which look along the wall from opposite directions. After aligning those positions by hand, we refined the fit against small overlapping patches. Near gate C, 335 matches between 243 and 209 locate the last columns of text. The close image of the hand retains the framing above.
+At each location the coverage maps estimate how many source pixels span a metre along the less resolved direction, before enlargement. The fraction below 100 pixels per metre is 35.1% on the right, 33.1% on the left and 59.2% overhead. These figures explain why fine signs near the entrance still need better photographs.
 
-This improves continuity across the long break in the plaster but leaves an important limit. Even in the largest original, the camera sees some of the signs at a steep angle. The apparent thickness of a stroke in the enlarged plate can be several times the number of independent samples in the photograph. The new camera-space enlargement in B preserves visible edges. A missing stroke still requires a better photograph.
-
-**Corridor B, south wall.** The [south wall projection](../tools/bd_south.py) follows the same losses across the opposing views in 176 and 243. Photograph 209 continues the wall to gate C. The script aligns the three photographs, balances the lighting over the full wall and resizes it before cutting the plates at z = 37.42 and 34.21 m. The middle plate retains the file name `upper-sleepers`. The figures previously shown there belong in C.
+**Gate C.** Photograph 209 shows the winged lintel, both jambs, the underside of the lintel and the two inner faces of the opening. The [doorway projection](../tools/gate_c.py) uses their shared corners. The bee, the scar in the cartouche and the lower disk in photograph 220 match the inside left face. The strip of titles previously displayed on the entrance wall now appears here with its five readings. The steep angle of 209 limits the precision of that placement.
 
 **Corridor C, north wall.** The yellow enclosures in 232 also appear in the view through C in 19. The [procession beside the high recess](../tools/c_registers.py) uses 232 below the feet of the standing gods. The row above that line falls largely outside 232. Photographs 84 and 209 supply the upper row at a more oblique angle. Fine strokes in it have less photographic detail than those below.
 
@@ -36,7 +30,7 @@ Direct photographic coverage is poor for about 1.15 × 0.99 m on the lower left 
 
 **Corridor D, south wall.** The [cut at z = 12.73 m](../tools/bd_south.py) follows a painted divider. Photograph 296 ends at its dark rule. A strip of 20 fills the triangular gap above the overlap of 22 and 23. Camera motion softened that strip, so the reconstruction takes finer detail from the corresponding area of 142. The last four figures and the procession below them come from 174. Eleven points on the heads and feet constrain the fit at this end. The divider and the figures near the doorway remain softer than the direct view in 296.
 
-**Overhead from B to F.** The two views along B meet in a common ceiling plane. Where a broad shadow of the visitor fittings crosses B and C, the [ceiling correction](../tools/upper.py) estimates the change of light from brighter plaster on either side. This can reduce the present-day shadow without recovering lost pigment. Only the middle six metres of C have a photographed ceiling in the model.
+**Overhead from B to F.** The two views along B meet in a common ceiling plane. Where a broad shadow of the visitor fittings crosses B and C, the [ceiling correction](../tools/sky_light.py) estimates the change of light from brighter plaster on either side. This can reduce the present-day shadow without recovering lost pigment. Only the middle six metres of C have a photographed ceiling in the model.
 
 The [ceiling of D](../tools/corridor_d.py) uses four views. Photograph 142 locates the near end at gate D. The direct view in 272 covers about three quarters of the length, including the transitions into the other photographs. Photograph 22 bridges most of the remaining gap before the last boats in 175. Where the right edge falls outside 22, the model uses 142. Detail varies between the direct overhead shot and the narrow oblique strips. Some shadow from the original lighting remains.
 
@@ -50,9 +44,9 @@ The base and close-up images now use the same transform. The close-up bake retur
 
 **Corridor H, the second descent.** In photograph 230 the camera looks back towards the entrance. The seated figures and serpents in 225 appear on the left of this view, placing them on the north wall as one walks in. The `amduat` plate and its readings therefore move to the entrance end of that wall. The earlier attempt to line up 225 with the south side of 222 at z = −23 m joined scenes on opposite walls.
 
-The [north wall projection](../tools/h_north.py) starts with the procession in 235 and continues through the right side of 222. Near the gate, the long views in 239 and 230 show the upper row, while 226 and 225 resolve the figures below. One figure with a staff and part of the upper procession remain softer where 239 views the wall at a grazing angle. The script balances these views before dividing the wall into three plates.
+The [north wall projection](../tools/h_north.py) includes the procession in 235 and continues through the right side of 222. Near the gate, the long views in 239 and 230 show the upper row, while 226 and 225 resolve the figures below. One figure with a staff and part of the upper procession remain softer where 239 views the wall at a grazing angle. Before dividing this wall into three plates, the [upper register projection](../tools/survey_h.py) uses a strip beside the ceiling in 236 to recover a row above the serpent bearers.
 
-The south wall now uses one projection. Photograph 215 shows the length of the wall through the doorway. The closer view in 222 covers the sloping lines and the snakes below them. Photograph 227 supplies detail around the ankh in the lower part of the scene. The [wall geometry](../src/kv9.js) clips the top as the ceiling drops under KV12 at z = −25.34 m. The extreme angle in 215 and the rail across the base of the wall limit how much of the original decoration can be seen.
+The south wall now uses one projection. Photograph 215 shows the length of the wall through the doorway. The closer view in 222 covers the sloping lines and the snakes below them. Photograph 227 supplies detail around the ankh in the lower part of the scene. The [wall geometry](../src/kv9.js) and both photographic projections follow the [same outline](../src/h-survey.json) where the ceiling drops under KV12 at z = −25.34 m. The extreme angle in 215 and the rail across the base of the wall limit how much of the original decoration can be seen.
 
 **Burial chamber J and the rear recess K.** The old view through the last doorway came from a single flat photograph. The [model of J](../src/burial.js) uses four separate crops of 67 on the fronts and inner returns of the two central piers. The visitor can now go between them to z = −37.85 m and move sideways as far as x = ±2.66 m on the landing. The lower court, stone fragments, curved roof, side walls and recessed rear panels are separate surfaces. The image of the fractured lid and the scene behind it on the far wall of K come from disjoint regions of 99. Their relative depth can be seen by moving across the landing.
 
@@ -73,20 +67,27 @@ The coordinates below use each upright photograph, with the origin at the top le
 | Floors and benches | Stone fragments and lamp fittings formerly shared the floor photograph’s identifier. Reusing a clamped sampling mode could stretch an edge pixel across the floor when close detail loaded. Those surfaces no longer request floor detail. The floor and benches use mirrored repetition with grain positioned in model coordinates. |
 | Lower corridors | G uses one pass each of `boats` and `rites`. The visitor graffiti stay on their boat photograph. H and I formerly repeated `amduat` and `words`. Additional photographs cover adjoining sections. The two views on each side of I now meet on one flat wall. |
 | Ceilings | The ceilings of B, C and D formerly used 4, 4 and 2 repeats. Each now has a single registered plate. Both sections of `vulture` meet at v = .82 with matching horizontal orientation. |
+| Lower passage F | Both side walls now use the same three roof stations as the vulture ceiling. The earlier level top extended up to 26 cm above the ceiling. Compare the first row of baboons in 210 with the upper border on the opposite wall in 196. |
+| Corridor H | The portrait view in 236 contains an additional row of figures above the serpent bearers, along the right edge of the ceiling. [The camera registration](../tools/survey_h.py) adds this strip and the adjacent views before splitting the plates. [The traced boundary](../src/h-survey.json) includes two elevations at the 36 cm step. Pixels beyond the trace are padding for filtered sampling. The upper register varies in sharpness with camera angle. |
 | Ceiling edges | The upper corners of the original transforms for `g-sky` and `sun-disc` lay outside the camera frame. The model restricts them to x = .061–.930 and .050–.947 respectively at all zoom levels. |
 | Fittings | Two parts of a 1,940-pixel strip from photograph 201 overlap by 130 pixels in the blended `cedar` sample. Only construction materials such as `planks`, `rock` and `cedar` can repeat. |
 
 ## How to check the reconstruction
 
-Run `node tests/uv.mjs` to inspect both modes. The test checks the 86 illustrated KV9 plates for missing or non-finite coordinates, degenerate triangles, sampling outside the image and overlapping triangle interiors. It allows touching edges and disjoint crops of the same image. Different photographs can contain the same patch of wall, so visual and feature comparisons remain necessary. The [matched-camera procedure](kv9-visual-method.md) covers views along both directions of the path, the upper edges, the entrance in daylight and the extended landing in J. Neither test measures archaeological accuracy.
+Run `node tests/uv.mjs` to inspect both modes. The test checks the illustrated plates for missing or non-finite coordinates, degenerate triangles, sampling outside the image and overlapping triangle interiors. It allows touching edges and disjoint crops of the same image. Different photographs can contain the same patch of wall, so visual and feature comparisons remain necessary. The [matched-camera procedure](kv9-visual-method.md) covers views along both directions of the path, the upper edges, the entrance in daylight and the extended landing in J. Neither test measures archaeological accuracy.
+
+Run `node tests/survey-inventory.mjs --verify-b --verify-fh` to check roof contacts in B, F and H and inventory all three tombs. For a comparison, first run with `--baseline=5090ee3` alone, then add `--compare=5090ee3` to the verification command. The JSON files under `work/survey-inventory/` give model-space boundary distances, used image fractions and plate changes. The H trace checks that the model follows the authored outline. The camera alignment itself still needs visual review.
+
+Run `python tests/survey-seams.py` with NumPy and OpenCV to compare all six cuts in B at the base, intermediate and finest resolutions. The test checks for a jump in brightness relative to nearby columns and tries deliberately displaced and darkened copies as controls. A continuous edge alone cannot prove that a figure belongs in that position.
 
 Run `node tests/kv9-floor.mjs` to sample the rendered stone on both benches in F and on the exposed floors in ancient mode after detail loads. It also compares the joins in B, F and H with nearby columns of pixels. Run `node tests/kv9-feather.mjs` to check the [detail shader](../src/finish.js) with a white grid over a black base. This isolates the edges and corners where detail is still loading. It cannot detect a misplaced photograph. The [lighting fields](../tools/plaster.py) ease towards a common value at registered cuts so loading one side first does not add a sharp change of exposure.
 
-For a local rebuild of the corrected upper plates, place full originals from the two manifests below in `work/kv9/`. Run these commands in the project’s image-processing environment from the repository root. They replace the indicated base plates and the registered source images used for close-ups.
+For a local rebuild of the corrected upper plates, place full originals from the two manifests below in `work/kv9/`. Run these commands in the project’s image-processing environment from the repository root. B requires the clean SPAN weights described in the [close-up notes](close-ups.md). They replace the indicated base plates and the registered source images used for close-ups.
 
 ```sh
-python tools/upper.py b-sky b-sun b-script c-sky serpent c-east osiris rod c-west d-sky d-west captives
-python tools/upper.py b-wall sleepers b-damage c-band praise d-east passengers snake-b cobra
+python tools/upper.py --camera-sr b-script b-wall cartouche
+python tools/upper.py c-sky serpent c-east osiris rod c-west d-sky d-west captives
+python tools/upper.py c-band praise d-east passengers snake-b cobra
 python tools/upper.py h-descent h-boat h-procession amduat
 python tools/ceilings_ef.py
 ```
@@ -106,11 +107,12 @@ The [close-up notes](close-ups.md) describe the separate tile pass. [The source 
 
 ## Source coverage
 
-Numbers identify upright full photographs in [the lower manifest](../tools/originals.json) and [the upper manifest](../tools/upper.json). The [rectification tables](../tools/rectangles.json) and [upper crop script](../tools/upper.py) give the default corners. The specialised projections linked above override them for the registered surfaces. The [per-plate index](../src/photos.json) gives actual source filenames. The first five rows omit the prefix `upper-`. These locations describe the model. A single camera view can cover several surfaces, and the original location of an isolated detail is less certain than a view showing both walls and a doorway.
+Numbers identify upright full photographs in [the lower manifest](../tools/originals.json) and [the upper manifest](../tools/upper.json). The [rectification tables](../tools/rectangles.json) and [upper crop script](../tools/upper.py) give the default corners. The specialised projections linked above override them for the registered surfaces. The [per-plate index](../src/photos.json) gives actual source filenames. The first six rows omit the prefix `upper-`. These locations describe the model. A single camera view can cover several surfaces, and the original location of an isolated detail is less certain than a view showing both walls and a doorway.
 
 | Group | Source photographs and plates |
 | --- | --- |
-| B | 176 and 243 b-sky and sleepers · 176 b-wall and b-sun · 176, 209 and 243 b-script and b-damage · 187 re · 198 guide · 220 cartouche |
+| B | 176 and 243 b-sky and sleepers · 176, 187 and 243 b-wall · 176, 198 and 243 b-sun · 176, 209 and 243 b-script and b-damage · 187 and 243 re · 243 b-king and guide |
+| Gate C | 209 c-wing, c-jamb-l, c-jamb-r, c-soffit and c-return · 209 and 220 cartouche |
 | C | 84 c-names and c-alcove · 84, 209 and 232 c-band · 84 and 114 serpent · 124 court · 133 c-sky · 254 inset · 84, 124, 142 and 271 c-east · 142 and 271 osiris · 270 c-west · 84, 142, 153 and 297 rod |
 | D | 142 post, d-jamb and d-lintel · 142, 272, 22 and 175 d-sky · 164 name · 172 captives · 171, 172 and 174 d-west · 296 praise · 20, 22, 23, 142 and 174 d-east · 174 d-recess |
 | Gate E | 174 lintel and e-jamb · 175 wing |
@@ -118,7 +120,7 @@ Numbers identify upright full photographs in [the lower manifest](../tools/origi
 | Doorways and E | 50 frontal · 51 jamb-l, jamb-r and crown · 273 night · 52 and 53 caverns · 54 gates · 177 f-soffit |
 | F piers | 56 litany · 57 praise · 82 after and rear · 110 king and incense · 188 blue and frieze-l · 194 ptah · 203 thoth · 205 frieze and horus |
 | F surroundings | 59 offer · 61 and 196 cobra · 274 nut · 190 osiris · 193 columns · 196 libate · 196 and 206 snake-b · 199 stars · 201 guardians and cedar · 203 rock · 208 planks |
-| H north wall | 222, 225, 226, 230, 235 and 239 across amduat, upper-h-boat and upper-h-procession |
+| H north wall | 222, 225, 226, 230, 235, 236 and 239 across amduat, upper-h-boat and upper-h-procession |
 | Descent, G, H and I | 63 vulture · 65 gate-h · 80 g-sky · 210 passage · 212 rites · 216 boats · 224 h-sky · 234 sun-disc and crossing · 237 spell · 242 words |
 | J entry and vault | 67 threshold · 280, 281, 256, 116, 75 and 141 j-vault |
 | J side walls | 278 j-south · 248 and 119 j-north |
@@ -147,4 +149,4 @@ These entries supplement the [original credits](kv9.md#photographs-and-reuse). T
 
 The [separate chamber credits](chamber-j.md#photographs-and-reuse) list all 19 originals for J and K by number, photographer and licence. These include the two disjoint crops of [Fabio Achilli’s photograph](https://www.flickr.com/photos/travelourplanet/52624576901/) (99), licensed under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 
-The [reading index](../src/readings/kv9.json) covers 392 locations across 86 plates. Some entries identify a visible figure or give a parallel passage from another copy. They do not provide a continuous translation of all the walls. See [the reading method](kv9-overlay.md) for the categories and [the room notes](kv9.md) for historical sources. Where a photograph is too oblique to distinguish a sign, magnification cannot establish its wording.
+The [reading index](../src/readings/kv9.json) covers 400 locations across 92 plates. Some entries identify a visible figure or give a parallel passage from another copy. They do not provide a continuous translation of all the walls. See [the reading method](kv9-overlay.md) for the categories and [the room notes](kv9.md) for historical sources. Where a photograph is too oblique to distinguish a sign, magnification cannot establish its wording.

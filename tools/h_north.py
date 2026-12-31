@@ -116,7 +116,8 @@ def master(scale):
     return np.uint8(np.clip(wall+.5,0,255))
 
 def plates():
-    hi=master(2)
-    base=cv.resize(hi,(W,H),interpolation=cv.INTER_AREA)
+    from survey_h import complete
+    hi=complete(master(2),'north')
+    base=cv.resize(hi,(W,len(hi)//2),interpolation=cv.INTER_AREA)
     for key,a,b in [('upper-h-procession',0,1770),('upper-h-boat',1770,3830),('amduat',3830,W)]:
         yield key,hi[:,2*a:2*b],base[:,a:b]

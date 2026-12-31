@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {lamps} from './oil.js'
+import {cover,coverTest} from './still.js'
 
 // One lathed section from the foot of the earthenware bowl, over the lip,
 // across the oil surface and up the wick. Positions also drive the ray bake.
@@ -39,7 +40,7 @@ export function bowls(room,id){
   quad.setAttribute('source',new T.InstancedBufferAttribute(new Float32Array(sources.flat()),4))
   quad.instanceCount=sources.length
   const flame=new T.Mesh(quad,new T.ShaderMaterial({
-    transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{phase},
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{phase,...cover},
     vertexShader:`attribute vec4 source;
       varying vec2 q;
       varying float offset;
@@ -53,7 +54,9 @@ export function bowls(room,id){
     fragmentShader:`uniform float phase;
       varying vec2 q;
       varying float offset;
+      ${coverTest}
       void main(){
+        hideBehindScene();
         float pulse=.62*sin(offset+phase*6.8)+.38*sin(phase*11.3-3.*offset);
         float height=q.y+.032;
         float reach=max(0.,height);
@@ -69,5 +72,5 @@ export function bowls(room,id){
   flame.frustumCulled=false
   group.add(dishes,flame)
   room.scene.add(group)
-  return {era(on){group.visible=on},update(t){phase.value=t}}
+  return {flame,get lit(){return group.visible},era(on){group.visible=on},update(t){phase.value=t}}
 }

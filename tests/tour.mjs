@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+const kv9Count=JSON.parse(readFileSync('src/hall.json','utf8')).names.length
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 import {preview} from 'vite'
@@ -76,8 +78,8 @@ async function tour(mobile) {
     if(id!=='kv9')await destination(id,title)
     await page.waitForSelector('#world[data-lit]')
     assert.equal(await page.textContent('#lightMode span'),'Warm')
-    assert.equal(await page.locator('#world').getAttribute('data-lit'),({kv9:'92/92',kv17:'23/23',kv62:'19/19'})[id])
-    assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:89,kv17:21,kv62:7})[id])
+    assert.equal(await page.locator('#world').getAttribute('data-lit'),({kv9:[kv9Count+1,kv9Count+1].join('/'),kv17:'23/23',kv62:'19/19'})[id])
+    assert.equal(Number(await page.locator('#world').getAttribute('data-plates')),({kv9:kv9Count,kv17:21,kv62:7})[id])
     assert(await page.locator('.mark:visible').count()<=(mobile?1:2))
     await click('#explain')
     assert(!await page.locator('#continuation').isVisible())

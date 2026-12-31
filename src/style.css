@@ -8,6 +8,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:#160e09;color:var(--ivory);font:500 14px/1.55 Manrope,Arial,sans-serif;overscroll-behavior:none;margin:0;width:100%;height:100%;overflow:hidden}
+/* Panels still scroll. Only the scene zooms, never the page. */
+html{touch-action:pan-x pan-y}
 [hidden]{display:none!important}
 main,#world,.vignette,#hud,#markers,#load,#modal,#reading{position:absolute;inset:0}
 main{overflow:hidden;isolation:isolate;user-select:none}
@@ -77,6 +79,11 @@ em{height:16px;width:1px;background:var(--edge);margin-inline:8px}
 .mark:hover .tag{display:flex}
 .mark:hover,.mark:focus-visible{z-index:4}
 #hud{z-index:1}
+@media(pointer:coarse){
+  /* Swapping the valley controls for tomb controls used to repaint the
+     full display on WebKit. Isolate just the three changing regions. */
+  #location,#navigation,#eras{contain:layout style;will-change:transform}
+}
 #reading,#modal,#load{z-index:6}
 #reading{display:flex;justify-content:flex-end;align-items:center;padding:var(--pad);padding-left:0;background:linear-gradient(90deg,#10090414 55%,#130b0469);pointer-events:auto}
 #reading aside,#modal section{border-radius:20px;color:#fdf4de;border:1px solid #d1b48455;box-shadow:0 20px 80px #07040168;background:linear-gradient(145deg,#2c2119f5,#150f0bf7 74%);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);max-height:100%;overflow:auto;scrollbar-color:#b4946399 transparent;scrollbar-width:thin;user-select:text}
@@ -140,6 +147,8 @@ h3{font-size:28px;margin:22px 0 8px}
 #loadPercent{margin-top:14px;text-align:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:.08em}
 @keyframes travel{from{transform:translateX(-120%)}to{transform:translateX(260%)}}
 #notice{pointer-events:none;position:absolute;z-index:8;left:50%;bottom:21%;transform:translateX(-50%);padding:11px 20px;background:#150d08db;border-radius:10px;text-align:center;width:max-content;max-width:80vw}
+#hints .drag{display:contents}
+@media(max-width:1380px){#hints .drag{display:none}}
 @media(max-width:1140px){#hints{display:none}#compass{width:180px}}
 @media(max-width:940px){#compass{display:none}.choices{grid-template-columns:1fr 1fr;gap:14px}.stop img{width:68px;height:52px}}
 @media(pointer:coarse),(max-width:720px){
@@ -369,8 +378,24 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
 #reading .turn{clear:both;display:flex;align-items:center;gap:9px;margin-top:18px}
 #reading .turn .circle{width:39px;height:39px}
 #reading .turn svg{width:18px;height:18px}
-#continue{color:var(--gold);margin-right:auto;font-weight:650;min-height:42px;gap:7px}
-#continue:hover span{text-decoration:underline}
+/* The rest of the story waits behind this button. A glint crosses the gold
+   every few seconds until the story opens, then the button steps back. */
+#continue{
+  position:relative;overflow:hidden;isolation:isolate;margin-right:auto;height:42px;padding:0 14px 0 19px;border-radius:40px;
+  font-size:14px;font-weight:750;gap:7px;white-space:nowrap;color:#26190b;background:#f4ce87;border:1px solid #fce0a5;
+  box-shadow:inset 0 1px 2px #ffeaad96,0 2px 16px #ffcd7638
+}
+#continue:hover{background:#ffdf9f;box-shadow:inset 0 1px 2px #ffeaad96,0 2px 22px #ffcd7666}
+#continue:active{transform:scale(.97)}
+#continue:before{
+  content:'';position:absolute;z-index:-1;top:-10%;bottom:-10%;left:0;width:46%;
+  background:linear-gradient(90deg,#fffbeb00,#fffbebe0 50%,#fffbeb00);
+  transform:translateX(-140%) skewX(-18deg);animation:glint 3.2s .5s infinite cubic-bezier(.45,.05,.4,1)
+}
+@keyframes glint{0%{transform:translateX(-140%) skewX(-18deg)}60%,100%{transform:translateX(330%) skewX(-18deg)}}
+#continue[aria-expanded=true]{color:var(--gold);background:#fff6e909;border-color:var(--edge);box-shadow:none}
+#continue[aria-expanded=true]:hover{background:#f7dc9f1f}
+#continue[aria-expanded=true]:before{display:none}
 #continue .icon{transform:rotate(90deg)}
 #continue[aria-expanded=true] .icon{transform:rotate(-90deg)}
 #continuation{margin-top:14px}
@@ -559,6 +584,7 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
 @media(max-width:790px) and (orientation:landscape),(max-width:375px){
   #reading .turn{gap:6px}
   #reading #continue,#storyScan{font-size:12px;gap:4px}
+  #reading #continue{height:38px;padding:0 9px 0 14px}
   #reading .turn .circle{width:35px;height:35px}
   #reading #storyScan svg{display:none}
 }
@@ -768,3 +794,13 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
 @media(prefers-reduced-motion:reduce){
   .phrase,#english{transition:none}
 }
+
+/* Saved tour controls belong to the visitor guide, outside the walk. */
+.hd-pack{display:grid;gap:9px;padding:16px;margin-bottom:18px;border:1px solid #d5b37b52;background:#f7d48e09;border-radius:16px}
+.hd-pack>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hd-pack span,.hd-pack strong{color:var(--gold)}
+.hd-pack small{font-size:13px;line-height:1.48;color:#e7dccc}
+.hd-pack progress{width:100%;accent-color:var(--gold);height:8px}
+.hd-pack button{min-height:42px;padding:9px 16px;border:1px solid var(--edge);border-radius:30px;font-weight:700}
+.hd-pack button:first-child{background:var(--gold);color:var(--ink)}
+.hd-pack button:disabled{opacity:.6;cursor:wait}

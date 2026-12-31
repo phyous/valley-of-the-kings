@@ -1,5 +1,12 @@
 # KV9 • Burial chamber J and the unfinished chamber K
 
+> **Rebuilt on 30 December 2026.** J and K are now measured from ten registered panoramas, not from the plan and single photographs described below. The sections below record the earlier model and no longer match the geometry.
+>
+> - Geometry and texture positions are in `src/burial.bin`. The scripts that made them need the original scan and are not part of this repository.
+> - App metres `X` to survey metres `P`: `P = (-0.454, -4.199, -35.8) + 1.045 · R · (X - (0, -3.96, -34.32))`, where `R` turns 0.018 rad about the vertical.
+> - No camera saw the lower right wall behind the reassembled chest, the feet of walls behind the light boxes, the outer face of the inner right pillar, the inner sides of the rear pilasters or the pit floor under the slab. These carry plain, inferred colour. Do not present them as recorded.
+> - The panoramas are not cleared for redistribution. The coffin also uses Fabio Achilli’s photograph, which keeps its credit.
+
 The walk passes through Gate J between the two inner pillars and ends on the visitor landing above the pit. Facing into the tomb, north is on the right and west is ahead. The landing allows a sideways view of both ends of the vault. The pit, ledges and chamber K are visible from here but closed to walking.
 
 ## Evidence and geometry
@@ -33,3 +40,7 @@ The [image preparation script](../tools/chamber_j.py) uses **19 photographs** fo
 | Rear bays and outer pilasters, `j-west` | [Chabe01](https://commons.wikimedia.org/wiki/User:Chabe01) [97](https://commons.wikimedia.org/?curid=180311391) (262), [124](https://commons.wikimedia.org/?curid=180310831) (137), [83](https://commons.wikimedia.org/?curid=180311324) (247), [120](https://commons.wikimedia.org/?curid=180310818) (134), [100](https://commons.wikimedia.org/?curid=180310741) (115), [117](https://commons.wikimedia.org/?curid=180310811) (130) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Restored lid and far wall of K, disjoint crops in `j-lid` | [Fabio Achilli](https://www.flickr.com/people/travelourplanet/), [Smashed sarcophagus of Ramesses VI in 2023](https://commons.wikimedia.org/?curid=163607022) (99), [original on Flickr](https://www.flickr.com/photos/travelourplanet/52624576901/) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | Granite and cut limestone, `chamber-stone.webp` | [Chabe01](https://commons.wikimedia.org/wiki/User:Chabe01) [86](https://commons.wikimedia.org/?curid=180311338) (250), [124](https://commons.wikimedia.org/?curid=180310831) (137), [96](https://commons.wikimedia.org/?curid=180311387) (261) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+## Closed skin (31 December 2026)
+
+The bare rock of both side aisles is one closed surface now, rebuilt from the scan points by Poisson reconstruction. It runs a few centimetres behind the painted plates and overlaps gate J, so no slit can open between them. Rock which no camera saw is plain rock in the local tone. The granite block is a closed stone. All light boxes come from the `boxes` table in `burial.bin`, measured from stations 5, 6, 8 and 9. `tests/kv9-closed.mjs` renders thousands of walkable views and fails on any hole. The rock behind the right pier is known from station 9 alone and stays soft.

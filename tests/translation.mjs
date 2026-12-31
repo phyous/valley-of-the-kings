@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+const kv9Count=JSON.parse(readFileSync('src/hall.json','utf8')).names.length
 import {chromium,webkit} from 'playwright'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
@@ -53,7 +55,7 @@ try{
       await checkScreen()
     }
     await click('#ancient')
-    await p.waitForSelector('#world[data-lit="88/88"]')
+    await p.waitForSelector('#world[data-lit="'+(kv9Count-2)+'/'+(kv9Count-2)+'"]')
     await p.waitForFunction(()=>!document.querySelector('#english').dataset.kind||!/Pamonthes|Januarius/.test(document.querySelector('#meaning').textContent))
     await click('#ancient')
     await expect('Pamonthes')

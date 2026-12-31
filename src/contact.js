@@ -31,7 +31,7 @@ const fragmentShader=`
     vec2 axis=vec2(.92388,.38268);
     for(int i=0;i<8;i++){
       float horizon=0.;
-      for(int j=0;j<4;j++){
+      for(int j=0;j<RADIAL_TAPS;j++){
         float t=(float(j)+.42)*.271;
         vec2 at=q+round(axis*(1.25+t*t*reach));
         vec3 d=point(at)-p;
@@ -48,9 +48,9 @@ const fragmentShader=`
     gl_FragColor=vec4(occlusion,0.,0.,1.);
   }`
 
-export function contactLight(renderer,scene,uniforms,compact,outdoors){
-  const depths=new T.WebGLRenderTarget(1,1,{format:T.RedFormat,depthTexture:new T.DepthTexture(1,1)})
-  const shade=new T.WebGLRenderTarget(1,1,{format:T.RedFormat,depthBuffer:false})
+// Depth of the opaque scene, at a share of the screen's own pixels.
+export function sceneDepth(renderer,share){
+  const target=new T.WebGLRenderTarget(1,1,{format:T.RedFormat,depthTexture:new T.DepthTexture(1,1)})
   const plain=new T.MeshDepthMaterial({side:T.DoubleSide,colorWrite:false})
   const section=new T.ShaderMaterial({
     side:T.DoubleSide,colorWrite:false,uniforms:{cutaway:{value:0}},
@@ -65,8 +65,56 @@ export function contactLight(renderer,scene,uniforms,compact,outdoors){
         gl_FragColor=vec4(1.);
       }`
   })
-  const pass=new T.ShaderMaterial({vertexShader,fragmentShader,depthTest:false,depthWrite:false,uniforms:{
-    depths:{value:depths.depthTexture},size:{value:new T.Vector2()},unproject:{value:new T.Matrix4()},extent:{value:outdoors?1.16:.39}
+  const screen=new T.Vector2()
+  // Reuse a flat restore stack. The moving camera visits hundreds of
+  // meshes per frame, so avoid allocating a pair per mesh on every draw.
+  const drawn=[],hidden=[]
+  function depthOnly(mesh){
+    const old=mesh.material
+    if(!old)return
+    if(!mesh.isMesh||old.transparent||!old.depthWrite){
+      mesh.visible=false
+      hidden.push(mesh)
+      return
+    }
+    drawn.push(mesh,old)
+    if(old.uniforms?.cutaway){
+      section.uniforms.cutaway.value=old.uniforms.cutaway.value
+      mesh.material=section
+    }else mesh.material=plain
+  }
+  return {
+    get texture(){return target.depthTexture},
+    render(scene,camera){
+      renderer.getDrawingBufferSize(screen)
+      const factor=share(screen.x*screen.y)
+      target.setSize(Math.round(screen.x*factor),Math.round(screen.y*factor))
+      const previous=renderer.getRenderTarget()
+      try{
+        scene.traverseVisible(depthOnly)
+        renderer.setRenderTarget(target)
+        renderer.render(scene,camera)
+      }finally{
+        renderer.setRenderTarget(previous)
+        for(let i=0;i<drawn.length;i+=2)drawn[i].material=drawn[i+1]
+        for(const mesh of hidden)mesh.visible=true
+        drawn.length=hidden.length=0
+      }
+      return target.depthTexture
+    },
+    dispose(){for(const resource of [target,plain,section])resource.dispose()}
+  }
+}
+
+export function contactLight(renderer,scene,uniforms,compact,outdoors){
+  const depths=sceneDepth(renderer,pixels=>Math.min(.73,Math.sqrt((compact?415000:990000)/pixels)))
+  const shade=new T.WebGLRenderTarget(1,1,{format:T.RedFormat,depthBuffer:false})
+  // Retain all eight directions and the native contact buffer on phones.
+  // The fourth tap lands ~86% of the way out, in the attenuated tail.
+  // Keep the same kernel while moving and stationary to avoid a handoff.
+  const defines={RADIAL_TAPS:compact?3:4}
+  const pass=new T.ShaderMaterial({vertexShader,fragmentShader,defines,depthTest:false,depthWrite:false,uniforms:{
+    depths:{value:depths.texture},size:{value:new T.Vector2()},unproject:{value:new T.Matrix4()},extent:{value:outdoors?1.16:.39}
   }})
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),pass)
   quad.frustumCulled=false
@@ -75,40 +123,14 @@ export function contactLight(renderer,scene,uniforms,compact,outdoors){
   const {contactMap,contact}=uniforms
   let valid=false
   function render(camera){
-    renderer.getDrawingBufferSize(screen)
-    const factor=Math.min(.73,Math.sqrt((compact?415000:990000)/(screen.x*screen.y)))
-    const w=Math.round(screen.x*factor),h=Math.round(screen.y*factor)
-    depths.setSize(w,h)
+    const map=depths.render(scene,camera),{width:w,height:h}=map.image
     shade.setSize(w,h)
+    pass.uniforms.depths.value=map
     pass.uniforms.size.value.set(w,h)
     pass.uniforms.unproject.value.copy(camera.projectionMatrixInverse)
-    const drawn=[],hidden=[]
     const previous=renderer.getRenderTarget()
-    try{
-      scene.traverseVisible(mesh=>{
-        if(!mesh.material)return
-        const old=mesh.material
-        if(!mesh.isMesh||old.transparent||!old.depthWrite){
-          mesh.visible=false
-          hidden.push(mesh)
-          return
-        }
-        drawn.push([mesh,old])
-        if(old.uniforms?.cutaway){
-          section.uniforms.cutaway.value=old.uniforms.cutaway.value
-          mesh.material=section
-        }else mesh.material=plain
-      })
-      renderer.setRenderTarget(depths)
-      renderer.render(scene,camera)
-      pass.uniforms.depths.value=depths.depthTexture
-      renderer.setRenderTarget(shade)
-      renderer.render(quad,ortho)
-    }finally{
-      renderer.setRenderTarget(previous)
-      for(const [mesh,old] of drawn)mesh.material=old
-      for(const mesh of hidden)mesh.visible=true
-    }
+    renderer.setRenderTarget(shade)
+    try{renderer.render(quad,ortho)}finally{renderer.setRenderTarget(previous)}
     contactMap.value=shade.texture
     valid=true
   }
@@ -121,7 +143,7 @@ export function contactLight(renderer,scene,uniforms,compact,outdoors){
       contact.value.set(1/screen.x,1/screen.y,T.MathUtils.smoothstep(stillTime,.11,.36))
     },
     dispose(){
-      for(const resource of [plain,section,depths,shade,quad.geometry,pass])resource.dispose()
+      for(const resource of [depths,shade,quad.geometry,pass])resource.dispose()
     }
   }
 }

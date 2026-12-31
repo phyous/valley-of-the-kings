@@ -38,7 +38,7 @@ try{
   let release,started
   const hold=new Promise(r=>{release=r})
   const pending=new Promise(r=>{started=r})
-  await page.route('**/kv9/upper-re.webp*',async route=>{
+  await page.route('**/kv9/b-left1.webp*',async route=>{
     started()
     await hold
     await route.continue()
@@ -49,9 +49,10 @@ try{
     await page.waitForTimeout(1200)
     const bar=page.getByRole('progressbar')
     assert(await bar.isVisible(),'Opened before the first corridor was ready')
-    const percent=Number(await bar.getAttribute('aria-valuenow'))
+    // Read both in one step. Other pictures may still be arriving.
+    const [percent,text]=await bar.evaluate(el=>[Number(el.getAttribute('aria-valuenow')),document.querySelector('#loadPercent').textContent])
     assert(percent>0&&percent<100)
-    assert.equal(await page.textContent('#loadPercent'),percent+'%')
+    assert.equal(text,percent+'%')
     if(process.env.CAPTURE)await page.screenshot({path:process.env.CAPTURE})
   }finally{release()}
   await page.waitForSelector('#load',{state:'hidden',timeout:90000})

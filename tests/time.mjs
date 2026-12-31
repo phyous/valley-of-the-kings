@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
 import {preview} from 'vite'
+import photos from '../src/photos.json' with {type:'json'}
 
 const local=process.env.SITE?null:await preview({preview:{port:4172,host:'127.0.0.1'}})
 const base=process.env.SITE||local.resolvedUrls.local[0]
@@ -56,13 +57,17 @@ try{
     await p.focus('#epoch')
     await p.keyboard.press('ArrowLeft')
     assert.equal(await state(),'today')
-    assert.match(await p.locator('#originals a').first().getAttribute('href'),/^https:\/\/commons\.wikimedia\.org/)
+    // The panoramas come first, then the photographs that sharpen them.
+    const links=()=>p.locator('#originals a').evaluateAll(els=>els.map(el=>el.href))
+    const [tour,...camera]=await links()
+    assert.match(tour,/^https:\/\/mused\.com\/tours\//)
+    assert(camera.length&&camera.every(url=>/^https:\/\/commons\.wikimedia\.org/.test(url)))
     await click('#timeline .close')
     await click('#contents')
     await click('[data-story]:has-text("The king’s two names")')
-    await p.waitForFunction(()=>document.getElementById('world').dataset.parallax?.includes('kv9/king'))
+    await p.waitForFunction(()=>document.getElementById('world').dataset.detail?.includes('kv9/f-pillar1'))
     await click('#compare')
-    assert.equal(await p.locator('#originals a').count(),2)
+    assert.equal((await links()).length,photos['kv9/f-pillar1'].length)
     await click('#timeline .close')
     await click('#reading .close')
     await click('#ancient')

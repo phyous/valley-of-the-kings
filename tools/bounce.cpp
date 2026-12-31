@@ -1,5 +1,6 @@
 // c++ -O3 -std=c++17 -pthread tools/bounce.cpp -o work/light/bounce
 // work/light/bounce kv9 && gzip -9c work/light/kv9.light > public/light/kv9.bin
+// work/light/bounce kv9 --ancient && gzip -9c work/light/kv9-ancient.light > public/light/kv9-ancient.bin
 // Metres, Y up. Visitor fittings and lamp powers are interpretive.
 // Each vertex integrates first-hit diffuse transport over its surroundings.
 // Directional direct illumination is retained separately for the material pass.
@@ -98,9 +99,9 @@ void lamp(float x,float y,float z,float power,float radius=.48f,bool up=true,V c
 // Height of the KV9 visitor route. Evaluate at each sample so a wide
 // source follows changes in pitch without disappearing under the floor.
 float ground(float z){
- constexpr float path[][2]={{45.68,1.67},{33.02,.91},{30.74,.63},{20.39,.63},
-  {17.61,.41},{8.62,.41},{6.48,.2},{3.333,.2},{0,0},{-7.19,-2.72},
-  {-10.46,-3.23},{-16.35,-3.23},{-28.8,-5.45},{-31.5,-5.55},{-33.29,-5.63},{-33.83,-5.66}};
+ constexpr float path[][2]={{46.42,1.76},{42,1.449},{39.2,1.31},{37.9,1.215},{34.6,0.72},{32.2,0.575},{30.5,0.513},{27.8,0.67},{25.8,0.728},
+  {23.3,0.742},{18.6,0.597},{14.6,0.466},{11,0.432},{6.6,0.325},{4,0.216},{1.2,0.045},{0,-0.045},{-5,-1.715},
+  {-9.6,-3.07},{-10.2,-3.172},{-15.2,-3.195},{-17.4,-3.272},{-28.3,-5.365},{-29.3,-5.47},{-33.83,-5.66},{-37.42,-6.88}};
  auto prev=path[0];
  for(auto point:path){
   if(z>=point[0]){
@@ -137,28 +138,17 @@ void rig(string id){
     lamp(s*3.78f,.19f,z,1.3f);
     lamp(s*1.22f,ground(z)+.23f,z,1.21f);
    }
-   // Low-level strips either side of the display and the raised ledges in J.
-   for(float z:{-37.65f,-39.55f,-41.7f}){
-    lamp(s*6.06f,-4.31f,z,2.2f,.92f);
-    lamp(s*2.72f,-4.38f,z,1.8f,.81f);
-   }
-   // Diffusers beside the cast and along the painted bays. Several
-   // samples give the breaks in the lid a soft shadow on the board.
-   for(int i=0;i<12;i++){
-    float f=(i+.5f)/12;
-    lamp(s*1.045f,-5.25f,-42.06f-3.37f*f,.53f,.60f);
-    lamp(s*(2.56f+3.76f*f),-4.30f,-42.45f,.47f,.95f);
-   }
+   // Light boxes along the walls of J, round its pillars and in the recess K.
+   for(float z:{-38.9f,-40.2f,-41.5f,-42.7f})lamp(s>0?6.55f:-6.33f,-5.43f,z,1.7f,.85f);
+   for(float x:{2.9f,3.9f,4.9f,5.9f})lamp(s*x,-5.43f,-43.05f,1.25f,.8f);
+   lamp(s*2.75f,-5.42f,-36.35f,1.5f,.7f);lamp(s*4.2f,-5.42f,-36.6f,1.3f,.7f);
+   for(float z:{-44.3f,-45.4f,-46.5f})lamp(s*.98f,-5.55f,z,1.3f,.8f);
+   for(float z:{-35.9f,-36.9f})lamp(s*1.2f,-6.05f,z,1.1f,.6f);
    // A broad return from the vault.
-   for(int i=0;i<5;i++)lamp(s*(.35f+.37f*i),-2.12f,-39.1f-.31f*i,.32f,1.65f,false);
-   lamp(s*.65f,-4.58f,-46.08f,2.98f,1.16f);
-   lamp(s*1.13f,-5.58f,-35.24f,1.51f,.70f);
-   lamp(s*.81f,-5.92f,-44.61f,2.95f,.94f);
+   for(int i=0;i<5;i++)lamp(s*(.35f+1.1f*i),-2.0f,-39.4f-.7f*i,.4f,1.65f,false);
    lamp(s*1.72f,.24f,-6.68f,1.88f);
    lamp(s*.93f,3.32f,46.09f,8.f,1.14f,false,{.81f,.91f,1.06f});
   }
-  // Oblique light from the two heads beside the south pier only.
-  for(int i=0;i<4;i++)lamp(-1.01f,-3.56f-i*.068f,-42.91f-i*.032f,2.94f,.76f,false);
  }else if(id=="kv17"){
   for(float s:{-1.f,1.f}){
    for(float x:{-.81f,2.f})for(float z:{1.20f,-1.42f}){
@@ -279,7 +269,7 @@ int main(int argc,char **argv){
   V colour=id=="kv62"?V{.724f,.532f,.297f}:V{.71f,.608f,.497f};
   // The wood is below handrail height. Reflecting the centre of the roof
   // as timber would reintroduce a darker band in the diffuse field.
-  if(!ancient&&id=="kv9"&&p.z>-38.30f&&abs(p.x)<1.08&&p.y<ground(p.z)+1.1f)colour={.35f,.194f,.104f};
+  if(!ancient&&id=="kv9"&&p.z>-38.70f&&abs(p.x)<1.22&&p.y<ground(p.z)+1.2f)colour={.35f,.194f,.104f};
   if(id=="kv17"&&p.y>3.03)colour={.184f,.228f,.326f};
   reflectance.push_back(colour);
  }

@@ -129,7 +129,7 @@ function installProbe(){
     }
     const deadline=performance.now()+10000
     const opening=room.outside&&p.z>30.5
-      ?room.scene.children.find(m=>m.material?.map?.isRenderTargetTexture&&m.position.z>46):null
+      ?room.scene.children.find(m=>m.name==='daylight'):null
     const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     const exit=opening&&frustum.intersectsBox(new T.Box3().setFromObject(opening))?opening:null
     let stable=0

@@ -91,7 +91,7 @@ export function buildSite(scene,ground,path,props,rocks,relief){
     ctx.font='100px Georgia';ctx.fillText('KV '+k,256,190)
     ctx.font='26px sans-serif';ctx.fillText(({62:'TUTANKHAMUN',9:'RAMESSES V & VI',17:'SETI I'})[k]||'VALLEY OF THE KINGS',256,263)
     const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
-    const face=new T.Mesh(new T.PlaneGeometry(1.08,.67),new T.MeshBasicMaterial({map:tex}))
+    const face=new T.Mesh(new T.PlaneGeometry(1.08,.67),new T.MeshBasicMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-14}))
     face.position.set(...local(sx,1.34,-.546))
     face.rotation.y=Math.atan2(dx,dz)+Math.PI
     signs.push(face)
@@ -131,8 +131,9 @@ export function buildSite(scene,ground,path,props,rocks,relief){
   function wallRun(s,half,from,to,base,cap){
     const z=(from+to)*.5,len=to-from,x=s*(half+.27)
     box(x,(base+cap)/2,z,.54,cap-base,len,plaster,true)
-    box(x,cap-.37,z,.574,.73,len,rubble)
-    box(x,cap+.014,z,.596,.086,len+.008,coping)
+    // Each course stands a little proud at the ends too. Flush ends flicker.
+    box(x,cap-.37,z,.574,.73,len+.02,rubble)
+    box(x,cap+.014,z,.596,.086,len+.044,coping)
   }
   for(const [key,k,x,z,a,b,l,w] of entries){
     frame(x,z,a,b)
@@ -251,8 +252,11 @@ export function buildSite(scene,ground,path,props,rocks,relief){
         box(offset,1.83-depth,l-1.475,.055,3.54,.052,iron,true)
       }
       box(0,4.82,l-1.29,w+1.42,3.44,3.12,plaster)
-      box(0,6.79,l-2.33,w+6.78,1.03,1.04,rubble)
-      box(0,2.26,l+.116,doorW+.14,1.76,.34,plaster)
+      // The rubble wall sits on the plastered face and stands a little proud
+      // of it. In one plane with it, the two flickered where they overlapped.
+      box(0,6.90,l-2.35,w+6.78,.81,1.08,rubble)
+      // The lintel runs in behind the jambs instead of sharing their face.
+      box(0,2.26,l+.131,doorW+.14,1.76,.34,plaster)
       gate={origin:local(0,-depth+doorH/2+.04,l-.06),width:doorW,height:doorH,yaw:Math.atan2(-a,-b),length:l,drop:depth}
       visitor=true
       box(half-.094,-depth/2+.07,l/2,.17,.12,run,stone,false,incline)

@@ -93,7 +93,8 @@ export function help(enhanced,air,reduced,showPins){
     <p>Look for gold diamonds on the paintings. Select one or press <b>Explain</b> to read a name, phrase or symbol and see how it fits the scene. Tap <b>Read on</b> for the full story and inscription. Choose <b>Stories</b> to search the tomb or find details you haven’t visited yet. Drag, pinch or zoom on the painting while you read. Tap the zoom level to reframe it. When you zoom in while walking, a title tells you which story is in view or nearby. You enter in warm light. Use the sun button or press <b>L</b> to switch to daylight or torchlight. Look around to aim the torch as you walk. In a story, point or tap to light a detail. Each story links to its sources and other objects, photographs or accounts. Tap an object photograph to open a larger view, then pinch or scroll to look closer.</p>
     <div class="controls">
       <div><b>Drag</b> Look around</div>
-      <div><b>WASD / ↑ ↓ ← →</b> Walk</div>
+      <div><b>W S / ↑ ↓</b> Walk</div>
+      <div><b>A D / ← →</b> Turn left or right</div>
       <div><b>Thumbstick</b> Walk on touchscreens</div>
       <div><b>Wheel / pinch</b> Zoom</div>
       <div><b>E</b> Explain or enter</div>
@@ -121,5 +122,7 @@ export function help(enhanced,air,reduced,showPins){
     <label class="setting"><input type="checkbox" id="air" ${air?'checked':''} ${reduced?'disabled':''}> Drifting dust ${reduced?'(off for reduced motion)':''}</label>
     <h3>About the reconstruction</h3>
     <p>The East Valley combines Copernicus GLO-30 elevation data with OpenStreetMap routes and entrances. Local cliffs, stairs, visitor shelters and lighting are interpretations. Bearings are approximate. The rooms use measured plans and photographs, with plain stone where photographs are missing. Some fragments are repositioned and the star pattern in Seti’s tomb is reconstructed. The readings cover selected details, with interpretation in the accompanying text.</p>
-    <div class="sources">${link('Field notes, photographs and credits',repo+'README.md#sources')}</div>`
+    <p>KV9 is rebuilt from 61 registered 360° photographs of the tomb by Mused, taken in November 2023. The same photographs measured the rooms, so each scene sits where it is painted. Sharper detail comes from photographs on Wikimedia Commons wherever their picture matches the wall. Neural upscaling estimates the finest grain. Narrow bands behind today’s handrail were hidden from every camera and are filled in.</p>
+    <div class="sources">${link('Walk through the original 360° tour','https://mused.com/tours/924/tomb-of-ramesses-v-and-vi-valley-of-the-kings/')}
+      ${link('Field notes, photographs and credits',repo+'README.md#sources')}</div>`
 }
