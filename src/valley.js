@@ -550,7 +550,7 @@ export async function createValley(renderer,progress,entry=false) {
     vertexShader:`varying vec3 d;
       void main(){d=position; gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}`,
     fragmentShader:`uniform sampler2D sky; uniform vec3 sun;
-uniform float dawn, glare; varying vec3 d;
+uniform float dawn, glare, night; varying vec3 d;
       ${exposure}
       void main(){
         vec3 v=normalize(d);

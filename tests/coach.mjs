@@ -6,7 +6,7 @@ import {chromium,webkit} from 'playwright'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 const server=await createServer({root:resolve('.'),logLevel:'error',server:{host:'127.0.0.1',port:5941,hmr:false,watch:null,fs:{strict:false}},plugins:[{name:'peek',enforce:'pre',transform(code,id){
-  if(id.endsWith('/src/main.js'))return code+'\n;window.peek=()=>({x:camera.position.x,z:camera.position.z,shown:sky.shown.value,layers:room.heavens?.map(l=>l.name)})'
+  if(id.endsWith('/src/main.js'))return code+'\n;window.peek=()=>({x:camera.position.x,z:camera.position.z,shown:sky.shown.value,layers:room.heavens?.map(l=>l.name)})\n;window.overhead=()=>{const gl=renderer.getContext(),o=new Uint8Array(4);draw(0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.readPixels(canvas.width>>1,Math.floor(canvas.height*.98),1,1,gl.RGBA,gl.UNSIGNED_BYTE,o);return [...o]}'
 }}]})
 await server.listen()
 const site=server.resolvedUrls.local[0]
@@ -59,6 +59,10 @@ for(const [name,engine,opt] of [['phone',webkit,{viewport:{width:678,height:400}
     await page.locator('#map').click()
     await page.waitForTimeout(7000)
     assert.equal(await page.locator('#coach').count(),0,'Hint over a panel')
+    // The valley by day keeps its own blue sky, and every shader compiles.
+    await page.goto('about:blank');await page.goto(site+'?day');await page.waitForSelector('#load',{state:'hidden',timeout:90000})
+    const blue=await page.evaluate(()=>window.overhead())
+    assert(blue[2]>120&&blue[2]>blue[0],'The sky by day is '+blue)
     assert.deepEqual(errors,[])
     console.log(name,'hint after',waited.toFixed(1),'s')
   }finally{await browser.close()}
