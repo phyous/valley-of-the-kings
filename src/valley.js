@@ -4,6 +4,7 @@ import {pavingShader} from './paving.js'
 import { buildSite } from './site.js'
 import { banks,bankWalk } from './entry-stone.js'
 import { photograph, upload } from './photographs.js'
+import {night,glow,nightLight,nightDome,starField,goddess,gateGlow} from './night.js'
 
 const prefix = import.meta.env.BASE_URL + 'valley/'
 const sun = new T.Vector3(-.72,.51,.44).normalize()
@@ -80,6 +81,7 @@ uniform sampler2D contactMap;
 uniform vec3 contact;
 uniform vec3 sun;
 uniform float dawn, glare;
+${nightLight}
 varying vec3 wp, norm, tint;
 varying vec2 vUv;
 float filterShadow(highp sampler2DShadow imageDepth,vec3 l,float bias){
@@ -122,6 +124,11 @@ vec3 atmosphere(vec3 c){
   }
   vec3 d=wp-cameraPosition;
   float ds=length(d);
+  if(night>.5){
+    d/=ds;
+    c=mix(c,nightHaze(vec3(d.x,max(d.y,.02),d.z)),1.-exp(-ds*.0021));
+    return min(c,vec3(.72))+.28*(1.-exp(-max(c-.72,0.)/.28));
+  }
   float light=pow(max(dot(sun,d/ds),0.),8.);
   vec3 fog=mix(vec3(.91,.836,.743),vec3(1.08,.87,.64),light);
   c=mix(c,fog,1.-exp(-ds*(.0018+light*.0013)));
@@ -134,7 +141,7 @@ vec3 atmosphere(vec3 c){
 // Daylight in the open gate, as an eye used to the passage sees it.
 const exposure=`
 void overexpose(inout vec4 c){
-  if(glare>.5)c=linearToOutputTexel(clamp(c,0.,1.));
+  if(glare>.5&&night<.5)c=linearToOutputTexel(clamp(c,0.,1.));
 }
 `
 const groundFS=shared+exposure+`
@@ -171,6 +178,7 @@ void main(){
   vec3 bounce=vec3(.19,.122,.067)*(1.-.62*n.y)*(.54+.46*field.g);
   vec3 direct=vec3(.625,.48,.274)*sunlit;
   vec3 result=(direct+sky+bounce)*albedo;
+  if(night>.5)result=(NIGHT_KEY*sunlit+nightFill(n)*(.35+.65*field.g)+lamps(wp,perturbed))*albedo*vec3(1.,.93,.84);
   // Pale spoil washed downslope from the cut. It crosses the boundary
   // of the added relief so the two surfaces share a mineral colour.
   vec2 local9=wp.xz-vec2(-83.21,58.6);
@@ -397,6 +405,16 @@ void main(){
   float gloss=pow(max(dot(normalize(sun+v),n),0.),48.);
   float rim=pow(1.-facing,4.);
   vec3 specular=shine*(vec3(1.,.79,.56)*gloss*sunlit+vec3(.36,.37,.41)*rim);
+  if(night>.5){
+    // The same shelter as by day, without the day's colours.
+    #ifndef ROCK
+      if(abs(finishId-1.)<.5)albedo=mix(albedo,vec3(dot(albedo,vec3(.5,.35,.15)))*vec3(1.,.82,.66),.6)*.72;
+    #endif
+    float open=dot(shade,vec3(.42));
+    direct=NIGHT_KEY*1.06*sunlit;
+    shade=nightFill(n)*(.3+1.6*open)+lamps(wp,n);
+    specular*=.25;
+  }
   gl_FragColor=vec4(atmosphere((direct+shade)*albedo+specular),1.);
   overexpose(gl_FragColor);
 }`
@@ -423,7 +441,7 @@ export async function createValley(renderer,progress,entry=false) {
     let t=detail?await photograph(file):null
     // Flip during asynchronous decode. Uploading a large DOM image
     // directly can force an extra synchronous conversion on the GL thread.
-    if(name.startsWith('start/')&&typeof createImageBitmap==='function'){
+    if((name.startsWith('start/')||name.includes('night/'))&&typeof createImageBitmap==='function'){
       try{
         const response=await fetch(file)
         if(response.ok){
@@ -444,7 +462,7 @@ export async function createValley(renderer,progress,entry=false) {
     return t
   }
   const initial=[
-    unpack('valley'), unpack('ground'), unpack('rubble'), ...['surface','start/cliff_side','start/rock_face_03','start/dry_ground_rocks','start/gravelly_sand','start/blocks','sky','start/sandstone_cracks','../kv9/cedar','start/approach','start/kv9-field'].map(name=>tex(name))]
+    unpack('valley'), unpack('ground'), unpack('rubble'), ...['surface','start/cliff_side','start/rock_face_03','start/dry_ground_rocks','start/gravelly_sand','start/blocks',night?'../night/milkyway':'sky','start/sandstone_cracks','../kv9/cedar','start/approach','start/kv9-field'].map(name=>tex(name))]
   let loaded=0
   const [data,grid,relief,surface,cliff,stone,debris,sand,blocks,sky,grain,cedar,approach,stone9]=await Promise.all(initial.map(async task=>{
     const result=await task
@@ -458,7 +476,7 @@ export async function createValley(renderer,progress,entry=false) {
   const compact=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4
   const size=Math.min(renderer.capabilities.maxTextureSize,innerWidth<700?2048:4096)
   const broad=sunMap(size,112,compact?T.UnsignedShortType:undefined), close=sunMap(size===2048?1280:2048,11)
-  const uniforms=Object.fromEntries(Object.entries({sun:sun.clone(),dawn:0,glare:0,sky,surface,cliff,stone,debris,sand,blocks,grain,cedar,approach,stone9,
+  const uniforms=Object.fromEntries(Object.entries({sun:(night?glow:sun).clone(),dawn:0,night:Number(night),lantern:1,lampAt:[0,1,2].map(()=>new T.Vector4()),lampOut:[0,1,2].map(()=>new T.Vector3()),glare:0,sky,surface,cliff,stone,debris,sand,blocks,grain,cedar,approach,stone9,
       contactMap:null,contact:new T.Vector3(),lightVP:broad.vp,nearVP:close.vp,nearShadow:close.target.depthTexture,shadowMap:broad.target.depthTexture
     }).map(([k,value])=>[k,{value}]))
   // Keep first paint cheap. Upload the near field first and never put
@@ -528,7 +546,7 @@ export async function createValley(renderer,progress,entry=false) {
   scene.add(approachBanks)
   valleyCull(scene,gate)
   const skyGeo=new T.SphereGeometry(1600,40,22)
-  const dome=new T.Mesh(skyGeo,new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
+  const dome=new T.Mesh(skyGeo,night?nightDome(sky,Object.fromEntries(['night','lantern','lampAt','lampOut'].map(k=>[k,uniforms[k]]))):new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 d;
       void main(){d=position; gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}`,
     fragmentShader:`uniform sampler2D sky; uniform vec3 sun;
@@ -546,13 +564,15 @@ uniform float dawn, glare; varying vec3 d;
         gl_FragColor=vec4(c,1.);
         overexpose(gl_FragColor);
       }`}))
+  let heavens=null,lampAir=null,paintings=[]
   // Recompute shadows only on a change of era or a context restoration.
   function era(on){
     if(!!uniforms.dawn.value===on)return
     facilities(on)
     uniforms.dawn.value=Number(on)
     const direction=uniforms.sun.value
-    if(on)direction.set(-.69,.36,.74).normalize()
+    if(night)direction.copy(glow)
+    else if(on)direction.set(-.69,.36,.74).normalize()
     else direction.copy(sun)
     if(!dormant)bake()
   }
@@ -561,6 +581,8 @@ uniform float dawn, glare; varying vec3 d;
     const portal=scene.getObjectByName('threshold')
     if(portal)portal.visible=false
     dome.visible=false
+    const airy=[...(heavens||[]),lampAir].filter(o=>o?.visible)
+    for(const layer of airy)layer.visible=false
     scene.overrideMaterial=depthOnly
     const stairs=new T.Vector3(...gate.origin).add(new T.Vector3(5.1*Math.sin(gate.yaw),1,5.1*Math.cos(gate.yaw)))
     for(const map of list){
@@ -580,6 +602,7 @@ uniform float dawn, glare; varying vec3 d;
     scene.overrideMaterial=null
     if(portal)portal.visible=true
     dome.visible=true
+    for(const layer of airy)layer.visible=true
   }
   // Drop handles that died with a graphics context, before a new one exists.
   function forget(){
@@ -642,15 +665,31 @@ uniform float dawn, glare; varying vec3 d;
     refine()
   }
   scene.add(dome)
+  if(night){
+    points.filter(p=>p.lamp).forEach(({key,lamp:[at,out]},i)=>{
+      uniforms.lampAt.value[i].set(...at,key==='kv9'?9:6)
+      uniforms.lampOut.value[i].set(out[0],0,out[1]).normalize()
+    })
+    const [stars,art,galaxy]=await Promise.all([
+      fetch(import.meta.env.BASE_URL+'night/stars.bin'+import.meta.env.VITE_DATASET).then(r=>r.arrayBuffer()),
+      tex('../night/nut'),tex('../night/galaxy')
+    ])
+    paintings=[art,galaxy]
+    for(const map of paintings){map.wrapS=map.wrapT=T.ClampToEdgeWrapping;map.needsUpdate=true}
+    heavens=[starField(stars),goddess(art,galaxy)]
+    lampAir=gateGlow(gate)
+    scene.add(...heavens,lampAir)
+  }
   bake()
   let refined=0
   const complete=()=>progress?.(.5+.5*(++refined/first))
   const ready=Promise.all(Array.from({length:3},()=>refine(generation,complete)))
   const spawn=[-4,ground(-4,24)+17,24]
-  return {area:'East Valley',ready,suspend,resume,recede,wake,forget,get dormant(){return dormant},refineScenery,contactInputs:uniforms,era,gate,scene,spawn,points,move:bankWalk(approachBanks.geometry,move),ground,yaw:2.23,pitch:-.145,bake,dispose(){
+  return {area:'East Valley',heavens,ready,suspend,resume,recede,wake,forget,get dormant(){return dormant},refineScenery,contactInputs:uniforms,era,gate,scene,spawn,points,move:bankWalk(approachBanks.geometry,move),ground,yaw:night?1.93:2.23,pitch:night?.10:-.145,bake,dispose(){
       disposed=true
       releasePending()
       for(const preview of previews.values())preview.image.close?.()
+      for(const map of paintings)map.image.close?.()
       depthOnly.dispose()
       broad.target.dispose()
       close.target.dispose()

@@ -104,7 +104,7 @@ export function translator(camera,refresh,frame){
             focus,' '+line.parts.slice(line.i+1).join(' '))
         }
         source.href=row[8]
-        source.textContent='View source ↗'
+        source.textContent='View source ↗︎'
       }
       aim.classList.add('found')
     }else{

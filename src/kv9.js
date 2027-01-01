@@ -7,6 +7,7 @@ import { address } from './address.js'
 import { burial, deckJ, floorJ, moveJ } from './burial.js'
 import { plates } from './plates.js'
 import { photograph } from './photographs.js'
+import {night} from './night.js'
 
 const { abs, max, min, exp, cos, ceil } = Math
 const clamp = T.MathUtils.clamp
@@ -1206,7 +1207,7 @@ const fragmentShader = /* glsl */`
     float reach=1.-smoothstep(0.,8.6,46.42-wp.z);
     float edge=abs(wp.x+.21*(46.42-wp.z));
     float aperture=1.-smoothstep(1.15,1.46,edge);
-    float skylight=reach*(.16+.34*aperture)*(1.-smoothstep(3.9,5.5,wp.y));
+    float skylight=${night?'.05*':''}reach*(.16+.34*aperture)*(1.-smoothstep(3.9,5.5,wp.y));
     // The light strips and the shadows of the railings belong to today.
     // Retain a little contact shading beneath the travelling lamp.
     vec3 indirect=mix(irradiance,vec3(.59,.51,.44),.84*oilLamp);
@@ -1237,7 +1238,7 @@ const fragmentShader = /* glsl */`
       vec2 gate=vec2(clamp(wp.x,-1.1,1.1)-wp.x,46.4-wp.z);
       float glare=pow(max(0.,dot(normalize(r.xz+1e-4),normalize(gate))),14.)*step(wp.z,46.);
       glare*=exp(-gate.y*.13)*pow(1.-abs(v.y),1.5)*smoothstep(.3,.9,n.y);
-      day=vec3(.72,.82,1.)*glare*(.95-.5*varnish);
+      day=${night?'.05*':''}vec3(.72,.82,1.)*glare*(.95-.5*varnish);
       c*=mix(vec3(.74,.57,.46),vec3(.63,.47,.32),varnish);
       c+=day;
     #endif

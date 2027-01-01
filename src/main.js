@@ -21,6 +21,8 @@ import { setProgress, finishLoading, resetLoading, failLoading } from './loading
 import { drain, forgetHandles, restorePhotographs } from './photographs.js'
 import { telemetry } from './telemetry.js'
 import { bench } from './bench.js'
+import {sky,night,reveal} from './night.js'
+import {coach} from './coach.js'
 
 const $=s=>document.querySelector(s)
 const body=document.body, canvas=$('#world'), modal=$('#modal'), panel=$('#reading'), veil=$('#load')
@@ -65,6 +67,9 @@ let yaw=0,pitch=0,zoom=1,floorY=0,travel=0,walking=0,spin=0
 let motionRatio=1,restRatio=1,inspected=false,pixelRatio=1,lastFrame=0,totalTime=0,slowCount=0,fastCount=0,changed=0,noticeTimeout
 let activeTouch, dragDistance=0, focusOverride=-1, interest=-1
 let guided=false,inView=false
+// The first view by night is turned towards the goddess. Whoever then simply
+// walks on still arrives at the gate.
+let approach=false
 // Two fingers, or a drag that began on a control. No tap comes out of it.
 let gesture=false
 let hidden=false, recovering=false, lookChanged=true, viewKey='', cameraStationary=0
@@ -116,6 +121,8 @@ const time=timeline(currentSurface,ancient=>{
   lookChanged=true
 })
 $('#compare').addEventListener('click',clearInput)
+const teach=coach(reduced)
+let walked=0
 function initRenderer(){
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
   if(!gl){
@@ -258,8 +265,16 @@ function resetView(){
   guided=false
   if(room.entrance){
     const p=room.points.find(p=>p.key==='kv9')
-    setView(p.view,Math.atan2(p.view[0]-p.focus[0],p.view[2]-p.focus[2]),-.064)
-  }else setView(room.spawn,room.yaw,room.pitch)
+    let angle=Math.atan2(p.view[0]-p.focus[0],p.view[2]-p.focus[2])
+    if(night){
+      // Keep the goddess's face in the picture, left of the gate, on a phone
+      // held upright too.
+      const half=Math.atan(Math.tan(degToRad(innerHeight>innerWidth*1.2?41:32.5))*innerWidth/innerHeight)
+      angle+=clamp(.72-half,.05,Math.max(.05,half-.09))
+    }
+    approach=night
+    setView(p.view,angle,night?.195:-.064)
+  }else{approach=false;setView(room.spawn,room.yaw,room.pitch)}
   focusOverride=room.points.findIndex(p=>p.preferred);selected=0
   updateScene()
   if(!loading){
@@ -267,8 +282,17 @@ function resetView(){
     placeMarkers()
   }
 }
+// The title greets an arrival and then leaves the view alone. Inside a tomb
+// the small line with the name of the room and its stories stays.
+let titleTimer
+function introduce(){
+  clearTimeout(titleTimer)
+  body.classList.remove('settled')
+  titleTimer=setTimeout(()=>body.classList.add('settled'),4500)
+}
 function updateScene(){
   const stop=stops[id]
+  introduce()
   body.classList.toggle('exterior',isOutside())
   body.classList.toggle('hide-pins',!showPins)
   $('#period').innerHTML=stop.code+'<b class="diamond"></b>'+stop.time
@@ -277,7 +301,9 @@ function updateScene(){
   $('#stories').hidden=isOutside()
   $('#stories').innerHTML=icon('book')+'Stories'
   $('#explain').removeAttribute('aria-label')
-  $('#explain').innerHTML=icon(isOutside()?'walk':'eye')+(isOutside()?' Enter tomb':' Explain')+'<kbd>E</kbd>'
+  // Outside, the open gate and its label are invitation enough.
+  $('#explain').hidden=isOutside()
+  $('#explain').innerHTML=icon('eye')+' Explain<kbd>E</kbd>'
   $('#hints').style.opacity=1
 }
 function openLink(name){
@@ -461,6 +487,7 @@ async function visit(key,fromHistory=false,name){
     if(first)await finishLoading()
     lastFrame=performance.now();loading=false
     veil.classList.add('off')
+    introduce()
     survey.follow()
   }catch(error){
     console.error(error)
@@ -611,14 +638,14 @@ function interact(i=selected){
     const p=room.points[i]
     if(!p)return
     const local=room.door.local(camera.position)
-    if(!guided&&p.key==='kv9'&&!reduced&&Math.abs(local.x)<1.6&&local.z>.3&&local.z<19){
+    if(!guided&&p.key==='kv9'&&!reduced&&Math.abs(local.x)<1.6&&local.z>.3&&local.z<26){
       clearInput()
       guided=true
       focusOverride=i
       zoom=1;project()
       return
     }
-    if(p.key==='kv9'&&Math.abs(local.x)<1.6&&local.z>.3&&local.z<19){
+    if(p.key==='kv9'&&Math.abs(local.x)<1.6&&local.z>.3&&local.z<26){
       yaw=room.door.yaw
       pitch=-.055
       return visit('kv9',false,'walk')
@@ -1005,6 +1032,7 @@ function controls(){
       dragDistance+=Math.hypot(dx,dy)
       const speed=degToRad(camera.fov)/innerHeight*(e.pointerType==='touch'?1.25:1)
       yaw+=dx*speed
+      approach=false
       pitch=clamp(pitch+dy*speed,-1.51,1.51)
       if(dragDistance>2)focusOverride=-1
     }
@@ -1072,6 +1100,15 @@ function walk(dt){
       right=clamp(-stair.x*.76,-.3,.3)
     }
   }
+  if(approach){
+    if(guided||steer||!stair||stair.z<room.gate.length-1)approach=false
+    else if(fwd>0){
+      const d=room.door.yaw-yaw
+      yaw+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*2.6))
+      pitch=T.MathUtils.damp(pitch,.02,.8,dt)
+      right+=clamp(-stair.x*.4,-.25,.25)
+    }
+  }
   const pace=near?T.MathUtils.lerp(1.67,2.94,T.MathUtils.smoothstep(stair.z,.95,3.6)):isOutside()?4.7:1.67
   const speed=pace*(down('shift')?1.8:1)/Math.max(1,Math.hypot(right,fwd))
   const targetX=(right*Math.cos(yaw)-fwd*Math.sin(yaw))*speed
@@ -1090,6 +1127,7 @@ function walk(dt){
     }
     focusOverride=-1
     travel+=dist
+    walked+=dist
     sound.foot(dist)
     if(id==='kv9'&&c.z>=46.09&&velocity.y>.12){
       visit('valley',false,'exit');return
@@ -1133,18 +1171,21 @@ function draw(stillTime){
 function drift(){
   if(!picture.valid){
     room.dust(totalTime,pixelRatio,zoom,false)
+    heavens(false)
     if(room.bowls)room.bowls.flame.visible=false
     try{picture.plain=draw(1)==='full'}
-    finally{if(room.bowls)room.bowls.flame.visible=true}
+    finally{if(room.bowls)room.bowls.flame.visible=true;heavens(true)}
     // Standing in the gate, KV9 fills the view and has no dust yet.
     if(picture.plain){picture.valid=true;return}
-    picture.capture(room,camera,[...room.dust.layers,...(room.bowls?.lit?[room.bowls.flame]:[])])
+    picture.capture(room,camera,[...(room.heavens||[]),...room.dust.layers,...(room.bowls?.lit?[room.bowls.flame]:[])])
     if(!picture.works){draw(1);return}
   }else if(picture.plain)return
   room.dust(totalTime,pixelRatio,zoom,true)
   room.bowls?.update(totalTime)
   picture.show(camera)
 }
+// The stars twinkle over the kept picture as well, behind the goddess.
+function heavens(on){for(const layer of room.heavens||[])layer.visible=on}
 function animate(now){
   // Callbacks run in this order, so an answer from the visibility probe
   // reaches the page planner just ahead of the next frame.
@@ -1190,6 +1231,7 @@ function tick(now,clean){
   lastFrame=now;totalTime+=dt
   if(panel.hidden&&!time.open)walk(dt)
   if(loading)return
+  teach.update(panel.hidden&&!time.open&&!english.active&&!guided&&!pointers.size&&zoom<1.3,walked>.12)
   const {x,y,z}=camera.position
   const aim=[id,yaw,pitch,zoom,panel.hidden].join()
   const key=[x,y,z,aim].join()
@@ -1220,7 +1262,7 @@ function tick(now,clean){
       const bearing=((stops[id].bearing-radToDeg(yaw))%360+360)%360
       $('#tape').style.transform='translateX('+(-bearing*2.2)+'px)'
       const outside=room.door?.local(camera.position)
-      const area=outside&&Math.abs(outside.x)<2.5&&outside.z>0&&outside.z<room.gate.length+4.7
+      const area=outside&&Math.abs(outside.x)<2.5&&outside.z>0&&outside.z<room.gate.length+(night?9:4.7)
         ? 'Entrance to KV 9' : room.where?.(x,z)||room.area
       if($('#area').textContent!==area)$('#area').textContent=area
       placeMarkers()
@@ -1276,6 +1318,9 @@ function tick(now,clean){
   room.refineScenery?.(still&&!guided&&walking<.01)
   room.outside?.refineScenery(still)
   const animated=air&&panel.hidden&&zoom<1.8
+  sky.density.value=pixelRatio
+  if(night&&isOutside()&&reveal(dt))lookChanged=true
+  if(animated)sky.time.value=totalTime
   if(resizeForDetail){pixelRatio=restRatio;changeResolution()}
   const rested=!lookChanged&&!(room.door??room.outside)?.dirty&&still
   if(rested&&(!animated||now-(room.lastDraw||0)<30))return

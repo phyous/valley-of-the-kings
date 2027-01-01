@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {transport,surfaceResponse,carriedLight} from './indirect.js'
+import {night} from './night.js'
 
 // All light calculations are in linear space, before display encoding.
 // Preserve the photographic albedo independently of simulated room light.
@@ -90,7 +91,7 @@ export function readingLight(scene,id){
           float nDotL=abs(dot(n,normalize(delta)));
           float lamp=(.045+.57*nDotL*lampShadow)/(1.+.63*dot(delta,delta));
           roomLight+=clay*vec3(1.06,.83,.55)*lamp;
-          roomLight+=clay*vec3(.25,.33,.46)*daylight;
+          roomLight+=clay*vec3(.25,.33,.46)*daylight${night?'*.08':''};
         }
         if(inspection.w<.5){
           // A camera-relative beam has no depth discontinuity when the

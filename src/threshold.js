@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {doorway} from './doorway.js'
+import {night} from './night.js'
 
 // The exterior gate and the walkable deck overlap by 49 cm. Correct
 // the stride by the derivative of the same blend used by the camera.
@@ -154,7 +155,10 @@ export function threshold(room,renderer,load,dispose,setup,inside=null){
       const now=performance.now(),dt=Math.min(.05,(now-looked)/1000)
       looked=now
       if(inside.settleViews?.(dt)|inside.detail?.settleFields?.(dt))inside.scene.userData.refresh=true
-      hole.material.color.setScalar(.52+.48*(1-T.MathUtils.smoothstep(p.z,.15,8)))
+      const k=T.MathUtils.smoothstep(p.z,.15,8)
+      // Against the glare of day the passage is dim. By night it is gold.
+      if(night)hole.material.color.setRGB(1,1-.15*k,1-.43*k)
+      else hole.material.color.setScalar(1-.48*k)
       full=fillsFrame(camera,p)
       return full?'full':'part'
     },
@@ -179,7 +183,7 @@ export function outward(room,renderer,load,dispose,view=null){
   room.scene.add(opening)
   // Eyes used to lamplight see the gate as a white blaze, with a halo that
   // creeps over the jambs. Close to it the valley takes its colours back.
-  const blaze=new T.Mesh(new T.PlaneGeometry(2.76,3.6),new T.MeshBasicMaterial({color:0xf7faff,transparent:true,toneMapped:false,side:T.DoubleSide}))
+  const blaze=new T.Mesh(new T.PlaneGeometry(2.76,3.6),new T.MeshBasicMaterial({color:night?0x0a1120:0xf7faff,transparent:true,toneMapped:false,side:T.DoubleSide}))
   const halo=new T.Mesh(new T.PlaneGeometry(9,9),new T.ShaderMaterial({
     transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{power:{value:0}},
     vertexShader:'varying vec2 p;void main(){p=(uv-.5)*9.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -196,7 +200,7 @@ export function outward(room,renderer,load,dispose,view=null){
   function expose(d,open){
     blaze.visible=d>.5&&(!open||d>7)
     blaze.material.opacity=open?T.MathUtils.smoothstep(d,7,17):1
-    halo.visible=d>3
+    halo.visible=!night&&d>3
     halo.material.uniforms.power.value=.42*T.MathUtils.smoothstep(d,3,14)
   }
   const corners=door.corners()

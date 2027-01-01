@@ -11,12 +11,11 @@ html,body{background:#160e09;color:var(--ivory);font:500 14px/1.55 Manrope,Arial
 /* Panels still scroll. Only the scene zooms, never the page. */
 html{touch-action:pan-x pan-y}
 [hidden]{display:none!important}
-main,#world,.vignette,#hud,#markers,#load,#modal,#reading{position:absolute;inset:0}
+main,#world,#hud,#markers,#load,#modal,#reading{position:absolute;inset:0}
 main{overflow:hidden;isolation:isolate;user-select:none}
 #world{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:0}
 #world:active{cursor:grabbing}
-.vignette,#hud,header,#markers{pointer-events:none}
-.vignette{background:linear-gradient(180deg,rgba(9,6,4,.76),rgba(12,7,2,.33) 11%,transparent 25%,transparent 57%,rgba(7,4,1,.09) 68%,rgba(9,6,2,.79) 100%),radial-gradient(ellipse at 50% 48%,transparent 44%,rgba(16,6,0,.29) 100%)}
+#hud,header,#markers{pointer-events:none}
 button{color:inherit;background:transparent;border:0;cursor:pointer;font:inherit;line-height:1.2;display:inline-flex;justify-content:center;align-items:center;gap:10px;pointer-events:auto;transition:background .2s,border-color .2s,box-shadow .2s,opacity .25s;touch-action:manipulation;padding:0}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 a{color:var(--gold);text-underline-offset:3px;text-decoration-thickness:1px}
@@ -104,8 +103,6 @@ h3{font-size:28px;margin:22px 0 8px}
 .turn .pill{font-size:13px;height:42px}
 .turn .circle{height:42px;width:42px}
 .reading header,.reading #markers,.reading #hud{visibility:hidden}
-.exterior .vignette{opacity:.86}
-.reading .vignette{opacity:.27}
 #modal{display:grid;place-items:center;padding:4vh 4vw;background:#110b059e;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #modal section{width:min(610px,100%);padding:clamp(24px,3vw,42px)}
 #modal .atlas{width:min(940px,100%)}
@@ -153,10 +150,10 @@ h3{font-size:28px;margin:22px 0 8px}
 @media(max-width:940px){#compass{display:none}.choices{grid-template-columns:1fr 1fr;gap:14px}.stop img{width:68px;height:52px}}
 @media(pointer:coarse),(max-width:720px){
  #hints,#explain kbd{display:none}
- #pad{display:grid;place-items:center;position:absolute;left:var(--pad);bottom:var(--bottom);width:94px;height:94px;border-radius:50%;border:1px solid #fff0d778;background:radial-gradient(circle,#11090255,#1a110845);pointer-events:auto;touch-action:none;box-shadow:inset 0 0 0 5px #ffdfac0d}
+ #pad{display:grid;place-items:center;position:absolute;left:var(--pad);bottom:var(--bottom);width:110px;height:110px;border-radius:50%;border:1px solid #fff0d778;background:radial-gradient(circle,#11090255,#1a110845);pointer-events:auto;touch-action:none;box-shadow:inset 0 0 0 5px #ffdfac0d}
  #stick{width:42%;height:42%;border-radius:50%;background:#fff0d34d;border:1px solid #fff3c990;box-shadow:0 2px 7px #24120744}
- #location{bottom:calc(var(--bottom) + 112px)}
- #navigation{bottom:calc(var(--bottom) + 19px)}
+ #location{bottom:calc(var(--bottom) + 128px)}
+ #navigation{bottom:calc(var(--bottom) + 27px)}
  #explain{margin:0}
 }
 @media(max-width:720px){
@@ -167,14 +164,14 @@ h3{font-size:28px;margin:22px 0 8px}
  #map,.circle,#navigation .circle{height:40px;width:40px;padding:0;margin:0}
  nav{gap:7px}
  #full{display:none}
- #location{bottom:calc(var(--bottom) + 114px);right:var(--pad)}
+ #location{bottom:calc(var(--bottom) + 128px);right:var(--pad)}
  .room{font-size:13px}
  .eyebrow{font-size:10px}
  h1{font-size:clamp(36px,8.4vw,48px);margin:7px 0}
  #navigation{gap:7px}
  #explain{height:45px;font-size:14px;padding:0 15px;gap:8px}
  #explain i,#explain .icon{width:21px;height:21px}
- #pad{width:85px;height:85px}
+ #pad{width:100px;height:100px}
  .mark .tag{font-size:12px;padding:9px 11px}
  #reading{align-items:flex-end;padding:0;background:linear-gradient(0deg,#10090450,transparent 60%)}
  #reading aside{width:100%;border-radius:20px 20px 0 0;max-height:54%;padding:19px 23px calc(22px + env(safe-area-inset-bottom))}
@@ -199,19 +196,19 @@ h3{font-size:28px;margin:22px 0 8px}
  .identity{font-size:21px;max-width:140px}
  .identity img{width:33px}
  nav{gap:4px}
- #pad{width:72px;height:72px}
- #navigation{bottom:calc(var(--bottom) + 13px)}
+ #pad{width:86px;height:86px}
+ #navigation{bottom:calc(var(--bottom) + 20px)}
  #navigation .circle{height:36px;width:36px}
  #explain{padding:0 11px;font-size:13px}
 }
 @media(max-height:550px) and (orientation:landscape){
  :root{--pad:calc(17px + env(safe-area-inset-left));--top:14px;--bottom:17px}
- #location{bottom:var(--bottom);left:calc(var(--pad) + 93px);right:auto}
- #pad{width:72px;height:72px}
+ #location{bottom:var(--bottom);left:calc(var(--pad) + 108px);right:auto}
+ #pad{width:86px;height:86px}
  h1{font-size:29px;margin:4px 0}
  .room{font-size:12px}
  #hints,#compass,#navigation .circle{display:none}
- #navigation{bottom:calc(var(--bottom) + 9px)}
+ #navigation{bottom:calc(var(--bottom) + 16px)}
  #reading{align-items:center;padding:12px 12px 12px 0}
  #reading aside{width:46%;max-height:100%;border-radius:15px}
  .eyebrow{font-size:9px}
@@ -233,9 +230,6 @@ h3{font-size:28px;margin:22px 0 8px}
  #reading aside{max-height:60%}
  #reading .turn{margin-top:9px;padding-top:11px}
  #reading .translation{margin-bottom:10px;padding:10px 0}
-}
-@media(max-height:550px) and (orientation:landscape){
- .exterior #explain{padding:0 13px}
 }
 
 #stories{gap:7px;margin:-10px 0 -10px 7px;padding:12px 0;color:var(--gold);font-weight:700;white-space:nowrap}
@@ -505,8 +499,17 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
 #archiveNote strong{font-weight:650;color:var(--ivory);font-size:16px}
 #archiveNote p{font-size:13px;line-height:1.43;margin:4px 0}
 #archiveNote button{flex-shrink:0}
-.archive #scrubber{padding-block:4px;background:#241910}
-.archive #epoch{margin-top:2px}
+/* The slider must stay under the finger that drags it from one time to the
+   next, so its box has the same place and size in all three. */
+#scrubber{padding-block:4px 9px}
+#eraNotes{padding-top:12px}
+.archive #scrubber{background:#241910}
+/* The captions differ in length. Their arrows stay where they are. */
+#archiveNote button{align-self:flex-end;position:relative;touch-action:none}
+#archiveNote button:after{content:'';position:absolute;inset:-14px}
+#album .object-view{touch-action:none}
+#album img{transition:opacity .2s}
+#album.waiting img{opacity:.25}
 @media(max-width:960px){
   body:not(.reading) #eras{top:calc(var(--top) + 58px);left:auto;right:var(--pad);transform:none}
   #eras button{height:40px;min-width:40px}
@@ -525,13 +528,16 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
   #eras button{height:37px}
   #timeline{--safeTop:8px;--safeEnd:8px}
   .reading #eras{left:calc(var(--pad) + 172px);right:auto}
-  #timeline.archive[open]{flex-direction:row}
-  .archive #scrubber{position:absolute;bottom:var(--safeEnd);width:40%;right:var(--pad)}
+  #timeline[open]{flex-direction:row}
+  #scrubber{position:absolute;bottom:var(--safeEnd);width:40%;right:var(--pad);padding-inline:clamp(12px,2.4vw,24px)}
+  #timeline::backdrop{background:linear-gradient(90deg,transparent 40%,#10080480)}
   #album{flex-direction:row;padding:0;gap:12px;max-height:100%;height:100%;width:100%;justify-content:space-between;padding-inline:var(--pad)}
   #album .object-view{height:100%;flex:1}
   #album .lens{top:var(--safeTop);left:calc(60% - var(--pad))}
-  #archiveNote{width:40vw;padding:0 0 14px;gap:6px;max-height:calc(100dvh - 150px);overflow:auto;align-items:flex-start}
-  #archiveNote p,#archiveNote a{font-size:11px}
+  #archiveNote{width:40%;padding:0;gap:6px;align-self:flex-start;margin-top:62px;max-height:calc(100dvh - 160px);align-items:flex-start}
+  #archiveNote>div{max-height:calc(100dvh - 160px);overflow:auto}
+  #archiveNote button{align-self:flex-start;margin-top:2px}
+  #archiveNote p,#timeline #archiveNote a{font-size:clamp(11px,1.45vw,14px)}
   #archiveNote .circle{height:32px;width:32px}
   #archiveNote strong{font-size:13px}
   #archiveNote div{margin-top:0}
@@ -816,3 +822,74 @@ body.hide-pins:not(.exterior) :is(#markers,#nearby){display:none}
   #location{text-shadow:0 1px 3px #140a00b8,0 2px 14px #140a00a0}
   #modal{background:#110b05c7}
 }
+
+/* How to walk, for whoever has stood still for five seconds. */
+#coach{pointer-events:none;animation:coach-in .35s ease-out both}
+#coach.gone{opacity:0;transition:opacity .3s;animation:none}
+@keyframes coach-in{from{opacity:0}to{opacity:1}}
+#coach p{margin:0;color:var(--ivory);font-weight:700;text-shadow:0 1px 6px #000c}
+.coaching #hints{opacity:0!important}
+.coaching #location{opacity:.12}
+#location{transition:opacity .35s}
+#coach.thumb{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px #ffe3a5d9,0 0 26px #ffc86a73}
+#coach.thumb p{position:absolute;left:0;bottom:calc(100% + 15px);white-space:nowrap;font-size:15px;padding:9px 14px;border-radius:10px;background:#1a110ae0;border:1px solid #f4d6a558}
+#coach.thumb p:after{content:'';position:absolute;left:36px;top:100%;margin-top:-5px;width:9px;height:9px;transform:rotate(45deg);background:#1a110a;border:solid #f4d6a558;border-width:0 1px 1px 0}
+#coach.thumb b{position:absolute;width:9px;height:9px;border:solid #ffe9bd;border-width:2px 0 0 2px;opacity:.5}
+#coach.thumb .n{left:calc(50% - 5px);top:9px;transform:rotate(45deg)}
+#coach.thumb .s{left:calc(50% - 5px);bottom:9px;transform:rotate(225deg)}
+#coach.thumb .e{top:calc(50% - 5px);right:9px;transform:rotate(135deg)}
+#coach.thumb .w{top:calc(50% - 5px);left:9px;transform:rotate(-45deg)}
+#coach i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23%;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fff 0,#fff2d6e6 45%,#ffdf9f99 72%,#ffd98a00 74%);box-shadow:0 0 0 7px #ffe9bd2e,0 5px 14px #0009;opacity:0}
+@keyframes coach-thumb{
+  0%,8%{opacity:0;transform:scale(1.5)}
+  15%,20%{opacity:1;transform:none}
+  30%,46%{opacity:1;transform:translateY(-67%)}
+  55%,59%{opacity:1;transform:none}
+  68%,79%{opacity:1;transform:translate(47%,-47%)}
+  88%{opacity:1;transform:none}
+  95%,100%{opacity:0;transform:scale(1.5)}
+}
+/* The real stick goes with the thumb. Its own size sets the distance. */
+@keyframes coach-stick{
+  0%,20%,55%,59%,88%,100%{transform:none}
+  30%,46%{transform:translateY(-73%)}
+  68%,79%{transform:translate(52%,-52%)}
+}
+@keyframes coach-arrow{0%,24%,52%,100%{opacity:.5}30%,46%{opacity:1;filter:drop-shadow(0 0 5px #ffc65a)}}
+#coach.thumb:not(.calm) i{animation:coach-thumb 5.2s ease-in-out both}
+#coach.thumb:not(.calm) .n{animation:coach-arrow 5.2s ease-in-out both}
+.coaching #stick:has(+#coach:not(.calm)){animation:coach-stick 5.2s ease-in-out both}
+#coach.keyboard{position:absolute;left:50%;bottom:calc(var(--bottom) + 4px);transform:translateX(-50%);display:flex;align-items:center;gap:20px;padding:16px 24px;border-radius:16px;background:#1a110ae0;border:1px solid #f4d6a558}
+#coach .cluster{display:grid;grid-template-columns:repeat(3,38px);gap:6px}
+#coach .cluster kbd{display:grid;place-items:center;height:38px;width:38px;border-radius:8px;font-size:15px;font-weight:700;color:var(--ivory);background:#fff0d317;border:1px solid #f4d6a570;box-shadow:0 3px 0 #0007}
+#coach .cluster .w{grid-column:2}
+#coach .cluster .a{grid-column:1}
+#coach.keyboard p{position:relative;width:52px;height:24px;font-size:17px}
+#coach.keyboard span{position:absolute;left:0;top:0}
+@keyframes coach-key{0%,100%{transform:none;background:#fff0d317;color:var(--ivory);box-shadow:0 3px 0 #0007}12%,80%{transform:translateY(3px);background:var(--gold);color:#2a1a0c;box-shadow:0 0 18px #ffc86a80}}
+#coach.keyboard:not(.calm) .w{animation:coach-key 1.25s .5s ease-in-out}
+#coach.keyboard:not(.calm) .s{animation:coach-key .8s 1.85s ease-in-out}
+#coach.keyboard:not(.calm) .a{animation:coach-key 1s 2.95s ease-in-out}
+#coach.keyboard:not(.calm) .d{animation:coach-key 1s 4.05s ease-in-out}
+#coach.keyboard .steer{opacity:0}
+@keyframes coach-out{to{opacity:0}}
+@keyframes coach-word{to{opacity:1}}
+#coach.keyboard .walk{animation:coach-out .25s 2.65s both}
+#coach.keyboard .steer{animation:coach-word .25s 2.8s both}
+#coach.keyboard.calm .steer{position:static;opacity:1;animation:none}
+#coach.keyboard.calm .walk{position:static;animation:none}
+#coach.keyboard.calm .walk:after{content:' · '}
+#coach.keyboard.calm p{width:auto;white-space:nowrap}
+
+#period,#place,#location .room{transition:opacity .5s ease-out}
+.settled :is(#period,#place),.settled.exterior #location .room{opacity:0;transition:opacity 1.3s ease-in-out}
+
+/* Nothing shades the picture itself. Words that lie on it bring their own
+   contrast, in the shape of the letters. */
+.identity{text-shadow:0 0 2px #140a00,0 1px 4px #140a00e6,0 0 14px #140a00b3,0 0 30px #140a0080}
+.identity img{filter:drop-shadow(0 0 .7px #140a00) drop-shadow(0 0 1px #140a00) drop-shadow(0 0 5px #140a00cc)}
+#pad{border-color:#fff3dcc7;background:radial-gradient(circle,#1a110899,#1a110873);box-shadow:inset 0 0 0 5px #ffdfac12,0 0 0 1px #140a0066}
+#stick{background:#fff0d38f;border-color:#fff3c9d9}
+#location :is(#period,#place){text-shadow:0 0 2px #140a00,0 1px 4px #140a00e6,0 0 14px #140a00a6,0 0 30px #140a0080}
+body:not(.exterior) #location .room{width:max-content;padding:9px 15px 9px 12px;border-radius:99px;background:#1a110ad9;border:1px solid #f4d6a53d}
+.exterior #location .room{text-shadow:0 0 2px #140a00,0 1px 4px #140a00e6,0 0 14px #140a00a6}

@@ -195,7 +195,7 @@ async function capture(browser,label){
         gpu=info.gpu
         console.log(group,gpu)
         if(!/metal/i.test(info.gpu)||/swiftshader|llvmpipe/i.test(info.gpu)||info.air||!info.enhanced)throw Error(JSON.stringify(info))
-        if(!opt.ui)await page.addStyleTag({content:'main > *:not(#world):not(.vignette){visibility:hidden!important}'})
+        if(!opt.ui)await page.addStyleTag({content:'main > *:not(#world){visibility:hidden!important}'})
         await page.waitForTimeout(1100)
         lastGroup=group
       }

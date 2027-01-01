@@ -102,7 +102,7 @@ export function help(enhanced,air,reduced,showPins){
       <div><b>R</b> Reset the view</div>
       <div><b>Esc</b> Close a panel</div>
     </div>
-    <p>Start on the path above KV 9. Walk down the ramp or select Enter tomb to follow the path automatically. The open gate leads into Corridor B. Follow the three passages through to Chamber E or turn around to walk back into daylight. Use the map to reach the overlook or jump to a tomb.</p>
+    <p>Start on the path above KV 9. Walk down the ramp or select the label at the gate to follow the path automatically. The open gate leads into Corridor B. Follow the three passages through to Chamber E or turn around to walk back out under the stars. Use the map to reach the overlook or jump to a tomb.</p>
     <h3>Read a wall in English</h3>
     <p>Choose <b>Translate</b> or press <b>V</b> inside a tomb. Aim at an inscription or tap a gold dot. The gold outline follows the part you’re reading. Select the English to see how the reading was made and open the source. To return, press <b>V</b> or <b>Esc</b>.</p>
     <p>A name or sign may be all we can identify. “From another copy” gives words preserved in a related version of the same scene. A “Scene guide” explains a picture. Where the evidence runs out you can choose <b>Find text</b> to visit a nearby passage.</p>

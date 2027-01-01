@@ -36,6 +36,7 @@ export function timeline(context,apply){
   const fit=zoomable(album,8)
   const toggle=$('#ancient'),buttons=[...document.querySelectorAll('[data-time]')]
   const fromURL=()=>new URL(location.href).searchParams.get('era')==='ancient'
+  const address=key=>import.meta.env.BASE_URL+'archive/'+key+'.webp',ahead=new Map()
   let ancient=fromURL(),list=[],index=0
   function switchTo(on,write=true){
     ancient=on
@@ -56,15 +57,25 @@ export function timeline(context,apply){
     const [name,story,credit]=pictures[key]
     const link=$('#archiveNote a')
     link.href=urls[key]
-    link.textContent=credit+' ↗'
+    link.textContent=credit+' ↗︎'
     $('#archiveNote strong').textContent=(index+1)+' / '+list.length+'   ·   '+name
     $('#archiveNote p').textContent=story
     image.alt=name
-    image.onload=fit
-    image.onerror=()=>{$('#archiveNote p').textContent='Open the original photograph at the link below.'}
-    image.src=import.meta.env.BASE_URL+'archive/'+key+'.webp'
+    album.classList.add('waiting')
+    image.onload=()=>{
+      album.classList.remove('waiting')
+      fit()
+      // Fetch the two photographs that an arrow or a swipe can bring next.
+      for(const step of [1,-1]){
+        const near=list[(index+step+list.length)%list.length]
+        if(near!==key&&!ahead.has(near)){ahead.set(near,new Image());ahead.get(near).src=address(near)}
+      }
+    }
+    image.onerror=()=>{album.classList.remove('waiting');$('#archiveNote p').textContent='Open the original photograph at the link below.'}
+    image.src=address(key)
     fit()
   }
+  let shown
   function choose(n){
     range.value=n
     range.setAttribute('aria-valuetext',buttons[n].textContent)
@@ -72,7 +83,8 @@ export function timeline(context,apply){
     album.hidden=n!==1
     $('#eraNotes').hidden=n===1
     dialog.classList.toggle('archive',n===1)
-    if(n===1){picture();return}
+    if(n===1){if(shown!==1)picture();shown=1;return}
+    shown=n
     if(ancient!==(n===2))switchTo(n===2)
     const {id,point,wall,source}=context()
     const [date,description]=reconstructions[id]
@@ -92,13 +104,13 @@ export function timeline(context,apply){
         sourceLink.rel='noopener noreferrer'
         const tour=file.startsWith('https:')
         sourceLink.href=tour?file:'https://commons.wikimedia.org/wiki/File:'+file
-        sourceLink.textContent=tour?'360° tour by Mused ↗':'Photo '+(i+1)+' ↗'
+        sourceLink.textContent=tour?'360° tour by Mused ↗︎':'Photo '+(i+1)+' ↗︎'
         originals.append(sourceLink)
       }
     }
     const link=$('#eraNotes > a')
     link.href=url
-    link.textContent=label+' ↗'
+    link.textContent=label+' ↗︎'
   }
   function open(){
     const {id,point,z}=context()
@@ -115,6 +127,7 @@ export function timeline(context,apply){
     }else if(id==='kv17'&&/stair|entrance/i.test(area))first='kv17-10'
     index=list.indexOf(first)
     document.body.classList.add('comparing')
+    shown=undefined
     dialog.showModal()
     choose(ancient?2:0)
     range.focus({preventScroll:true})
@@ -123,8 +136,35 @@ export function timeline(context,apply){
   $('#compare').onclick=open
   range.oninput=()=>choose(Number(range.value))
   buttons.forEach((b,i)=>b.onclick=()=>choose(i))
-  $('#older').onclick=()=>picture(-1)
-  $('#newer').onclick=()=>picture(1)
+  // Safari sends no click when the finger slips a little, or while the other
+  // thumb rests on the glass. Take the end of any touch on an arrow instead.
+  for(const [name,step] of [['#older',-1],['#newer',1]]){
+    const button=$(name)
+    let touched=-Infinity
+    button.addEventListener('pointerup',e=>{
+      if(e.pointerType!=='touch')return
+      const r=button.getBoundingClientRect()
+      if(e.clientX<r.left-18||e.clientX>r.right+18||e.clientY<r.top-18||e.clientY>r.bottom+18)return
+      touched=performance.now()
+      picture(step)
+    })
+    button.onclick=()=>{if(performance.now()-touched>700)picture(step)}
+  }
+  // A swipe over the whole photograph turns the page as well.
+  const frame=album.querySelector('.object-view'),fingers=new Map()
+  let swipe=null
+  frame.addEventListener('pointerdown',e=>{
+    fingers.set(e.pointerId,1)
+    swipe=fingers.size===1&&album.querySelector('.scale').textContent==='1.0×'?{x:e.clientX,y:e.clientY,id:e.pointerId}:null
+  })
+  for(const type of ['pointerup','pointercancel'])frame.addEventListener(type,e=>{
+    fingers.delete(e.pointerId)
+    const from=swipe
+    swipe=null
+    if(!from||from.id!==e.pointerId||type==='pointercancel')return
+    const dx=e.clientX-from.x,dy=e.clientY-from.y
+    if(Math.abs(dx)>45&&Math.abs(dx)>1.6*Math.abs(dy))picture(dx<0?1:-1)
+  })
   dialog.querySelector('.close').onclick=()=>dialog.close()
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
   dialog.onclose=()=>{

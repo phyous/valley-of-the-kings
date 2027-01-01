@@ -45,7 +45,7 @@ async function tour(mobile) {
     await ready('Ramesses')
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   }else if(mobile){
-    await click('#explain')
+    await click('.mark:has-text("KV 9")')
     await ready('Ramesses')
   }else{
     await page.keyboard.down('w')
@@ -195,8 +195,13 @@ async function tour(mobile) {
   assert.match(await page.locator('#reading aside').innerText(),/Pamonthes/)
   await click('#reading .close')
   await destination('valley','Valley')
-  await click('#next')
-  await click('#explain')
+  // Which tomb comes next depends on where the overlook faces.
+  for(let i=0;i<3;i++){
+    await click('#next')
+    await page.waitForTimeout(500)
+    if(await page.locator('.mark.active:has-text("KV 9")').count())break
+  }
+  await page.keyboard.press('e')
   await ready('Ramesses')
   await page.keyboard.press('r')
   if(mobile && engine===chromium){

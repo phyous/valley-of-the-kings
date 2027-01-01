@@ -5,6 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Key, number, lip centre, direction into hill, approach length and width
 import entries from './entries.json'
+import {night} from './night.js'
 export {entries}
 
 
@@ -150,7 +151,7 @@ export function buildSite(scene,ground,path,props,rocks,relief){
       if(key==='kv17'){
         // A seven-step modern approach, benches on the intermediate
         // landing, then the 26-step descent beneath the rock overhang.
-        points.push({key,at:local(.10,1.3,7.06),focus:local(0,-1.33,6.7),view:local(0,1.69,-5.2)})
+        points.push({key,lamp:[local(0,-5.05,l-.75),[-a,-b]],at:local(.10,1.3,7.06),focus:local(0,-1.33,6.7),view:local(0,1.69,-5.2)})
         flight(w,0,2.12,0,1.305,7,[-1.225,1.225])
         box(0,-1.493,4.085,w,.376,3.932,paving)
         for(const s of [-1,1]){
@@ -202,6 +203,7 @@ export function buildSite(scene,ground,path,props,rocks,relief){
         box(0,2.568,4.795,1.67,.095,.59,coping)
         box(0,1.2,6.005,2.46,3.34,.32,rubble)
         closedGate(5.61,-3.805,1.57,2.18,1.66)
+        points.at(-1).lamp=[local(0,-1.35,4.9),[b,-a]]
         box(0,-1.24,5.75,1.66,.68,.28,plaster)
         // Four timber columns carry the shelter on either side of the cut.
         visitor=true
@@ -225,7 +227,7 @@ export function buildSite(scene,ground,path,props,rocks,relief){
       const depth=2.22,half=w/2, brow=l-2.85, doorW=2.76,doorH=3.60
       const top=t=>1.58+4.96*Math.min(1,t/brow)
       const run=Math.hypot(l,depth),incline=Math.atan(depth/l)
-      points.push({key,at:local(0,2.38,l*.64),focus:local(0,-.55,l*.77),view:local(0,1.69,-1.18)})
+      points.push({key,lamp:[local(0,-depth+2.1,l+.55),[-a,-b]],at:local(0,2.38,l*.64),focus:local(0,-.55,l*.77),view:local(0,1.69,night?-7.5:-1.18)})
       box(0,-depth/2-.082,l/2,w+.14,.21,run+.22,paving,false,incline)
       for(const side of [-1,1]){
         scene.add(new T.Mesh(cheek(side,half,brow,local,top,relief),props))

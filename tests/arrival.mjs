@@ -64,7 +64,7 @@ try{
   assert.equal(progress[0],0)
   assert.equal(progress.at(-1),100)
   assert(progress.length>=6&&progress.every((v,i)=>!i||v>progress[i-1]))
-  await page.tap('#explain')
+  await page.tap('.mark:has-text("KV 9")')
   await page.evaluate(()=>{window.arrival.walking=true})
   await page.waitForURL(/#kv9$/,{timeout:60000})
   await page.waitForTimeout(1500)

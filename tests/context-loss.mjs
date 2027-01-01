@@ -23,12 +23,14 @@ function install(){
   }
   window.recover=async()=>{
     await pause(2000)
+    // By night the goddess has to have arrived.
+    while(id==='valley'&&night&&sky.shown.value<1)await pause(200)
     air=false
     const before=await snap()
     await lose()
     const after=await snap()
     let difference=0,lit=0
-    for(let i=0;i<before.length;i+=4){difference+=Math.abs(before[i]-after[i]);lit+=after[i]>8}
+    for(let i=0;i<before.length;i+=4){difference+=Math.abs(before[i]-after[i]);lit+=Math.max(after[i],after[i+1],after[i+2])>8}
     held.set('KeyW','w');await pause(600);await lose()
     const [ready,wanted]=canvas.dataset.tiles.split('/')
     air=true

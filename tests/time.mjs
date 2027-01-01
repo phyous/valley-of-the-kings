@@ -94,7 +94,7 @@ try{
   page.on('pageerror',e=>issues.push(e.message))
   await page.goto(base+'?era=ancient')
   await page.waitForSelector('#load',{state:'hidden'})
-  await page.click('#explain')
+  await page.keyboard.press('e')
   await page.waitForFunction(()=>location.hash==='#kv9')
   await page.keyboard.down('Shift')
   await page.keyboard.down('w')
